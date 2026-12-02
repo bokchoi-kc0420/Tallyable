@@ -287,8 +287,7 @@ def test_photos_already_read_are_not_read_again():
     next(b for b in at.button if b.label.startswith("Use the fake event")).click().run()
     assert not [b for b in at.button if b.key == "read"]  # nothing new: Go to Review is the next step
     assert len(at.session_state["receipts"]) == 12
-    from treasurer.reader import make_extractor
-    from ui.upload import read_one
+    from treasurer.reader import make_extractor, read_one
     photo, data = at.session_state["images"]["R01"]
     import hashlib
     seen = {hashlib.sha256(photo).hexdigest(): "R01"}
