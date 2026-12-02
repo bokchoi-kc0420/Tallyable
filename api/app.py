@@ -17,6 +17,7 @@ from decimal import Decimal
 from fastapi import Depends, FastAPI, File, Form, Header, HTTPException, Response, UploadFile
 from pydantic import BaseModel
 
+from api.clubs import router as clubs
 from treasurer.checks import can_approve, run_checks
 from treasurer.models import Receipt
 from treasurer.post import TX_FIELDS
@@ -158,3 +159,6 @@ def paybacks(body: PaybacksIn) -> dict:
 def sheets_bot() -> dict:
     """The address a treasurer shares their sheet with."""
     return {"email": bot_email(ROOT, bot_key())}
+
+
+app.include_router(clubs, dependencies=locked)
