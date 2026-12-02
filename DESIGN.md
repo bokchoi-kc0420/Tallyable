@@ -26,7 +26,8 @@ Status colors (badges and notes only): green = done or paid, amber = needs a loo
 Money in vs out bars: blue for money in, gray for money out. No red.
 
 ## Type
-- Font: Inter (current). OPEN: IBM Plex Sans is the recommended swap. Use one family only.
+- Font: Figtree, one family only. Weights 400 (body), 500 (medium) and 600 (semibold), nothing else.
+- Self-hosted: ship the font files with the app and site. Never load them from Google Fonts or another CDN.
 - h1: 24 px, semibold, tight tracking, ink.
 - h2: 16 px, semibold, ink.
 - Body: 14 px, slate-800.
