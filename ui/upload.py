@@ -12,10 +12,9 @@ from pathlib import Path
 
 import streamlit as st
 
-from treasurer.extract import ExtractionError
-from treasurer.images import UPLOAD_TYPES, Prepared, UnsupportedFile, pdf_pages, prepare, stack
+from treasurer.images import UPLOAD_TYPES, pdf_pages, prepare
 from treasurer.models import LineItem, Receipt, Status
-from treasurer.reader import make_extractor
+from treasurer.reader import make_extractor, read_one
 from treasurer.sheets import EventInfo
 from ui import start
 from ui.common import ART, DEMO_RECEIPTS, dec, guide, invited, is_demo, loading, md, next_step, payers, plural, ss, step_bar
@@ -113,27 +112,6 @@ def renamed(files: list[tuple[str, bytes]]) -> list[tuple[str, bytes]]:
         taken.add(new)
         out.append((new, data))
     return out
-
-
-def read_one(ex, parts: list[tuple[str, bytes]], event_id: str, rid: str, seen: dict, undated: date | None = None) -> tuple:
-    """One receipt, on a worker thread (so no Streamlit calls here): (photo, receipt, problem, repeat).
-    `repeat` is the id of the receipt a photo already read became: it isn't read (or paid for) twice.
-    Several screenshots are read together as one receipt, and kept as one tall photo."""
-    try:
-        fs = [prepare(data, name) for name, data in parts]
-    except UnsupportedFile as e:
-        return None, None, str(e), None
-    f = fs[0]
-    if len(fs) > 1:
-        f = Prepared(stack([x.data for x in fs]), f.filename, "image/jpeg", [w for x in fs for w in x.warnings])
-    repeat = seen.get(hashlib.sha256(f.data).hexdigest())
-    if repeat:
-        return f, None, None, repeat
-    try:
-        more = [(x.data, x.filename) for x in fs[1:]]
-        return f, ex.extract(fs[0].data, fs[0].filename, event_id, rid, more, undated), None, None
-    except ExtractionError as e:
-        return f, None, f"{e} You can type it in by hand below.", None
 
 
 def bundles(todo: list[tuple[str, bytes]]) -> list[list[tuple[str, bytes]]]:
