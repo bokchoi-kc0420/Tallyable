@@ -138,7 +138,7 @@ export function ReceiptsStep({ event }: { event: EventDoc }) {
                   <ReadRow key={r.receipt_id} r={r} eventId={event.id} {...rowProps} onPayer={setPayer} onRemove={() => act(() => removeReceipt(event.id, r.receipt_id))} />
                 ))}
                 {waiting.map((p) => (
-                  <tr key={p.key}>
+                  <tr key={p.key} className="enter-row">
                     <td className="w-8" />
                     <td className="font-medium">
                       <span className="flex items-center gap-2"><Icon name={p.file.type === "application/pdf" ? "file" : "photo"} className="size-4 text-slate-400" />{p.file.name}</span>

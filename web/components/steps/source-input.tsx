@@ -29,7 +29,7 @@ export function SourceInput({ value, options, disabled, onChange }: Props) {
           if (e.key === "Escape") setOpen(false);
         }} />
       {show && (
-        <ul role="listbox" className="absolute inset-x-0 top-full z-20 mt-1 overflow-hidden rounded-ui border border-slate-200 bg-white py-1 text-sm shadow-card">
+        <ul role="listbox" className="enter-menu absolute inset-x-0 top-full z-20 mt-1 overflow-hidden rounded-ui border border-slate-200 bg-white py-1 text-sm shadow-card">
           {matches.map((o, n) => (
             <li key={o} role="option" aria-selected={n === at} onMouseDown={(e) => { e.preventDefault(); pick(o); }} onMouseEnter={() => setAt(n)}
               className={`flex cursor-pointer items-center justify-between px-3 py-2 ${n === at ? "bg-slate-100" : ""}`}>

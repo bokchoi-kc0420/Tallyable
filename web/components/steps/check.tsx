@@ -24,6 +24,7 @@ export function CheckReceipt({ eventId, receipt, flags, payers: start, photo, ne
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const [hover, setHover] = useState<number | null>(null);
+  const [firstLines] = useState(receipt.items.length); // lines added after this fade in
   const set = (change: Partial<Receipt>) => setR({ ...r, ...change });
   const setItem = (n: number, change: Partial<LineItem>) => set({ items: r.items.map((it, i) => (i === n ? { ...it, ...change } : it)) });
 
@@ -87,7 +88,7 @@ export function CheckReceipt({ eventId, receipt, flags, payers: start, photo, ne
             <thead><tr><th>Item</th><th>Category</th><th>Qty</th><th>Price</th><th>Leave out</th><th><span className="sr-only">Remove</span></th></tr></thead>
             <tbody>
               {r.items.map((it, n) => (
-                <tr key={n} className={`${it.returned ? "text-slate-400" : ""} ${lineBad(it) ? "bg-red-50" : hover === n && it.spot ? "bg-sky-50" : ""}`}
+                <tr key={n} className={`${n >= firstLines ? "enter-row" : ""} ${it.returned ? "text-slate-400" : ""} ${lineBad(it) ? "bg-red-50" : hover === n && it.spot ? "bg-sky-50" : ""}`}
                   onMouseEnter={() => setHover(n)} onMouseLeave={() => setHover(null)} onFocus={() => setHover(n)}>
                   <td><Input className={`mt-0 w-full py-1.5 ${it.item.trim() ? "" : "input-error"}`} title={it.item} value={it.item} aria-label="Item" aria-invalid={!it.item.trim() || undefined} onChange={(e) => setItem(n, { item: e.target.value })} /></td>
                   <td>
@@ -199,7 +200,7 @@ export function ReceiptNav({ eventId, receipts, current }: { eventId: string; re
       {open && (
         <>
           <button type="button" aria-label="Close" className="fixed inset-0 z-10 cursor-default" onClick={() => setOpen(false)} />
-          <ul role="listbox" className="absolute end-0 top-full z-20 mt-1 max-h-80 w-full min-w-80 overflow-auto rounded-ui border border-slate-200 bg-white py-1 shadow-card">
+          <ul role="listbox" className="enter-menu absolute end-0 top-full z-20 mt-1 max-h-80 w-full min-w-80 overflow-auto rounded-ui border border-slate-200 bg-white py-1 shadow-card">
             {receipts.map((r, n) => (
               <li key={r.receipt_id} role="option" aria-selected={n === current}>
                 <Link href={link(n)} onClick={() => setOpen(false)}
