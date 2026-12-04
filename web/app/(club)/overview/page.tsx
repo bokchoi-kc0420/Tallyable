@@ -63,21 +63,19 @@ export default async function Overview() {
           <span className="stat-ic !bg-white/15 !text-white"><Icon name="bank" className="size-5" /></span>
           <dt className="text-sm text-white/85">Club balance</dt>
           <dd className="num mt-1 text-2xl font-semibold text-white">{summary.balance === null ? "—" : money(summary.balance)}</dd>
-          <dd className="mt-1 text-xs text-white/85">{summary.balance === null ? "Add the opening balance in club details" : "Counts finished events only"}</dd>
+          {summary.balance === null && <dd className="mt-1 text-xs text-white/85">Add the opening balance in club details</dd>}
         </div>
         <div className="card p-5">
           <span className="stat-ic"><Icon name="users" className="size-5" /></span>
           <dt className="text-sm text-slate-500">Still owed</dt>
           <dd className="num mt-1 text-2xl font-semibold text-ink">{money(owedTotal)}</dd>
-          <dd className="mt-1 text-xs text-slate-600">{owedPeople ? `${people(owedPeople)}, checked receipts only` : "Nobody is owed money"}</dd>
+          {owedPeople > 0 && <dd className="mt-1 text-xs text-slate-600">To {people(owedPeople)}</dd>}
         </div>
         <div className="card p-5">
           <span className="stat-ic"><Icon name="calendar" className="size-5" /></span>
           <dt className="text-sm text-slate-500">Events this year</dt>
           <dd className="num mt-1 text-2xl font-semibold text-ink">{events.length}</dd>
-          <dd className="mt-1 text-xs text-slate-600">
-            {events.length === 0 ? "Start your first one" : finished === events.length ? "All finished" : `${events.length - finished} open, ${finished} finished`}
-          </dd>
+          {finished < events.length && <dd className="mt-1 text-xs text-slate-600">{events.length - finished} open, {finished} finished</dd>}
         </div>
       </dl>
 
