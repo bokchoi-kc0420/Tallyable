@@ -49,6 +49,9 @@ def test_read_accept_pay_back_and_finish(api):
 
     api.patch(f"/api/events/{eid}", headers=ANA, json={"finished": True})
     assert read(api, eid, "R02.jpg").status_code == 409  # finished: reopen first
+    undo = api.delete(f"/api/events/{eid}/paybacks/last", headers=ANA)
+    assert undo.status_code == 204  # paybacks still work: "finish now, pay back later"
+    api.post(f"/api/events/{eid}/paybacks", headers=ANA, json={**too_much, "amount": "31.07"})
     club_id = api.get(f"/api/events/{eid}", headers=ANA).json()["club_id"]
     summary = api.get(f"/api/clubs/{club_id}/summary", headers=ANA).json()
     assert summary["balance"] == "118.93" and summary["owed"] == {}
@@ -79,3 +82,12 @@ def test_excel_needs_an_accepted_receipt(api):
     api.put(f"/api/events/{eid}/receipts/R01", headers=ANA, json={**r, "status": "approved"})
     got = api.get(f"/api/events/{eid}/xlsx", headers=ANA)
     assert got.status_code == 200 and got.content[:2] == b"PK"
+
+
+def test_numbers_split_tax_and_tip_onto_their_own_line(api):
+    eid = new_event(api)
+    r = read(api, eid, "R03.jpg").json()
+    api.put(f"/api/events/{eid}/receipts/R01", headers=ANA, json={**r, "status": "approved"})
+    n = api.get(f"/api/events/{eid}/numbers", headers=ANA).json()
+    assert n["categories"] == {"Food": "82.95", "Tax and tip": "18.84"} and n["expenses"] == "101.79"
+    assert n["owed"] == {"Maya": "101.79"} and n["spent"]["Maya"]["receipts"] == 1

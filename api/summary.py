@@ -18,6 +18,7 @@ if TYPE_CHECKING:
     from api.clubs import EventIn
 
 CLUB_CARD = "Club card"
+TAX_TIP = "Tax and tip"
 ZERO = Decimal("0")
 
 
@@ -57,3 +58,20 @@ def club_summary(start_balance: Decimal | None, events: list[tuple[str, EventIn]
     balance = None if start_balance is None else money(Decimal(str(start_balance)) + finished_net)
     return {"school_year": year, "balance": balance, "events": rows,
             "owed": {k: money(v) for k, v in owed.items()}, "spent": {k: money(v) for k, v in spent.items()}}
+
+
+def by_category(receipts: list) -> dict[str, Decimal]:
+    """Expenses per category, as the sheet's expense report splits them: tax and tip on their own line.
+    A receipt whose lines don't add up (accepted with a note) puts it all under its biggest category."""
+    out: dict[str, Decimal] = defaultdict(lambda: ZERO)
+    for r in (r for r in receipts if r.counts):
+        own: dict[str, Decimal] = defaultdict(lambda: ZERO)
+        for i, o in zip(r.items, r.owners, strict=True):
+            if not o.returned:
+                own[i.category] += i.amount
+        if own and abs(r.computed_total - r.total) > Decimal("0.01"):
+            own = {max(own, key=own.get): r.posted_amount - r.tax - r.tip}
+        for k, v in own.items():
+            out[k] += v
+        out[TAX_TIP] += r.posted_amount - sum(own.values(), ZERO)
+    return {k: money(v) for k, v in out.items() if v}

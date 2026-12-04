@@ -5,7 +5,10 @@ import { STEPS, STEP_PATHS } from "@/lib/screens";
 
 const STEP_ICONS = ["calendar", "doc", "clipboard-check", "banknotes", "table", "users"];
 
-export function StepBar({ step, status, crumb = "Film Society / Film Night" }: { step: number; status: string; crumb?: string }) {
+type Props = { step: number; status: string; crumb?: string; id?: string; reached?: number };
+
+/** `id` links the steps to one event; `reached` is the last step that event can open (the current one if left out). */
+export function StepBar({ step, status, crumb = "Film Society / Film Night", id, reached = step }: Props) {
   return (
     <div>
       <div className="flex flex-wrap items-baseline justify-between gap-2">
@@ -13,14 +16,14 @@ export function StepBar({ step, status, crumb = "Film Society / Film Night" }: {
         <p className="num text-sm font-medium text-ink">{status}</p>
       </div>
       <ol className="mt-3 grid grid-cols-3 gap-2 text-sm sm:grid-cols-6">
-        {STEPS.map((label, i) => <Step key={label} n={i + 1} label={label} current={step} />)}
+        {STEPS.map((label, i) => <Step key={label} n={i + 1} label={label} current={step} top={Math.max(step, reached)} id={id} />)}
       </ol>
     </div>
   );
 }
 
-function Step({ n, label, current }: { n: number; label: string; current: number }) {
-  const done = n < current, now = n === current;
+function Step({ n, label, current, top, id }: { n: number; label: string; current: number; top: number; id?: string }) {
+  const done = n < top && n !== current, now = n === current;
   const bar = done ? "bg-ink transition-colors duration-150 group-hover:bg-slate-500" : now ? "bg-accent" : "bg-slate-200";
   const txt = now
     ? "font-semibold text-accent"
@@ -34,12 +37,12 @@ function Step({ n, label, current }: { n: number; label: string; current: number
       </span>
     </>
   );
-  if (n > current) {
+  if (n > top) {
     return <li><span className="block cursor-not-allowed" aria-disabled="true" title="Finish the step you are on first">{inner}</span></li>;
   }
   return (
     <li>
-      <Link href={STEP_PATHS[n - 1]} className="group block rounded-ui focus-visible:outline-2 focus-visible:outline-accent" aria-current={now ? "step" : undefined}>
+      <Link href={id ? `${STEP_PATHS[n - 1]}?id=${id}` : STEP_PATHS[n - 1]!} className="group block rounded-ui focus-visible:outline-2 focus-visible:outline-accent" aria-current={now ? "step" : undefined}>
         {inner}
       </Link>
     </li>

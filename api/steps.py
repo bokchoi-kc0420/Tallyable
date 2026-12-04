@@ -19,7 +19,7 @@ from pydantic import BaseModel
 
 from api import clubs
 from api.clubs import MAX_PHOTO, EventIn, Payback, _club, _event, _out, user
-from api.summary import event_numbers
+from api.summary import by_category, event_numbers
 from treasurer.checks import can_approve, run_checks
 from treasurer.ledger_view import school_year
 from treasurer.models import LineItem, Receipt, Status
@@ -40,7 +40,7 @@ def bot_key() -> dict | None:
 
 
 def _open(event_id: str, email: str, reopening: bool = False) -> dict:
-    """The event, if this person may change it now."""
+    """The event, if this person may change it now. `reopening`: the change is allowed on a finished event."""
     event = _event(event_id, email)
     if school_year(event["date"]) != school_year(date.today()):
         raise HTTPException(409, "This event is from an earlier school year, so its books are closed.")
@@ -147,6 +147,25 @@ def checks(event_id: str, email: str = Depends(user)) -> dict:
                   "can_accept": can_approve(fs, notes[rid])} for rid, fs in flags.items()}
 
 
+@router.get("/events/{event_id}/numbers")
+def numbers(event_id: str, email: str = Depends(user)) -> dict:
+    """The event's money for the step screens: totals, each payer's share, each receipt's amount in the books."""
+    ev = _model(_event(event_id, email, write=False))
+    n = event_numbers(ev)
+    paid: dict[str, Decimal] = {}
+    for p in ev.paybacks:
+        paid[p.payer] = paid.get(p.payer, Decimal("0")) + p.amount
+    spent: dict[str, dict] = {}
+    for r in (r for r in ev.receipts if r.counts):
+        row = spent.setdefault(r.payer or "", {"amount": Decimal("0"), "receipts": 0})
+        row["amount"] += r.posted_amount
+        row["receipts"] += 1
+    return {**{k: n[k] for k in ("income", "expenses", "net", "receipts", "checked", "owed")},
+            "categories": by_category(ev.receipts), "paid": paid, "spent": spent,
+            "posted": {r.receipt_id: r.posted_amount for r in ev.receipts},
+            "computed": {r.receipt_id: r.computed_total for r in ev.receipts}}
+
+
 class EventPatch(BaseModel):
     """The event details a step changes. Fields left out stay as they are."""
     name: str | None = None
@@ -197,8 +216,9 @@ def push(event_id: str, email: str = Depends(user)) -> dict:
 
 @router.post("/events/{event_id}/paybacks", status_code=201)
 def add_payback(event_id: str, body: Payback, email: str = Depends(user)) -> dict:
-    """Keep a record of money sent to a payer. It also goes on the sheet's Paybacks tab, once the event was sent."""
-    event = _open(event_id, email)
+    """Keep a record of money sent to a payer. It also goes on the sheet's Paybacks tab, once the event was sent.
+    A finished event still takes paybacks: "finish now, pay back later"."""
+    event = _open(event_id, email, reopening=True)
     owed = event_numbers(_model(event))["owed"].get(body.payer, Decimal("0"))
     if body.amount <= 0 or body.amount > owed:
         raise HTTPException(422, f"{body.payer} is owed ${owed}. Type an amount from $0.01 to ${owed}.")
@@ -211,7 +231,7 @@ def add_payback(event_id: str, body: Payback, email: str = Depends(user)) -> dic
 
 @router.delete("/events/{event_id}/paybacks/last", status_code=204)
 def undo_payback(event_id: str, email: str = Depends(user)) -> Response:
-    event = _open(event_id, email)
+    event = _open(event_id, email, reopening=True)
     if not event.get("paybacks"):
         raise HTTPException(409, "No payment to undo.")
     clubs.db().events.update_one({"_id": event_id}, {"$pop": {"paybacks": 1}})

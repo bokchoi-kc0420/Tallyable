@@ -126,7 +126,7 @@ export default async function Overview() {
           <ul className="mt-5 space-y-1 border-t border-slate-100 pt-4">
             <li><Link href="/members" className="nav-link px-0"><Icon name="users" className="size-4" />Edit members</Link></li>
             <li><Link href="/club" className="nav-link px-0"><Icon name="pencil" className="size-4" />Edit club details</Link></li>
-            {!club.sheet.book && <li><Link href="/event/export" className="nav-link px-0"><Icon name="link" className="size-4" />Connect a Google Sheet</Link></li>}
+            {!club.sheet.book && open && <li><Link href={`/event/export?id=${open.id}`} className="nav-link px-0"><Icon name="link" className="size-4" />Connect a Google Sheet</Link></li>}
           </ul>
         </div>
       </div>
