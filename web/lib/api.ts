@@ -30,7 +30,7 @@ export async function me() {
 export async function api<T>(path: string, init: RequestInit = {}): Promise<T> {
   const user = await me();
   if (!user) redirect("/");
-  const res = await fetch(`${process.env.API_URL ?? "http://localhost:8000"}/api${path}`, {
+  const res = await fetch(`${process.env.API_URL ?? "http://127.0.0.1:8000"}/api${path}`, {
     ...init,
     cache: "no-store",
     headers: {
