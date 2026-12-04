@@ -16,7 +16,7 @@ export default async function StartEvent() {
           <div className="note-gray note-ic">
             <Icon name="info" className="size-4" />
             <p className="font-medium text-slate-900">Where this shows up</p>
-            <p className="mt-1">The name, date and head count go on the sheet row and on the funder report.</p>
+            <p className="mt-1">The name, date and attendees go on the sheet row and on the funder report.</p>
           </div>
         </aside>
       </div>

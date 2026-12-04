@@ -23,6 +23,7 @@ export function CheckReceipt({ eventId, receipt, flags, payers: start, photo, ne
   const [payers, setPayers] = useState(start);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
+  const [hover, setHover] = useState<number | null>(null);
   const set = (change: Partial<Receipt>) => setR({ ...r, ...change });
   const setItem = (n: number, change: Partial<LineItem>) => set({ items: r.items.map((it, i) => (i === n ? { ...it, ...change } : it)) });
 
@@ -33,8 +34,7 @@ export function CheckReceipt({ eventId, receipt, flags, payers: start, photo, ne
   const blocking = flags.filter((f) => f.severity === "block" && f.code !== "math_error" && f.code !== "missing_payer");
   const needsNote = blocking.length > 0 && !r.review_note?.trim();
   const ready = !bad && !off && !!r.payer && !!r.place.trim() && !needsNote;
-  const leftOut = r.items.filter((i) => i.returned).reduce((s, i) => s + (cents(i.price) ?? 0) * i.unit, 0);
-  const counted = (cents(r.total) ?? 0) - leftOut;
+  const spot = hover === null ? null : r.items[hover]?.spot;
 
   async function run(work: () => Promise<{ ok: boolean; error?: string }>, then: string) {
     setBusy(true);
@@ -52,8 +52,15 @@ export function CheckReceipt({ eventId, receipt, flags, payers: start, photo, ne
       <div className="card p-4 lg:col-span-2">
         <p className="flex items-center gap-1.5 text-xs text-slate-600"><Icon name="photo" className="size-4" />{r.image_file ?? "Typed by hand, no photo"}</p>
         <div className="mt-3 rounded-ui bg-slate-100 p-3">
-          {photo ? <img src={photo} alt={`Receipt from ${r.place}`} className="mx-auto max-h-[70vh] w-auto" />
-            : <p className="p-6 text-center text-sm text-slate-600">No photo for this receipt.</p>}
+          {photo ? (
+            <div className="relative mx-auto w-fit">
+              <img src={photo} alt={`Receipt from ${r.place}`} className="block max-h-[70vh] w-auto" />
+              {spot && (
+                <span className="pointer-events-none absolute rounded-sm border-2 border-accent bg-accent/15 transition-all duration-150"
+                  style={{ top: `${spot[0]! * 100}%`, height: `${(spot[1]! - spot[0]!) * 100}%`, left: `${spot[2]! * 100}%`, width: `${(spot[3]! - spot[2]!) * 100}%` }} />
+              )}
+            </div>
+          ) : <p className="p-6 text-center text-sm text-slate-600">No photo for this receipt.</p>}
         </div>
       </div>
       <div className="card lg:col-span-3">
@@ -71,24 +78,26 @@ export function CheckReceipt({ eventId, receipt, flags, payers: start, photo, ne
             <PayerSelect value={r.payer ?? ""} payers={payers} invalid={!r.payer} onChange={(p) => set({ payer: p })}
               onAdd={(n) => { const all = [...payers.filter((p) => p !== CLUB_CARD), n]; setPayers([...all, CLUB_CARD]); patchEvent(eventId, { payers: all }); }} />
             {off === 0 && !bad ? <Badge variant="green" className="ms-auto"><Icon name="check" className="size-3" />Matches</Badge>
-              : <Badge variant="red" className="ms-auto"><Icon name="warn" className="size-3" />{bad ? "Fix the red boxes" : `${money(Math.abs(off) / 100)} ${off > 0 ? "short" : "over"}`}</Badge>}
+              : <Badge variant="red" className="ms-auto"><Icon name="warn" className="size-3" />{bad ? "Fill in the red boxes" : `${money(Math.abs(off) / 100)} ${off > 0 ? "short" : "over"}`}</Badge>}
           </div>
         </div>
-        <div className="mt-4 overflow-x-auto">
-          <table className="tbl">
+        <div className="mt-4">
+          <table className="tbl w-full table-fixed [&_td]:px-2 [&_th]:px-2 [&_td:first-child]:ps-5 [&_th:first-child]:ps-5">
+            <colgroup><col /><col className="w-24" /><col className="w-14" /><col className="w-24" /><col className="w-20" /><col className="w-12" /></colgroup>
             <thead><tr><th>Item</th><th>Category</th><th>Qty</th><th>Price</th><th>Leave out</th><th><span className="sr-only">Remove</span></th></tr></thead>
             <tbody>
               {r.items.map((it, n) => (
-                <tr key={n} className={it.returned ? "text-slate-400" : undefined}>
-                  <td><Input className="mt-0 min-w-40 py-1.5" value={it.item} aria-label="Item" aria-invalid={!it.item.trim() || undefined} onChange={(e) => setItem(n, { item: e.target.value })} /></td>
+                <tr key={n} className={`${it.returned ? "text-slate-400" : ""} ${hover === n && it.spot ? "bg-sky-50" : ""}`}
+                  onMouseEnter={() => setHover(n)} onMouseLeave={() => setHover(null)} onFocus={() => setHover(n)}>
+                  <td><Input className={`mt-0 w-full py-1.5 ${it.item.trim() ? "" : "input-error"}`} title={it.item} value={it.item} aria-label="Item" aria-invalid={!it.item.trim() || undefined} onChange={(e) => setItem(n, { item: e.target.value })} /></td>
                   <td>
-                    <select className={sel} aria-label="Category" value={it.category} onChange={(e) => setItem(n, { category: e.target.value as LineItem["category"] })}>
+                    <select className={`${sel} w-full`} aria-label="Category" value={it.category} onChange={(e) => setItem(n, { category: e.target.value as LineItem["category"] })}>
                       {CATEGORIES.map((c) => <option key={c}>{c}</option>)}
                     </select>
                   </td>
-                  <td><Input className="num mt-0 w-16 py-1.5" inputMode="numeric" value={String(it.unit)} aria-label="Quantity" aria-invalid={!(it.unit > 0) || undefined}
+                  <td><Input className={`num mt-0 w-full py-1.5 ${it.unit > 0 ? "" : "input-error"}`} inputMode="numeric" value={String(it.unit)} aria-label="Quantity" aria-invalid={!(it.unit > 0) || undefined}
                     onChange={(e) => setItem(n, { unit: Number(e.target.value.replace(/\D/g, "")) })} /></td>
-                  <td><Input className={`num mt-0 w-24 py-1.5 ${cents(it.price) === null ? "input-error" : ""}`} inputMode="decimal" value={it.price} aria-label="Price"
+                  <td><Input className={`num mt-0 w-full py-1.5 ${cents(it.price) === null ? "input-error" : ""}`} inputMode="decimal" value={it.price} aria-label="Price"
                     onChange={(e) => setItem(n, { price: e.target.value })} /></td>
                   <td><input type="checkbox" className="size-4" aria-label="Leave this line out" checked={it.returned} onChange={(e) => setItem(n, { returned: e.target.checked })} /></td>
                   <td>
@@ -138,13 +147,12 @@ export function CheckReceipt({ eventId, receipt, flags, payers: start, photo, ne
           <Button className="text-slate-600" variant="link" type="button" disabled={busy}
             onClick={() => run(() => saveReceipt(eventId, { ...r, status: "rejected" }), go)}>Leave this receipt out</Button>
           <div className="flex flex-wrap items-center justify-end gap-3">
-            <span className="num text-sm text-slate-600">
-              {!r.payer ? "Select a payer first" : off || bad ? "Fix the amounts first" : needsNote ? "Write why it is fine first"
-                : r.payer === CLUB_CARD ? "Club card, so nobody is owed for this" : `Adds ${money(counted / 100)} to what ${r.payer.split(" ")[0]} is owed`}
-            </span>
+            {!ready && <span className="text-sm text-slate-600">
+              {!r.payer ? "Select a payer first" : off || bad ? "Fix the amounts first" : needsNote ? "Write why it is fine first" : "Type the store name first"}
+            </span>}
             <Button variant="primary" type="button" disabled={!ready || busy}
               onClick={() => run(() => acceptReceipt(eventId, normal(r)), go)}>
-              {busy && <Icon name="spin" className="size-4 animate-spin" />}{next ? "Accept and go to next" : "Accept receipt"}
+              {busy && <Icon name="spin" className="size-4 animate-spin" />}Accept
             </Button>
           </div>
         </div>
@@ -159,18 +167,49 @@ const normal = (r: Receipt): Receipt => ({
   items: r.items.map((i) => ({ ...i, item: i.item.trim(), price: fromCents(cents(i.price)!) })),
 });
 
-export function ReceiptNav({ eventId, receipts, current }: { eventId: string; receipts: Receipt[]; current: number }) {
-  const router = useRouter();
+export const RECEIPT_LOOK: Record<Receipt["status"], { icon: string; label: string; cls: string }> = {
+  drafted: { icon: "hourglass", label: "Needs review", cls: "bg-amber-50 text-amber-700" },
+  approved: { icon: "check-circle", label: "Accepted", cls: "bg-emerald-50 text-emerald-700" },
+  posted: { icon: "check-circle", label: "In your sheet", cls: "bg-emerald-50 text-emerald-700" },
+  rejected: { icon: "no-symbol", label: "Left out", cls: "bg-red-50 text-red-700" },
+};
+
+function StatusDot({ status }: { status: Receipt["status"] }) {
+  const look = RECEIPT_LOOK[status];
+  return <span className={`grid size-6 shrink-0 place-content-center rounded-full ${look.cls}`} title={look.label}><Icon name={look.icon} className="size-4" /><span className="sr-only">{look.label}</span></span>;
+}
+
+/** Previous, next, and a menu of every receipt with its status as a colored icon. */
+export function ReceiptNav({ eventId, receipts, current }: { eventId: string; receipts: Receipt[]; current: number | null }) {
+  const [open, setOpen] = useState(false);
   const link = (n: number) => at("/event/check", eventId, `&r=${receipts[(n + receipts.length) % receipts.length]!.receipt_id}`);
-  const tag = (r: Receipt) => ({ drafted: "", approved: " (accepted)", posted: " (in your sheet)", rejected: " (left out)" })[r.status];
+  const name = (r: Receipt, n: number) => `${n + 1} of ${receipts.length}: ${r.place || "Typed in manually"}`;
+  const here = current === null ? null : receipts[current]!;
   return (
-    <div className="flex items-center gap-2">
-      <Button variant="secondary" className="px-2.5" asChild><Link href={link(current - 1)} aria-label="Previous receipt"><Icon name="chev-left" className="size-4" /></Link></Button>
-      <select className="rounded-ui border border-slate-300 bg-white px-3 py-2 text-sm" aria-label="Jump to receipt" value={current}
-        onChange={(e) => router.push(link(Number(e.target.value)))}>
-        {receipts.map((r, n) => <option key={r.receipt_id} value={n}>{n + 1} of {receipts.length}: {r.place || "Typed by hand"}{tag(r)}</option>)}
-      </select>
-      <Button variant="secondary" className="px-2.5" asChild><Link href={link(current + 1)} aria-label="Next receipt"><Icon name="chev-right" className="size-4" /></Link></Button>
+    <div className="relative flex items-center gap-2" onKeyDown={(e) => e.key === "Escape" && setOpen(false)}>
+      {current !== null && <Button variant="secondary" className="px-2.5" asChild><Link href={link(current - 1)} aria-label="Previous receipt"><Icon name="chev-left" className="size-4" /></Link></Button>}
+      <button type="button" aria-haspopup="listbox" aria-expanded={open} onClick={() => setOpen(!open)}
+        className="flex min-w-72 items-center gap-2.5 rounded-ui border border-slate-300 bg-white py-1.5 ps-2 pe-3 text-left text-sm hover:border-slate-400">
+        {here ? <><StatusDot status={here.status} /><span className="flex-1 truncate">{name(here, current!)}</span></> : <span className="flex-1 ps-1">All receipts</span>}
+        <Icon name="chevron-down" className={`size-4 text-slate-500 transition ${open ? "-rotate-180" : ""}`} />
+      </button>
+      {current !== null && <Button variant="secondary" className="px-2.5" asChild><Link href={link(current + 1)} aria-label="Next receipt"><Icon name="chev-right" className="size-4" /></Link></Button>}
+      {open && (
+        <>
+          <button type="button" aria-label="Close" className="fixed inset-0 z-10 cursor-default" onClick={() => setOpen(false)} />
+          <ul role="listbox" className="absolute end-0 top-full z-20 mt-1 max-h-80 w-full min-w-80 overflow-auto rounded-ui border border-slate-200 bg-white py-1 shadow-card">
+            {receipts.map((r, n) => (
+              <li key={r.receipt_id} role="option" aria-selected={n === current}>
+                <Link href={link(n)} onClick={() => setOpen(false)}
+                  className={`flex items-center gap-2.5 px-3 py-2 text-sm hover:bg-slate-50 ${n === current ? "bg-slate-50 font-medium" : ""}`}>
+                  <StatusDot status={r.status} /><span className="flex-1 truncate">{name(r, n)}</span>
+                  <span className="text-xs text-slate-500">{RECEIPT_LOOK[r.status].label}</span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
     </div>
   );
 }

@@ -75,10 +75,6 @@ export function TotalsStep({ eventId, name, income, expenses, children, readOnly
             <dt className="font-semibold text-ink">Net result</dt>
             <dd className={`num font-semibold ${bad ? "text-slate-500" : net < 0 ? "text-red-700" : "text-ink"}`}>{bad ? "Fix the amount" : money(net / 100)}</dd>
           </div>
-          <div className="flex justify-between py-2.5">
-            <dt className="text-slate-600">Share of income kept</dt>
-            <dd className="num font-medium">{total && !bad ? `${((net / total) * 100).toFixed(1)}%` : <span className="text-slate-400">—</span>}</dd>
-          </div>
         </dl>
         {!total && <p className="mt-2 text-xs text-slate-600">If the event had no income, leave this blank. The event then shows as a cost to the club.</p>}
         {error && <p className="note-red mt-3">{error}</p>}

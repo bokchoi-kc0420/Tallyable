@@ -7,7 +7,6 @@ import { Button } from "@/components/ui/button";
 import { Icon } from "@/components/icon";
 import { api, loadEvent, type Checks } from "@/lib/api";
 import { at, decided, payerOptions } from "@/lib/event-steps";
-import { money } from "@/lib/format";
 import { pickState, type PageProps } from "@/lib/screens";
 
 export default async function CheckReceipts({ searchParams }: PageProps) {
@@ -22,12 +21,11 @@ export default async function CheckReceipts({ searchParams }: PageProps) {
   const receipt = receipts[n];
   const clean = open.filter((r) => r.receipt_id !== receipt?.receipt_id && !checks[r.receipt_id]?.flags.length);
   const nextOpen = receipts.slice(n + 1).concat(receipts.slice(0, Math.max(n, 0))).find((r) => !decided(r));
-  const owed = Object.values(numbers.owed).reduce((a, b) => a + Number(b), 0);
 
   return (
     <>
       <EventHead step={3} title="Check receipts" loaded={loaded} />
-      {receipt && <div className="mt-4 flex justify-end"><ReceiptNav eventId={id} receipts={receipts} current={n} /></div>}
+      {receipts.length > 0 && <div className="mt-4 flex justify-end"><ReceiptNav eventId={id} receipts={receipts} current={receipt ? n : null} /></div>}
       {receipt && editable && !event.finished && clean.length > 1 && (
         <form action={async () => { "use server"; await acceptClean(id, clean); }} className="note-gray mt-6 flex flex-wrap items-center justify-between gap-3">
           <span className="flex items-start gap-2.5">
@@ -45,10 +43,7 @@ export default async function CheckReceipts({ searchParams }: PageProps) {
       {!receipt && receipts.length > 0 && (
         <div className="card mt-6 p-8 text-center">
           <span className="mx-auto grid size-14 place-content-center rounded-full bg-emerald-50 text-emerald-600"><Icon name="check" className="size-7" /></span>
-          <h2 className="h2 mt-2">All {receipts.length} receipts are checked</h2>
-          <p className="mt-1 text-sm text-slate-600">
-            {money(numbers.expenses)} spent.{owed ? ` ${Object.keys(numbers.owed).join(" and ")} ${Object.keys(numbers.owed).length === 1 ? "is" : "are"} owed ${money(owed)}.` : " Nobody is owed."}
-          </p>
+          <h2 className="h2 mt-2">All {receipts.length} receipt{receipts.length === 1 ? "" : "s"} checked</h2>
           <Button variant="primary" className="mt-5" asChild><Link href={at("/event/totals", id)}>Next: review totals</Link></Button>
         </div>
       )}

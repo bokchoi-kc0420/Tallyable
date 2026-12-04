@@ -1,5 +1,5 @@
 "use client";
-// Start an event: name, date, head count and who might pay.
+// Start an event: name, date, attendees and who might pay.
 import { useState } from "react";
 import { saveMembers, startEvent } from "@/app/actions";
 import { Button } from "@/components/ui/button";
@@ -24,9 +24,8 @@ export function StartForm({ members, today }: { members: Member[]; today: string
           <Input id="ev-date" name="date" type="date" className="num" defaultValue={today} required />
         </div>
         <div>
-          <label htmlFor="ev-count" className="label">Head count</label>
+          <label htmlFor="ev-count" className="label">Attendees</label>
           <Input id="ev-count" name="attendees" className="num" placeholder="0" inputMode="numeric" pattern="[0-9]*" />
-          <p className="hint">How many people came. Some funders ask for it.</p>
         </div>
       </div>
       <fieldset>

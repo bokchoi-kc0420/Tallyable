@@ -203,14 +203,14 @@ export function ReceiptsStep({ event }: { event: EventDoc }) {
         )}
       </div>
       <Button variant="link" type="button" onClick={() => typeReceipt(event.id)}>
-        <Icon name="pencil" className="size-4" />Enter a receipt by hand
+        <Icon name="pencil" className="size-4" />Enter a receipt manually
       </Button>
     </div>
   );
 }
 
 function statusBadge(status: string) {
-  if (status === "drafted") return <Badge variant="blue"><Icon name="clock" className="size-3" />To check</Badge>;
+  if (status === "drafted") return <Badge variant="blue"><Icon name="clock" className="size-3" />Needs review</Badge>;
   if (status === "rejected") return <Badge variant="gray">Left out</Badge>;
   if (status === "posted") return <Badge variant="green"><Icon name="check" className="size-3" />In your sheet</Badge>;
   return <Badge variant="green"><Icon name="check" className="size-3" />Checked</Badge>;
