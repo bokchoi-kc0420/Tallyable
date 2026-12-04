@@ -3,8 +3,9 @@ import { reopenEvent } from "@/app/(club)/event/actions";
 import { SampleClosed } from "@/components/sample/closed";
 import { Button } from "@/components/ui/button";
 import { Icon } from "@/components/icon";
+import { GrowBar } from "@/components/steps/grow-bar";
 import { loadEvent } from "@/lib/api";
-import { at, payColor, payerRows } from "@/lib/event-steps";
+import { at, payerRows } from "@/lib/event-steps";
 import { initials, money } from "@/lib/format";
 import { pickState, type PageProps } from "@/lib/screens";
 import { shortYear } from "@/lib/year";
@@ -35,7 +36,7 @@ export default async function Closed({ searchParams }: PageProps) {
                   <p className="font-medium text-slate-900">{r.who}</p>
                   <div className="mt-2 flex h-6 max-w-md overflow-hidden rounded-ui text-xs font-semibold" style={{ background: "#e2e8f0" }}>
                     {r.paid > 0 && (
-                      <div className="flex items-center ps-2 text-ink" style={{ width: `${r.pct}%`, background: payColor(r.pct) }}><span className="num">{money(r.paid)}</span></div>
+                      <GrowBar pct={r.pct} className="flex items-center ps-2 text-ink"><span className="num">{money(r.paid)}</span></GrowBar>
                     )}
                     <div className="flex flex-1 items-center justify-end pe-2 text-slate-700"><span className="num">{money(r.left)}</span></div>
                   </div>

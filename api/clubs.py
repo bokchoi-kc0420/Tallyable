@@ -53,6 +53,7 @@ def user(x_tallyable_user: str = Header(default="")) -> str:
 class Sheet(BaseModel):
     book: str | None = None
     ledger: str | None = None
+    title: str | None = None  # the sheet's own name, read when it is connected
 
 
 class Member(BaseModel):

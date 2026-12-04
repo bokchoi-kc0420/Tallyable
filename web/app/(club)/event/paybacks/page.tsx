@@ -1,11 +1,12 @@
 import { finishEvent } from "@/app/(club)/event/actions";
 import { SampleSettle } from "@/components/sample/paybacks";
 import { EventHead } from "@/components/steps/event-head";
+import { GrowBar } from "@/components/steps/grow-bar";
 import { PaybackForm, UndoPayback } from "@/components/steps/paybacks";
 import { Button } from "@/components/ui/button";
 import { Icon } from "@/components/icon";
 import { loadEvent } from "@/lib/api";
-import { CLUB_CARD, payColor, payerRows } from "@/lib/event-steps";
+import { CLUB_CARD, payerRows } from "@/lib/event-steps";
 import { initials, money } from "@/lib/format";
 import { pickState, type PageProps } from "@/lib/screens";
 
@@ -46,7 +47,7 @@ export default async function Settle({ searchParams }: PageProps) {
                 </dl>
               </div>
               <div className="mt-4 h-2 rounded-full" style={{ background: "#e2e8f0" }}>
-                {r.paid > 0 && <div className="h-2 rounded-full" style={{ width: `${r.pct}%`, background: payColor(r.pct) }} />}
+                {r.paid > 0 && <GrowBar pct={r.pct} className="h-2 rounded-full" />}
               </div>
               <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-sm text-slate-600">
                 <span className="inline-flex items-center gap-1.5">

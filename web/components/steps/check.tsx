@@ -148,7 +148,7 @@ export function CheckReceipt({ eventId, receipt, flags, payers: start, photo, ne
             onClick={() => run(() => saveReceipt(eventId, { ...r, status: "rejected" }), go)}>Leave this receipt out</Button>
           <div className="flex flex-wrap items-center justify-end gap-3">
             {!ready && <span className="text-sm text-slate-600">
-              {!r.payer ? "Select a payer first" : off || bad ? "Fix the amounts first" : needsNote ? "Write why it is fine first" : "Type the store name first"}
+              {!r.payer ? "Select a payer first" : bad ? "Fill in the red boxes first" : off ? "Fix the amounts first" : needsNote ? "Write why it is fine first" : "Type the store name first"}
             </span>}
             <Button variant="primary" type="button" disabled={!ready || busy}
               onClick={() => run(() => acceptReceipt(eventId, normal(r)), go)}>

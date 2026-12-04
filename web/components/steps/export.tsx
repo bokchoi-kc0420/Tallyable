@@ -10,9 +10,9 @@ import { Icon } from "@/components/icon";
 import { at } from "@/lib/event-steps";
 import { day } from "@/lib/format";
 
-type Props = { eventId: string; sheet: string | null; bot: string | null; sentAt: string | null; ready: boolean; readOnly: boolean };
+type Props = { eventId: string; sheet: string | null; title: string | null; bot: string | null; sentAt: string | null; ready: boolean; readOnly: boolean };
 
-export function ExportPanel({ eventId, sheet, bot, sentAt, ready, readOnly }: Props) {
+export function ExportPanel({ eventId, sheet, title, bot, sentAt, ready, readOnly }: Props) {
   const router = useRouter();
   const [link, setLink] = useState("");
   const [busy, setBusy] = useState(false);
@@ -29,11 +29,6 @@ export function ExportPanel({ eventId, sheet, bot, sentAt, ready, readOnly }: Pr
     router.refresh();
     return done.data;
   }
-  const excel = (
-    <Button className="mt-3" variant="link" asChild>
-      <a href={`/files/xlsx/${eventId}`} aria-disabled={!ready}><Icon name="download" className="size-4" />Download an Excel file instead</a>
-    </Button>
-  );
   const problem = error && <div className="note-red mt-4 note-ic"><Icon name="alert" className="size-4" /><p>{error}</p></div>;
 
   if (!sheet) {
@@ -41,7 +36,7 @@ export function ExportPanel({ eventId, sheet, bot, sentAt, ready, readOnly }: Pr
       <div className="card p-5">
         <h2 className="h2">Connect your club sheet</h2>
         <ol className="mt-3 list-decimal space-y-2 ps-5 text-sm text-slate-700">
-          <li>Open your Google Sheet and press Share.</li>
+          <li>Open your <a className="font-medium text-accent underline-offset-4 hover:underline" href="https://docs.google.com/spreadsheets/" target="_blank" rel="noreferrer">Google Sheet</a> and press Share.</li>
           <li>
             Add this email as an editor:
             <div className="mt-2 flex items-center justify-between gap-3 rounded-ui border border-slate-300 bg-slate-50 py-1.5 ps-3 pe-1.5">
@@ -59,7 +54,6 @@ export function ExportPanel({ eventId, sheet, bot, sentAt, ready, readOnly }: Pr
         <Input id="sheet-url" placeholder="https://docs.google.com/spreadsheets/..." value={link} onChange={(e) => setLink(e.target.value)} disabled={readOnly} />
         <Button variant="primary" className="mt-4 w-full" type="button" disabled={!link.trim() || busy || readOnly} onClick={() => run(() => connectSheet(link))}>Connect sheet</Button>
         {problem}
-        {excel}
       </div>
     );
   }
@@ -73,10 +67,11 @@ export function ExportPanel({ eventId, sheet, bot, sentAt, ready, readOnly }: Pr
         </span>
         <div className="min-w-0">
           <p className="font-semibold text-ink">{busy ? "Sending to your sheet" : done ? "Sent to your sheet" : "Ready to send"}</p>
-          <p className="truncate text-xs text-slate-600">{done && sentAt && !sent ? `Last sent ${day(sentAt)}` : "Your club sheet"}</p>
+          <a className="block truncate text-xs text-accent underline-offset-4 hover:underline" href={sheet} target="_blank" rel="noreferrer">{title ?? "Your club sheet"}</a>
+          {done && sentAt && !sent && <p className="text-xs text-slate-600">Last sent {day(sentAt)}</p>}
         </div>
       </div>
-      {!done && <p className="mt-3 text-sm text-slate-600">Adds this event to the Events, Transactions, Receipts and Balance Sheet tabs. Nothing goes to your sheet until you press this.</p>}
+      {!done && <p className="mt-3 text-sm text-slate-600">Adds this event to the Events, Transactions, Receipts and Balance Sheet tabs.</p>}
       {problem}
       {!readOnly && !done && (
         <Button variant="primary" className="mt-4 w-full" type="button" disabled={!ready || busy}
@@ -97,10 +92,8 @@ export function ExportPanel({ eventId, sheet, bot, sentAt, ready, readOnly }: Pr
               </Button>
             )}
           </div>
-          <p className="mt-2 text-xs text-slate-600">Send again replaces this event&apos;s rows. It never adds copies.</p>
         </>
       )}
-      {excel}
     </div>
   );
 }

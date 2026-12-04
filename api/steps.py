@@ -80,27 +80,84 @@ def _info(event: dict, club: dict) -> EventInfo:
                      Decimal(start) if start is not None else None)
 
 
+def _read(event: dict, parts: list[tuple[str, bytes]], rid: str, seen: dict) -> tuple[Receipt, str]:
+    """Read one receipt from its files and keep the photo. Returns the receipt and the photo's id."""
+    if sum(len(data) for _, data in parts) > MAX_PHOTO:
+        raise HTTPException(413, "These files are over 15 MB. Export just the receipt page and try again.")
+    extractor, _ = make_extractor()
+    photo, receipt, problem, repeat = read_one(extractor, parts, event["_id"], rid, seen, date.fromisoformat(event["date"]))
+    if repeat:
+        raise HTTPException(409, f"This photo is already in this event as receipt {repeat}.")
+    if problem:
+        raise HTTPException(422, problem.replace(" You can type it in by hand below.", ""))
+    sha = hashlib.sha256(photo.data).hexdigest()
+    clubs.db().photos.update_one({"_id": f"{event['club_id']}:{sha}"}, {"$setOnInsert": {
+        "club_id": event["club_id"], "data": Binary(photo.data), "media_type": photo.media_type}}, upsert=True)
+    return receipt, sha
+
+
+class SheetLink(BaseModel):
+    link: str
+
+
+@router.post("/clubs/{club_id}/sheet")
+def connect_sheet(club_id: str, body: SheetLink, email: str = Depends(user)) -> dict:
+    """Link the club's Google Sheet. It is opened once now, so a sheet not shared with the bot fails here, not at send time."""
+    import gspread
+    _club(club_id, email)
+    book = sheet_id(body.link)
+    if not book:
+        raise HTTPException(422, "That is not a Google Sheets link.")
+    try:
+        sink = GoogleSheetsSink.from_env(ROOT, bot_key(), {"book": book, "ledger": None})
+    except (gspread.exceptions.SpreadsheetNotFound, gspread.exceptions.APIError, PermissionError):
+        raise HTTPException(409, "Tallyable can't open that sheet yet. "
+                                 "Share it with the email above as an editor, then try again.") from None
+    if not sink:
+        raise HTTPException(503, "Google Sheets is not set up on this server.")
+    sheet = {"book": body.link.strip(), "ledger": None, "title": sink.book.title}
+    clubs.db().clubs.update_one({"_id": club_id}, {"$set": {"sheet": sheet}})
+    return sheet
+
+
 @router.post("/events/{event_id}/receipts/read", status_code=201)
 async def read_receipt(event_id: str, files: list[UploadFile] = File(...), payer: str = Form(""),
                        email: str = Depends(user)) -> dict:
     """One receipt per call. Several files are one order's screenshots, read and kept as one tall photo."""
     event = _open(event_id, email)
     parts = [(f.filename or "receipt", await f.read()) for f in files]
-    if sum(len(data) for _, data in parts) > MAX_PHOTO:
-        raise HTTPException(413, "These files are over 15 MB. Export just the receipt page and try again.")
     seen = {r["image_hash"]: r["receipt_id"] for r in event["receipts"] if r.get("image_hash")}
-    rid = _next_id(event["receipts"])
-    extractor, _ = make_extractor()
-    photo, receipt, problem, repeat = read_one(extractor, parts, event_id, rid, seen, date.fromisoformat(event["date"]))
-    if repeat:
-        raise HTTPException(409, f"This photo is already in this event as receipt {repeat}.")
-    if problem:
-        raise HTTPException(422, problem)
-    sha = hashlib.sha256(photo.data).hexdigest()
-    clubs.db().photos.update_one({"_id": f"{event['club_id']}:{sha}"}, {"$setOnInsert": {
-        "club_id": event["club_id"], "data": Binary(photo.data), "media_type": photo.media_type}}, upsert=True)
+    receipt, sha = _read(event, parts, _next_id(event["receipts"]), seen)
     name = " + ".join(n for n, _ in parts)
     return _add(event_id, receipt.model_copy(update={"payer": payer or None, "image_file": name, "image_hash": sha}))
+
+
+class Combine(BaseModel):
+    ids: list[str]
+
+
+@router.post("/events/{event_id}/receipts/combine")
+def combine(event_id: str, body: Combine, email: str = Depends(user)) -> dict:
+    """Read several receipts again as one order (screenshots of one online order, read apart by mistake).
+    The first one keeps its id and payer; the others leave the event."""
+    event = _open(event_id, email)
+    picked = [r for r in event["receipts"] if r["receipt_id"] in body.ids]
+    if len(picked) < 2:
+        raise HTTPException(422, "Pick at least two receipts to combine.")
+    parts = []
+    for r in picked:
+        found = r.get("image_hash") and clubs.db().photos.find_one({"_id": f"{event['club_id']}:{r['image_hash']}"})
+        if not found:
+            raise HTTPException(409, f"{r['place'] or r['receipt_id']} has no photo, so it can't be combined.")
+        parts.append((r["image_file"] or "receipt.jpg", bytes(found["data"])))
+    first = picked[0]
+    receipt, sha = _read(event, parts, first["receipt_id"], {})
+    doc = receipt.model_copy(update={"payer": first.get("payer"), "image_hash": sha,
+                                     "image_file": " + ".join(n for n, _ in parts)}).model_dump(mode="json")
+    others = [r["receipt_id"] for r in picked[1:]]
+    clubs.db().events.update_one({"_id": event_id, "receipts.receipt_id": first["receipt_id"]}, {"$set": {"receipts.$": doc}})
+    clubs.db().events.update_one({"_id": event_id}, {"$pull": {"receipts": {"receipt_id": {"$in": others}}}})
+    return doc
 
 
 class HandEntry(BaseModel):

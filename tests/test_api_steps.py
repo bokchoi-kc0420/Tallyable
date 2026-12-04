@@ -91,3 +91,12 @@ def test_numbers_split_tax_and_tip_onto_their_own_line(api):
     n = api.get(f"/api/events/{eid}/numbers", headers=ANA).json()
     assert n["categories"] == {"Food": "82.95", "Tax and tip": "18.84"} and n["expenses"] == "101.79"
     assert n["owed"] == {"Maya": "101.79"} and n["spent"]["Maya"]["receipts"] == 1
+
+
+def test_combine_reads_two_receipts_again_as_one(api):
+    eid = new_event(api)
+    read(api, eid, "R01.jpg")
+    read(api, eid, "R03.jpg", payer="Jamie")
+    one = api.post(f"/api/events/{eid}/receipts/combine", headers=ANA, json={"ids": ["R01", "R02"]}).json()
+    assert (one["receipt_id"], one["payer"], one["image_file"]) == ("R01", "Maya", "R01.jpg + R03.jpg")
+    assert [r["receipt_id"] for r in api.get(f"/api/events/{eid}", headers=ANA).json()["receipts"]] == ["R01"]

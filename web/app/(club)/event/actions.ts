@@ -25,6 +25,11 @@ export async function readReceipt(eventId: string, form: FormData) {
   return attempt(() => api<Receipt>(`/events/${eventId}/receipts/read`, { method: "POST", body: form }));
 }
 
+/** Read several receipts again as one order. */
+export async function combineReceipts(eventId: string, ids: string[]) {
+  return attempt(() => api<Receipt>(`/events/${eventId}/receipts/combine`, json("POST", { ids })));
+}
+
 export async function typeReceipt(eventId: string, payer = "") {
   const r = await api<Receipt>(`/events/${eventId}/receipts`, json("POST", { payer }));
   redirect(`/event/check?id=${eventId}&r=${r.receipt_id}`);
@@ -73,8 +78,7 @@ export async function connectSheet(link: string) {
   return attempt(async () => {
     const { club } = await currentClub();
     if (!club) redirect("/clubs/new");
-    if (!/docs\.google\.com\/spreadsheets\/d\/[\w-]+/.test(link)) throw new ApiError("That is not a Google Sheets link.", 422);
-    await api(`/clubs/${club.id}`, json("PUT", { ...club, sheet: { ...club.sheet, book: link.trim() } }));
+    await api(`/clubs/${club.id}/sheet`, json("POST", { link }));
   });
 }
 

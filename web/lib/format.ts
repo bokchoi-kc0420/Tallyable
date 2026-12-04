@@ -3,7 +3,7 @@ const usd = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" 
 
 export const money = (x: string | number | null | undefined) => {
   const n = Number(x ?? 0);
-  return n < 0 ? `−${usd.format(-n)}` : usd.format(n);
+  return n <= -0.005 ? `−${usd.format(-n)}` : usd.format(Math.abs(n) < 0.005 ? 0 : n);
 };
 
 export const day = (iso: string) =>

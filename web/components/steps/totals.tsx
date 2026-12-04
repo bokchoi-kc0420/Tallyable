@@ -6,12 +6,13 @@ import { saveIncomeAndGo } from "@/app/(club)/event/actions";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Icon } from "@/components/icon";
+import { COMMON_SOURCES, SourceInput } from "@/components/steps/source-input";
 import { at, cents, fromCents } from "@/lib/event-steps";
 import { money } from "@/lib/format";
 
-type Props = { eventId: string; name: string; income: Record<string, string>; expenses: string; children: React.ReactNode; readOnly: boolean };
+type Props = { eventId: string; name: string; income: Record<string, string>; expenses: string; children: React.ReactNode; readOnly: boolean; used: string[] };
 
-export function TotalsStep({ eventId, name, income, expenses, children, readOnly }: Props) {
+export function TotalsStep({ eventId, name, income, expenses, children, readOnly, used }: Props) {
   const start = Object.entries(income).map(([source, amount]) => ({ source, amount }));
   const [rows, setRows] = useState(start.length ? start : [{ source: "", amount: "" }]);
   const [error, setError] = useState("");
@@ -43,8 +44,8 @@ export function TotalsStep({ eventId, name, income, expenses, children, readOnly
         <div className="mt-3 space-y-3 px-5">
           {rows.map((r, n) => (
             <div key={n} className="flex items-start gap-3">
-              <Input className="mt-0 flex-1" placeholder="For example, Ticket sales" aria-label="Source" value={r.source} disabled={readOnly}
-                onChange={(e) => set(n, { source: e.target.value })} />
+              <SourceInput value={r.source} disabled={readOnly} onChange={(v) => set(n, { source: v })}
+                options={[...new Set([...used, ...COMMON_SOURCES])].filter((o) => !rows.some((x, i) => i !== n && x.source.trim().toLowerCase() === o.toLowerCase()))} />
               <div>
                 <div className="relative">
                   <span className="pointer-events-none absolute inset-y-0 start-3 grid place-content-center text-sm text-slate-500">$</span>

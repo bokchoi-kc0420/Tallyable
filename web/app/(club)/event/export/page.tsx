@@ -48,8 +48,14 @@ export default async function Books({ searchParams }: PageProps) {
           </p>
         </div>
         <div className="space-y-4">
-          <ExportPanel eventId={id} sheet={club.sheet?.book ?? null} bot={bot} sentAt={event.sent_at ?? null}
+          <ExportPanel eventId={id} sheet={club.sheet?.book ?? null} title={club.sheet?.title ?? null} bot={bot} sentAt={event.sent_at ?? null}
             ready={numbers.checked > 0} readOnly={!loaded.editable || event.finished} />
+          <div className="card p-5">
+            <h2 className="h2">Excel file</h2>
+            {numbers.checked > 0
+              ? <Button variant="secondary" className="mt-3 w-full" asChild><a href={`/files/xlsx/${id}`}><Icon name="download" className="size-4" />Download Excel file</a></Button>
+              : <Button variant="secondary" className="mt-3 w-full" disabled><Icon name="download" className="size-4" />Download Excel file</Button>}
+          </div>
           {!club.sheet?.book && (
             <Button variant="secondary" className="w-full" asChild><Link href={at("/event/paybacks", id)}>Skip to paybacks</Link></Button>
           )}

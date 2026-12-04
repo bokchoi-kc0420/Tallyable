@@ -7,7 +7,7 @@ import { auth } from "@/auth";
 export type Member = { name: string; email?: string | null; can_edit: boolean };
 export type Club = {
   id: string; name: string; members: Member[]; editors: string[]; viewers: string[];
-  start_balance: string | null; sheet: { book: string | null; ledger: string | null };
+  start_balance: string | null; sheet: { book: string | null; ledger: string | null; title?: string | null };
 };
 export type EventRow = {
   id: string; name: string; date: string; finished: boolean; locked: boolean; income: string; expenses: string;
