@@ -1,13 +1,16 @@
 "use client";
-// Review bar for the sample-data build: jump to any screen and state. Goes away when screens use real data.
+// Review bar on screens that still show sample data: jump to any sample screen and state.
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { SCREENS, pickState, screenAt } from "@/lib/screens";
 
 export function StateBar() {
   const router = useRouter();
-  const screen = screenAt(usePathname());
-  const state = pickState(screen.id, useSearchParams().get("state") ?? undefined);
+  const path = usePathname();
+  const screen = screenAt(path);
+  const params = useSearchParams();
+  const state = pickState(screen.id, params.get("state") ?? undefined);
+  if (!screen.sample || screen.path !== path || params.get("id")) return null;
   return (
     <div className="fixed inset-x-0 bottom-0 z-20 border-t border-slate-700 bg-ink px-4 text-white">
       <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-4 gap-y-2 py-2.5 text-sm">
@@ -19,7 +22,7 @@ export function StateBar() {
           onChange={(e) => router.push(e.target.value)}
           className="rounded-ui border border-slate-600 bg-slate-800 px-2 py-1 text-sm text-white"
         >
-          {SCREENS.map((s) => <option key={s.id} value={s.path}>{s.title}</option>)}
+          {SCREENS.filter((s) => s.sample).map((s) => <option key={s.id} value={s.path}>{s.title}</option>)}
         </select>
         <span className="text-xs text-slate-400">State</span>
         <div className="flex flex-wrap gap-1.5">

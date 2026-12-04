@@ -9,7 +9,6 @@ Run it locally:  uvicorn api.app:app --reload
 from __future__ import annotations
 
 import hmac
-import json
 import os
 from datetime import date
 from decimal import Decimal
@@ -18,6 +17,8 @@ from fastapi import Depends, FastAPI, File, Form, Header, HTTPException, Respons
 from pydantic import BaseModel
 
 from api.clubs import router as clubs
+from api.steps import bot_key
+from api.steps import router as steps
 from treasurer.checks import can_approve, run_checks
 from treasurer.models import Receipt
 from treasurer.post import TX_FIELDS
@@ -37,12 +38,6 @@ def signed_in(x_tallyable_key: str = Header(default="")) -> None:
 
 app = FastAPI(title="Tallyable API")
 locked = [Depends(signed_in)]
-
-
-def bot_key() -> dict | None:
-    """The Google bot's key, pasted into the host's settings. Locally the file named in .env is used instead."""
-    raw = os.getenv("GOOGLE_SERVICE_ACCOUNT_JSON")
-    return json.loads(raw) if raw else None
 
 
 class Event(BaseModel):
@@ -162,3 +157,4 @@ def sheets_bot() -> dict:
 
 
 app.include_router(clubs, dependencies=locked)
+app.include_router(steps, dependencies=locked)

@@ -56,5 +56,10 @@
 @layer base {
   .tbl tbody tr { transition: background-color 150ms; }
   .tbl tbody tr:hover { background-color: var(--color-slate-50); }
-  @media (prefers-reduced-motion: reduce) { *, ::before, ::after { transition: none !important; } }
+  @media (prefers-reduced-motion: reduce) { *, ::before, ::after { transition: none !important; animation: none !important; } }
 }
+/* Motion only for what the person just caused: new rows fade in, menus pop open. */
+@keyframes fade-in { from { opacity: 0; } }
+@keyframes pop-in { from { opacity: 0; transform: translateY(-4px) scale(0.98); } }
+@utility enter-row { animation: fade-in 250ms ease-out both; }
+@utility enter-menu { animation: pop-in 120ms ease-out both; transform-origin: top; }
