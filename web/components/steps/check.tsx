@@ -57,8 +57,8 @@ export function CheckReceipt({ eventId, receipt, flags, payers: start, photo, ne
             <div className="relative mx-auto w-fit">
               <img src={photo} alt={`Receipt from ${r.place}`} className="block max-h-[70vh] w-auto" />
               {spot && (
-                <span className="pointer-events-none absolute rounded-sm border-2 border-accent bg-accent/15 transition-all duration-150"
-                  style={{ top: `${spot[0]! * 100}%`, height: `${(spot[1]! - spot[0]!) * 100}%`, left: `${spot[2]! * 100}%`, width: `${(spot[3]! - spot[2]!) * 100}%` }} />
+                <span className="pointer-events-none absolute rounded-sm bg-yellow-400/45 mix-blend-multiply transition-all duration-150"
+                  style={{ top: `calc(${spot[0]! * 100}% - 1.5px)`, height: `calc(${(spot[1]! - spot[0]!) * 100}% + 3px)`, left: `calc(${spot[2]! * 100}% - 1.5px)`, width: `calc(${(spot[3]! - spot[2]!) * 100}% + 3px)` }} />
               )}
             </div>
           ) : <p className="p-6 text-center text-sm text-slate-600">No photo for this receipt.</p>}
@@ -88,7 +88,7 @@ export function CheckReceipt({ eventId, receipt, flags, payers: start, photo, ne
             <thead><tr><th>Item</th><th>Category</th><th>Qty</th><th>Price</th><th>Exclude</th><th><span className="sr-only">Remove</span></th></tr></thead>
             <tbody>
               {r.items.map((it, n) => (
-                <tr key={n} className={`${n >= firstLines ? "enter-row" : ""} ${it.returned ? "[&_.input]:bg-slate-50 [&_.input]:text-slate-400 [&_.input]:line-through [&_select]:bg-slate-50 [&_select]:text-slate-400" : ""} ${lineBad(it) ? "bg-red-50" : hover === n && it.spot ? "bg-sky-50" : ""}`}
+                <tr key={n} className={`${n >= firstLines ? "enter-row" : ""} ${it.returned ? "bg-slate-100 [&_.input]:border-slate-200 [&_.input]:bg-slate-100 [&_.input]:text-slate-400 [&_.input]:line-through [&_select]:border-slate-200 [&_select]:bg-slate-100 [&_select]:text-slate-400" : lineBad(it) ? "bg-red-50" : hover === n && it.spot ? "bg-sky-50" : ""}`}
                   onMouseEnter={() => setHover(n)} onMouseLeave={() => setHover(null)} onFocus={() => setHover(n)}>
                   <td><Input className={`mt-0 w-full py-1.5 ${it.item.trim() ? "" : "input-error"}`} title={it.item} value={it.item} aria-label="Item" aria-invalid={!it.item.trim() || undefined} onChange={(e) => setItem(n, { item: e.target.value })} /></td>
                   <td>
