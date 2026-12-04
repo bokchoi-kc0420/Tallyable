@@ -4,8 +4,8 @@ The new app screens that replace the Streamlit UI, built from the approved proto
 Design rules: `../DESIGN.md`. Colors, type and parts live in `app/globals.css`.
 
 Connected to the Python API (`../api/`): Google sign-in with the invite list, club setup and details,
-overview, events, members and starting an event. The event steps (receipts to paybacks), the closed page
-and the sample club still show sample data. On those screens a dark bar at the bottom switches states.
+overview, events, members and every event step. An event step opened without `?id=` shows sample data,
+with a dark bar at the bottom that switches states.
 
 ## Settings
 
@@ -22,10 +22,14 @@ API_URL=http://127.0.0.1:8000
 
 The Google client needs the redirect URL `http://localhost:3000/api/auth/callback/google`.
 
-## Run it (two windows)
+## Run it
 
-1. From the repo folder: `uvicorn api.app:app --env-file .env --port 8000`
-2. From `web`: `npm ci` once, then `npm run dev`. Open http://localhost:3000.
+From the repo folder: `.\start-new-app.bat`. It starts the API and the web app in one window and opens
+http://localhost:3000. Close the window to stop both.
+
+By hand, in two windows:
+1. From the repo folder: `python -m uvicorn api.app:app --env-file .env --port 8000`
+2. From `web`: `npm ci` once, then `npm run dev`.
 
 `npm run lint` checks types. `npm run build` makes a production build.
 For screenshots without Google, `DEV_USER=you@example.edu npm run dev` signs in as that email (dev server only).
