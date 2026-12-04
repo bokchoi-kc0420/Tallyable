@@ -89,6 +89,7 @@ export function Sidebar({ user, clubs, club, open }: MenuData) {
               <Icon name="logout" className="size-5" />
             </button>
           </div>
+          <a href="/privacy" className="mt-2 block text-xs text-slate-500 hover:underline">Privacy and terms</a>
         </div>
       )}
     </aside>
