@@ -59,9 +59,9 @@ export default async function Closed({ searchParams }: PageProps) {
       <dl className="mt-6 grid gap-4 sm:grid-cols-4">
         <div className="rounded-ui border border-accent bg-accent p-5 shadow-card">
           <span className="stat-ic !bg-white/15 !text-white"><Icon name="bank" className="size-5" /></span>
-          <dt className="text-sm text-white/85">Club balance after paybacks</dt>
+          <dt className="text-sm text-white/85">Club balance</dt>
           <dd className="num mt-1 text-2xl font-semibold text-white">{balance === null ? "—" : money(balance)}</dd>
-          {balance !== null && event.finished && <dd className="num mt-1 text-xs text-white/85">Was {money(balance - Number(numbers.net))}</dd>}
+          {balance !== null && event.finished && <dd className="num mt-1 text-xs text-white/85">{Number(numbers.net) >= 0 ? "+" : ""}{money(numbers.net)} from {event.name}</dd>}
         </div>
         {stats.map(([icon, label, value]) => (
           <div key={label} className="card p-5">
@@ -80,10 +80,16 @@ export default async function Closed({ searchParams }: PageProps) {
       </div>
       {event.finished && editable && (
         <div className="mt-8 border-t border-slate-200 pt-5 text-sm">
-          <p className="font-medium text-slate-900">Make a change</p>
-          <div className="mt-2 flex flex-wrap gap-5">
-            <form action={reopenEvent.bind(null, id, "receipts")}><Button variant="link">Add a late receipt</Button></form>
-            <form action={reopenEvent.bind(null, id, "check")}><Button variant="link">Reopen the event</Button></form>
+          <div className="grid gap-4 sm:grid-cols-2">
+            {([["receipts", "plus", "Add a late receipt"], ["check", "undo", "Reopen the event"]] as const).map(([to, icon, label]) => (
+              <form key={to} action={reopenEvent.bind(null, id, to)}>
+                <button className="card flex w-full items-center gap-3 p-5 text-left transition hover:border-accent hover:shadow-md">
+                  <span className="grid size-10 shrink-0 place-content-center rounded-full bg-sky-50 text-accent"><Icon name={icon} className="size-5" /></span>
+                  <span className="font-medium text-ink">{label}</span>
+                  <Icon name="chev-right" className="ms-auto size-4 text-slate-400" />
+                </button>
+              </form>
+            ))}
           </div>
         </div>
       )}

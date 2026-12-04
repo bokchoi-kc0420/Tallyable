@@ -83,7 +83,15 @@ export default async function Settle({ searchParams }: PageProps) {
           {canChange && !open.length && (
             <form action={finish} className="card p-5">
               <p className="badge-green"><Icon name="check" className="size-3" />{rows.length ? "Everyone is paid back" : "Nobody is owed"}</p>
-              {balanceAfter !== null && <p className="mt-2 text-sm text-slate-600">Finish the event. The club balance after paybacks becomes {money(balanceAfter)}.</p>}
+              {balanceAfter !== null && (
+                <>
+                  <p className="mt-3 text-sm text-slate-600">Club balance</p>
+                  <p className="num mt-0.5 flex items-center gap-2 text-lg font-semibold text-ink">
+                    <span className="text-slate-400 line-through decoration-1">{money(balanceAfter - (event.finished ? 0 : Number(numbers.net)))}</span>
+                    <Icon name="arrow-right" className="size-4 text-slate-400" />{money(balanceAfter)}
+                  </p>
+                </>
+              )}
               <Button variant="primary" className="mt-4 w-full">Finish event</Button>
             </form>
           )}

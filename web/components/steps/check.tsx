@@ -87,7 +87,7 @@ export function CheckReceipt({ eventId, receipt, flags, payers: start, photo, ne
             <thead><tr><th>Item</th><th>Category</th><th>Qty</th><th>Price</th><th>Leave out</th><th><span className="sr-only">Remove</span></th></tr></thead>
             <tbody>
               {r.items.map((it, n) => (
-                <tr key={n} className={`${it.returned ? "text-slate-400" : ""} ${hover === n && it.spot ? "bg-sky-50" : ""}`}
+                <tr key={n} className={`${it.returned ? "text-slate-400" : ""} ${lineBad(it) ? "bg-red-50" : hover === n && it.spot ? "bg-sky-50" : ""}`}
                   onMouseEnter={() => setHover(n)} onMouseLeave={() => setHover(null)} onFocus={() => setHover(n)}>
                   <td><Input className={`mt-0 w-full py-1.5 ${it.item.trim() ? "" : "input-error"}`} title={it.item} value={it.item} aria-label="Item" aria-invalid={!it.item.trim() || undefined} onChange={(e) => setItem(n, { item: e.target.value })} /></td>
                   <td>
@@ -95,7 +95,7 @@ export function CheckReceipt({ eventId, receipt, flags, payers: start, photo, ne
                       {CATEGORIES.map((c) => <option key={c}>{c}</option>)}
                     </select>
                   </td>
-                  <td><Input className={`num mt-0 w-full py-1.5 ${it.unit > 0 ? "" : "input-error"}`} inputMode="numeric" value={String(it.unit)} aria-label="Quantity" aria-invalid={!(it.unit > 0) || undefined}
+                  <td><Input className={`num mt-0 w-full py-1.5 ${it.unit > 0 ? "" : "input-error"}`} inputMode="numeric" value={it.unit ? String(it.unit) : ""} aria-label="Quantity" aria-invalid={!(it.unit > 0) || undefined}
                     onChange={(e) => setItem(n, { unit: Number(e.target.value.replace(/\D/g, "")) })} /></td>
                   <td><Input className={`num mt-0 w-full py-1.5 ${cents(it.price) === null ? "input-error" : ""}`} inputMode="decimal" value={it.price} aria-label="Price"
                     onChange={(e) => setItem(n, { price: e.target.value })} /></td>
@@ -110,7 +110,7 @@ export function CheckReceipt({ eventId, receipt, flags, payers: start, photo, ne
           </table>
         </div>
         <div className="px-5 py-3">
-          <Button variant="link" type="button" onClick={() => set({ items: [...r.items, { category: "Other", item: "", unit: 1, price: "0.00", returned: false }] })}>
+          <Button variant="link" type="button" onClick={() => set({ items: [...r.items, { category: "Other", item: "", unit: 0, price: "", returned: false }] })}>
             <Icon name="plus" className="size-4" />Add a line
           </Button>
         </div>
@@ -160,6 +160,8 @@ export function CheckReceipt({ eventId, receipt, flags, payers: start, photo, ne
     </div>
   );
 }
+
+const lineBad = (i: LineItem) => !i.item.trim() || !(i.unit > 0) || cents(i.price) === null;
 
 /** Amounts as the API keeps them: "12.5" -> "12.50". */
 const normal = (r: Receipt): Receipt => ({
