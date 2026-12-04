@@ -11,6 +11,7 @@ gspread>=6.0
 openpyxl>=3.1
 psycopg[binary]>=3.2  # hosted link only: keeps saved data in Heroku Postgres
 fastapi>=0.115  # api/: the new web app's Python API
+opentelemetry-api<1.46  # 1.46.0 breaks fastapi 0.165 telemetry (get_logger TypeError); drop once fixed upstream
 python-multipart>=0.0.9  # receipt uploads to the API
 uvicorn>=0.30  # runs the API locally
 httpx>=0.27  # the API tests' client
