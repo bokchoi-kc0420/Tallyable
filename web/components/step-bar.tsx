@@ -5,11 +5,11 @@ import { STEPS, STEP_PATHS } from "@/lib/screens";
 
 const STEP_ICONS = ["calendar", "doc", "clipboard-check", "banknotes", "table", "users"];
 
-export function StepBar({ step, status }: { step: number; status: string }) {
+export function StepBar({ step, status, crumb = "Film Society / Film Night" }: { step: number; status: string; crumb?: string }) {
   return (
     <div>
       <div className="flex flex-wrap items-baseline justify-between gap-2">
-        <p className="eyebrow">Film Society / Film Night</p>
+        <p className="eyebrow">{crumb}</p>
         <p className="num text-sm font-medium text-ink">{status}</p>
       </div>
       <ol className="mt-3 grid grid-cols-3 gap-2 text-sm sm:grid-cols-6">

@@ -3,10 +3,16 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Icon } from "@/components/icon";
 import { Logo } from "@/components/logo";
-import { pickState, type PageProps } from "@/lib/screens";
+import { redirect } from "next/navigation";
+import { signInWithGoogle } from "@/app/actions";
+import { api, me, type Club } from "@/lib/api";
 
-export default async function FirstVisit({ searchParams }: PageProps) {
-  const state = pickState("first-visit", (await searchParams).state);
+type Props = { searchParams: Promise<{ error?: string }> };
+
+export default async function FirstVisit({ searchParams }: Props) {
+  const user = await me();
+  if (user && (await api<Club[]>("/clubs")).length) redirect("/overview");
+  const refused = Boolean((await searchParams).error);
   return (
     <>
       <div className="mx-auto max-w-4xl">
@@ -82,17 +88,20 @@ export default async function FirstVisit({ searchParams }: PageProps) {
         <div className="mt-12 grid gap-4 md:grid-cols-2">
           <div className="card p-6">
             <h2 className="h2">Use it for your club</h2>
-            {state === "out" && (
-              <div>
+            {!user && (
+              <form action={signInWithGoogle}>
                 <p className="mt-1 text-sm text-slate-600">Sign in to save your club and its events.</p>
-                <Button variant="primary" className="mt-5" asChild>
-                  <Link href="/?state=in">Sign in with Google</Link>
-                </Button>
-              </div>
+                {refused && (
+                  <p className="note-amber mt-4">
+                    Tallyable is invite-only for now. Email kevchoi@ucdavis.edu to get on the list, or try the sample club.
+                  </p>
+                )}
+                <Button variant="primary" className="mt-5" type="submit">Sign in with Google</Button>
+              </form>
             )}
-            {state === "in" && (
+            {user && (
               <div>
-                <p className="mt-1 text-sm text-slate-600">Signed in as alex@example.edu. You have no club yet.</p>
+                <p className="mt-1 text-sm text-slate-600">Signed in as {user.email}. You have no club yet.</p>
                 <Button variant="primary" className="mt-5" asChild>
                   <Link href="/clubs/new">Set up a club</Link>
                 </Button>

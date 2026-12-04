@@ -67,3 +67,34 @@ def test_photo_saved_once_and_only_for_its_club(api):
 def test_needs_the_key_and_a_user(api):
     assert api.get("/api/clubs", headers={"X-Tallyable-User": "ana@school.edu"}).status_code == 401
     assert api.get("/api/clubs", headers={"X-Tallyable-Key": KEY}).status_code == 401
+
+
+def test_viewers_read_but_cannot_change(api):
+    members = [{"name": "Ben", "email": "ben@school.edu", "can_edit": False}]
+    club = api.post("/api/clubs", headers=ANA, json={"name": "Film Society", "members": members}).json()
+    assert club["viewers"] == ["ben@school.edu"]
+    assert api.get(f"/api/clubs/{club['id']}/summary", headers=BEN).status_code == 200
+    assert api.post(f"/api/clubs/{club['id']}/events", headers=BEN, json={"name": "X", "date": "2026-11-01"}).status_code == 404
+
+
+def receipt(rid: str, payer: str, total: str, status: str = "approved") -> dict:
+    return {"receipt_id": rid, "event_id": "x", "place": "Store", "date": "2026-11-01", "payer": payer, "status": status,
+            "items": [{"category": "Food", "item": "Snacks", "unit": 1, "price": total}], "total": total}
+
+
+def test_summary_balance_counts_finished_events_and_owed_counts_paybacks(api):
+    club = api.post("/api/clubs", headers=ANA, json={"name": "Film Society", "start_balance": "1000.00"}).json()
+    new = lambda body: api.post(f"/api/clubs/{club['id']}/events", headers=ANA, json=body)  # noqa: E731
+    new({"name": "Social", "date": "2026-09-26", "finished": True, "income": {"Dues": "100.00"},
+         "receipts": [receipt("A", "Maya", "40.00")], "paybacks": [{"payer": "Maya", "date": "2026-09-27",
+                                                                     "amount": "40.00", "method": "Venmo"}]})
+    new({"name": "Film Night", "date": "2026-11-14", "income": {"Tickets": "600.00"},
+         "receipts": [receipt("B", "Maya", "126.50"), receipt("C", "Club card", "24.00"),
+                      receipt("D", "Jamie", "98.00", status="drafted")],
+         "paybacks": [{"payer": "Maya", "date": "2026-11-15", "amount": "60.00", "method": "Venmo"}]})
+    s = api.get(f"/api/clubs/{club['id']}/summary", headers=ANA).json()
+    assert s["balance"] == "1060.00"  # Film Night is still open, so only Social's $60 net counts
+    night = s["events"][0]
+    assert (night["name"], night["net"], night["owed"], night["checked"]) == ("Film Night", "449.50", "66.50", 2)
+    assert s["owed"] == {"Maya": "66.50"}  # Jamie's receipt is not checked yet, the club card is owed nothing
+    assert s["spent"] == {"Maya": "166.50"}
