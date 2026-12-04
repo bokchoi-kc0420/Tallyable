@@ -1,0 +1,221 @@
+"""The event steps on saved events: read receipts, fix them, check them, send the books, record paybacks.
+
+Each call changes one thing in the event, so two tabs reading receipts at the same time don't undo each other.
+A finished event takes no changes until it is reopened, and an event from an earlier school year never does:
+its books are closed.
+"""
+from __future__ import annotations
+
+import datetime
+import hashlib
+import json
+import os
+from datetime import date
+from decimal import Decimal
+
+from bson import Binary
+from fastapi import APIRouter, Depends, File, Form, HTTPException, Response, UploadFile
+from pydantic import BaseModel
+
+from api import clubs
+from api.clubs import MAX_PHOTO, EventIn, Payback, _club, _event, _out, user
+from api.summary import event_numbers
+from treasurer.checks import can_approve, run_checks
+from treasurer.ledger_view import school_year
+from treasurer.models import LineItem, Receipt, Status
+from treasurer.post import TX_FIELDS
+from treasurer.reader import ROOT, make_extractor, read_one
+from treasurer.reimburse import Reimbursement
+from treasurer.sheets import EventInfo, GoogleSheetsSink, local_transactions, local_views, sheet_id
+from treasurer.xlsx_export import book_xlsx
+
+router = APIRouter(prefix="/api")
+XLSX = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+
+
+def bot_key() -> dict | None:
+    """The Google bot's key, pasted into the host's settings. Locally the file named in .env is used instead."""
+    raw = os.getenv("GOOGLE_SERVICE_ACCOUNT_JSON")
+    return json.loads(raw) if raw else None
+
+
+def _open(event_id: str, email: str, reopening: bool = False) -> dict:
+    """The event, if this person may change it now."""
+    event = _event(event_id, email)
+    if school_year(event["date"]) != school_year(date.today()):
+        raise HTTPException(409, "This event is from an earlier school year, so its books are closed.")
+    if event.get("finished") and not reopening:
+        raise HTTPException(409, "This event is finished. Reopen it to change it.")
+    return event
+
+
+def _model(event: dict) -> EventIn:
+    return EventIn(**{k: v for k, v in event.items() if k not in ("_id", "club_id")})
+
+
+def _next_id(receipts: list[dict]) -> str:
+    numbers = [int(r["receipt_id"][1:]) for r in receipts if r["receipt_id"][1:].isdigit()]
+    return f"R{max(numbers, default=0) + 1:02d}"
+
+
+def _add(event_id: str, receipt: Receipt) -> dict:
+    doc = receipt.model_dump(mode="json")
+    clubs.db().events.update_one({"_id": event_id}, {"$push": {"receipts": doc}})
+    return doc
+
+
+def _sink(club: dict) -> GoogleSheetsSink:
+    book = sheet_id((club.get("sheet") or {}).get("book") or "")
+    if not book:
+        raise HTTPException(409, "Connect your club sheet first.")
+    sink = GoogleSheetsSink.from_env(ROOT, bot_key(), {"book": book, "ledger": None})
+    if not sink:
+        raise HTTPException(503, "Google Sheets is not set up on this server.")
+    return sink
+
+
+def _info(event: dict, club: dict) -> EventInfo:
+    start = club.get("start_balance")
+    return EventInfo(event["_id"], event["name"], date.fromisoformat(event["date"]), event.get("attendees"),
+                     Decimal(start) if start is not None else None)
+
+
+@router.post("/events/{event_id}/receipts/read", status_code=201)
+async def read_receipt(event_id: str, files: list[UploadFile] = File(...), payer: str = Form(""),
+                       email: str = Depends(user)) -> dict:
+    """One receipt per call. Several files are one order's screenshots, read and kept as one tall photo."""
+    event = _open(event_id, email)
+    parts = [(f.filename or "receipt", await f.read()) for f in files]
+    if sum(len(data) for _, data in parts) > MAX_PHOTO:
+        raise HTTPException(413, "These files are over 15 MB. Export just the receipt page and try again.")
+    seen = {r["image_hash"]: r["receipt_id"] for r in event["receipts"] if r.get("image_hash")}
+    rid = _next_id(event["receipts"])
+    extractor, _ = make_extractor()
+    photo, receipt, problem, repeat = read_one(extractor, parts, event_id, rid, seen, date.fromisoformat(event["date"]))
+    if repeat:
+        raise HTTPException(409, f"This photo is already in this event as receipt {repeat}.")
+    if problem:
+        raise HTTPException(422, problem)
+    sha = hashlib.sha256(photo.data).hexdigest()
+    clubs.db().photos.update_one({"_id": f"{event['club_id']}:{sha}"}, {"$setOnInsert": {
+        "club_id": event["club_id"], "data": Binary(photo.data), "media_type": photo.media_type}}, upsert=True)
+    name = " + ".join(n for n, _ in parts)
+    return _add(event_id, receipt.model_copy(update={"payer": payer or None, "image_file": name, "image_hash": sha}))
+
+
+class HandEntry(BaseModel):
+    payer: str = ""
+
+
+@router.post("/events/{event_id}/receipts", status_code=201)
+def type_receipt(event_id: str, body: HandEntry, email: str = Depends(user)) -> dict:
+    """A blank receipt to type in by hand."""
+    event = _open(event_id, email)
+    blank = Receipt(receipt_id=_next_id(event["receipts"]), event_id=event_id, place="", payer=body.payer or None,
+                    date=date.fromisoformat(event["date"]), total=Decimal("0"),
+                    items=[LineItem(category="Other", item="Item", unit=1, price=Decimal("0"))])
+    return _add(event_id, blank)
+
+
+@router.put("/events/{event_id}/receipts/{receipt_id}")
+def save_receipt(event_id: str, receipt_id: str, body: Receipt, email: str = Depends(user)) -> dict:
+    _open(event_id, email)
+    doc = body.model_copy(update={"event_id": event_id, "receipt_id": receipt_id}).model_dump(mode="json")
+    done = clubs.db().events.update_one({"_id": event_id, "receipts.receipt_id": receipt_id}, {"$set": {"receipts.$": doc}})
+    if not done.matched_count:
+        raise HTTPException(404, "No such receipt.")
+    return doc
+
+
+@router.delete("/events/{event_id}/receipts/{receipt_id}", status_code=204)
+def delete_receipt(event_id: str, receipt_id: str, email: str = Depends(user)) -> Response:
+    _open(event_id, email)
+    clubs.db().events.update_one({"_id": event_id}, {"$pull": {"receipts": {"receipt_id": receipt_id}}})
+    return Response(status_code=204)
+
+
+@router.get("/events/{event_id}/checks")
+def checks(event_id: str, email: str = Depends(user)) -> dict:
+    """Every receipt's flags. Receipts counted in the club's other events are checked for repeats too."""
+    event = _event(event_id, email, write=False)
+    receipts = [Receipt(**r) for r in event["receipts"]]
+    earlier = [(e["name"], Receipt(**r)) for e in clubs.db().events.find({"club_id": event["club_id"], "_id": {"$ne": event_id}})
+               for r in e.get("receipts", []) if r["status"] in (Status.APPROVED.value, Status.POSTED.value)]
+    flags = run_checks(receipts, earlier)
+    notes = {r.receipt_id: r.review_note for r in receipts}
+    return {rid: {"flags": [{"code": f.code, "severity": f.severity.value, "message": f.message} for f in fs],
+                  "can_accept": can_approve(fs, notes[rid])} for rid, fs in flags.items()}
+
+
+class EventPatch(BaseModel):
+    """The event details a step changes. Fields left out stay as they are."""
+    name: str | None = None
+    date: datetime.date | None = None
+    attendees: int | None = None
+    payers: list[str] | None = None
+    income: dict[str, Decimal] | None = None
+    finished: bool | None = None
+
+
+@router.patch("/events/{event_id}")
+def patch_event(event_id: str, body: EventPatch, email: str = Depends(user)) -> dict:
+    change = body.model_dump(mode="json", exclude_unset=True)
+    event = _open(event_id, email, reopening=change.get("finished") is False)
+    clubs.db().events.update_one({"_id": event_id}, {"$set": change})
+    return _out({**event, **change})
+
+
+@router.get("/events/{event_id}/xlsx")
+def xlsx(event_id: str, email: str = Depends(user)) -> Response:
+    event = _event(event_id, email, write=False)
+    club = _club(event["club_id"], email, write=False)
+    ev = _model(event)
+    if not any(r.counts for r in ev.receipts):
+        raise HTTPException(409, "Accept at least one receipt first.")
+    reimb = [Reimbursement(event_id, **p.model_dump()).row() for p in ev.paybacks]
+    views = local_views(ev.receipts, _info(event, club), ev.income, reimb)
+    data = book_xlsx(views, local_transactions(ev.receipts), TX_FIELDS)
+    name = f"{ev.name} books.xlsx".replace('"', "")
+    return Response(data, media_type=XLSX, headers={"Content-Disposition": f'attachment; filename="{name}"'})
+
+
+@router.post("/events/{event_id}/push")
+def push(event_id: str, email: str = Depends(user)) -> dict:
+    """Send the event to the club sheet. Sending again replaces this event's rows, it never adds copies."""
+    event = _open(event_id, email)
+    club = _club(event["club_id"], email)
+    ev = _model(event)
+    if not any(r.counts for r in ev.receipts):
+        raise HTTPException(409, "Accept at least one receipt first.")
+    sink = _sink(club)
+    written = sink.post(ev.receipts, _info(event, club), ev.income)
+    posted = [r.model_copy(update={"status": Status.POSTED}) if r.counts else r for r in ev.receipts]
+    clubs.db().events.update_one({"_id": event_id}, {"$set": {
+        "receipts": [r.model_dump(mode="json") for r in posted], "sent_at": date.today().isoformat()}})
+    return {"written": written, "url": sink.url, "rows": sum(len(r.items) for r in ev.receipts if r.counts)}
+
+
+@router.post("/events/{event_id}/paybacks", status_code=201)
+def add_payback(event_id: str, body: Payback, email: str = Depends(user)) -> dict:
+    """Keep a record of money sent to a payer. It also goes on the sheet's Paybacks tab, once the event was sent."""
+    event = _open(event_id, email)
+    owed = event_numbers(_model(event))["owed"].get(body.payer, Decimal("0"))
+    if body.amount <= 0 or body.amount > owed:
+        raise HTTPException(422, f"{body.payer} is owed ${owed}. Type an amount from $0.01 to ${owed}.")
+    doc = body.model_dump(mode="json")
+    clubs.db().events.update_one({"_id": event_id}, {"$push": {"paybacks": doc}})
+    if event.get("sent_at"):
+        _sink(_club(event["club_id"], email)).record_reimbursements([Reimbursement(event_id, **body.model_dump())])
+    return doc
+
+
+@router.delete("/events/{event_id}/paybacks/last", status_code=204)
+def undo_payback(event_id: str, email: str = Depends(user)) -> Response:
+    event = _open(event_id, email)
+    if not event.get("paybacks"):
+        raise HTTPException(409, "No payment to undo.")
+    clubs.db().events.update_one({"_id": event_id}, {"$pop": {"paybacks": 1}})
+    if event.get("sent_at"):
+        _sink(_club(event["club_id"], email)).undo_reimbursement(event_id)
+    return Response(status_code=204)
+

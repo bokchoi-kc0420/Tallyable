@@ -1,0 +1,81 @@
+"""The event steps on a saved event: read, fix, accept, pay back, finish. Money stays exact and closed books stay closed."""
+from datetime import date
+
+import mongomock
+import pytest
+from fastapi.testclient import TestClient
+
+from api import clubs
+from api.app import app
+from treasurer.reader import ROOT
+
+KEY = "test-key"
+ANA = {"X-Tallyable-Key": KEY, "X-Tallyable-User": "ana@school.edu"}
+
+
+@pytest.fixture
+def api(monkeypatch):
+    monkeypatch.setenv("TALLYABLE_API_KEY", KEY)
+    monkeypatch.setenv("TALLYABLE_EXTRACTOR", "stub")
+    fake = mongomock.MongoClient().tallyable
+    monkeypatch.setattr(clubs, "db", lambda: fake)
+    return TestClient(app)
+
+
+def new_event(api, day: date | None = None) -> str:
+    club = api.post("/api/clubs", headers=ANA, json={"name": "Film Society", "start_balance": "100.00"}).json()
+    body = {"name": "Film Night", "date": (day or date.today()).isoformat()}
+    return api.post(f"/api/clubs/{club['id']}/events", headers=ANA, json=body).json()["id"]
+
+
+def read(api, eid: str, name: str = "R01.jpg", payer: str = "Maya"):
+    photo = (ROOT / "fake_event" / "receipts" / name).read_bytes()
+    return api.post(f"/api/events/{eid}/receipts/read", headers=ANA, data={"payer": payer},
+                    files=[("files", (name, photo, "image/jpeg"))])
+
+
+def test_read_accept_pay_back_and_finish(api):
+    eid = new_event(api)
+    r = read(api, eid).json()
+    assert (r["receipt_id"], r["payer"], r["total"]) == ("R01", "Maya", "31.07")
+    assert read(api, eid).status_code == 409  # the same photo twice is not read (or paid for) twice
+    assert api.get(f"/api/events/{eid}/checks", headers=ANA).json()["R01"]["can_accept"]
+    api.put(f"/api/events/{eid}/receipts/R01", headers=ANA, json={**r, "status": "approved"})
+    api.patch(f"/api/events/{eid}", headers=ANA, json={"income": {"Tickets": "50.00"}})
+
+    too_much = {"payer": "Maya", "date": "2026-12-01", "amount": "40.00", "method": "Venmo"}
+    assert api.post(f"/api/events/{eid}/paybacks", headers=ANA, json=too_much).status_code == 422
+    assert api.post(f"/api/events/{eid}/paybacks", headers=ANA, json={**too_much, "amount": "31.07"}).status_code == 201
+
+    api.patch(f"/api/events/{eid}", headers=ANA, json={"finished": True})
+    assert read(api, eid, "R02.jpg").status_code == 409  # finished: reopen first
+    club_id = api.get(f"/api/events/{eid}", headers=ANA).json()["club_id"]
+    summary = api.get(f"/api/clubs/{club_id}/summary", headers=ANA).json()
+    assert summary["balance"] == "118.93" and summary["owed"] == {}
+    api.patch(f"/api/events/{eid}", headers=ANA, json={"finished": False})
+    assert read(api, eid, "R02.jpg").status_code == 201
+
+
+def test_hand_entry_edit_and_remove(api):
+    eid = new_event(api)
+    blank = api.post(f"/api/events/{eid}/receipts", headers=ANA, json={"payer": "Club card"}).json()
+    fixed = {**blank, "place": "Corner Market", "total": "12.50",
+             "items": [{"category": "Food", "item": "Popcorn", "unit": 1, "price": "12.50"}]}
+    assert api.put(f"/api/events/{eid}/receipts/{blank['receipt_id']}", headers=ANA, json=fixed).json()["total"] == "12.50"
+    assert api.delete(f"/api/events/{eid}/receipts/{blank['receipt_id']}", headers=ANA).status_code == 204
+    assert api.get(f"/api/events/{eid}", headers=ANA).json()["receipts"] == []
+
+
+def test_last_school_year_is_read_only(api):
+    eid = new_event(api, date(date.today().year - 2, 9, 1))
+    assert api.post(f"/api/events/{eid}/receipts", headers=ANA, json={}).status_code == 409
+    assert api.patch(f"/api/events/{eid}", headers=ANA, json={"finished": False}).status_code == 409
+
+
+def test_excel_needs_an_accepted_receipt(api):
+    eid = new_event(api)
+    r = read(api, eid).json()
+    assert api.get(f"/api/events/{eid}/xlsx", headers=ANA).status_code == 409
+    api.put(f"/api/events/{eid}/receipts/R01", headers=ANA, json={**r, "status": "approved"})
+    got = api.get(f"/api/events/{eid}/xlsx", headers=ANA)
+    assert got.status_code == 200 and got.content[:2] == b"PK"
