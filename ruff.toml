@@ -1,22 +1,12 @@
-[project]
-name = "tallyable"
-version = "0.1.0"
-requires-python = ">=3.10"
-
-[tool.pytest.ini_options]
-testpaths = ["tests"]
-pythonpath = ["."]
-
-[tool.ruff]
 line-length = 135
 extend-exclude = ["research"]
 
-[tool.ruff.lint]
+[lint]
 select = ["E", "F", "W", "I", "B", "UP"]
 
-[tool.ruff.lint.per-file-ignores]
+[lint.per-file-ignores]
 "fake_event/generate_fake_event.py" = ["B007"]
 "fake_event_holdout/generate_holdout.py" = ["E402"]
 
-[tool.ruff.lint.flake8-bugbear]
+[lint.flake8-bugbear]
 extend-immutable-calls = ["fastapi.Depends", "fastapi.File", "fastapi.Form", "fastapi.Header"]
