@@ -55,7 +55,7 @@ export function SampleBooks({ state }: { state: string }) {
                   <td style={{"color":"#94a3b8"}}>—</td>
                   <td>$20.00</td>
                 </tr>
-                <tr className="bg-slate-50 font-semibold"><td>Net result</td><td /><td>$351.50</td></tr>
+                <tr className="bg-slate-50 font-semibold"><td>Net income</td><td /><td>$351.50</td></tr>
               </tbody>
             </table>
           </div>
@@ -66,7 +66,7 @@ export function SampleBooks({ state }: { state: string }) {
             <div className="card p-5">
               <h2 className="h2">Connect your club sheet</h2>
               <ol className="mt-3 list-decimal space-y-2 ps-5 text-sm text-slate-700">
-                <li>Open your Google Sheet and press Share.</li>
+                <li>Open your Google Sheet and click Share.</li>
                 <li>
                   Add this email as an editor:
                   <div className="mt-2 flex items-center justify-between gap-3 rounded-ui border border-slate-300 bg-slate-50 py-1.5 ps-3 pe-1.5">
@@ -86,14 +86,14 @@ export function SampleBooks({ state }: { state: string }) {
               </Button>
               <Button className="mt-3" variant="link">
                 <Icon name="download" className="size-4" />
-                Download an Excel file instead
+                Export As Excel instead
               </Button>
             </div>
           )}
           {state === "ready" && (
             <div className="card p-5">
               <p className="text-xs text-slate-600">Goes to</p>
-              <p className="mt-0.5 text-sm font-medium text-slate-900">Film Society books 2026–27</p>
+              <p className="mt-0.5 text-sm font-medium text-slate-900">Film Society ledger 2026–27</p>
               <dl className="mt-3 divide-y divide-slate-100 text-sm">
                 <div className="flex justify-between py-2">
                   <dt className="text-slate-600">Summary tab</dt>
@@ -119,7 +119,7 @@ export function SampleBooks({ state }: { state: string }) {
               {state === "failed" && (
                 <div>
                   <p className="text-xs text-slate-600">Club sheet</p>
-                  <p className="mt-0.5 text-sm font-medium text-slate-900">Film Society books 2026–27</p>
+                  <p className="mt-0.5 text-sm font-medium text-slate-900">Film Society ledger 2026–27</p>
                 </div>
               )}
               {on(state, "sending", "sent") && (
@@ -145,7 +145,7 @@ export function SampleBooks({ state }: { state: string }) {
                         )}
                       </p>
                       <p className="text-xs text-slate-600">
-                        Film Society books 2026–27
+                        Film Society ledger 2026–27
                         {state === "sent" && (
                           <span>, today at 8:42 PM</span>
                         )}
@@ -207,7 +207,7 @@ export function SampleBooks({ state }: { state: string }) {
                   </Button>
                   <Button className="mt-3" variant="link">
                     <Icon name="download" className="size-4" />
-                    Get an Excel file instead
+                    Export As Excel instead
                   </Button>
                 </div>
               )}

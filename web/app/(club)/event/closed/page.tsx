@@ -17,7 +17,7 @@ export default async function Closed({ searchParams }: PageProps) {
   const open = payerRows(numbers).filter((r) => r.left > 0);
   const owed = open.reduce((s, r) => s + r.left, 0);
   const balance = summary.balance === null || locked ? null : Number(summary.balance);
-  const stats = [["trend-up", "Income", numbers.income], ["receipt", "Expenses", String(-Number(numbers.expenses))], ["scale", "Net result", numbers.net]] as const;
+  const stats = [["trend-up", "Income", numbers.income], ["receipt", "Expenses", String(-Number(numbers.expenses))], ["scale", "Net income", numbers.net]] as const;
 
   return (
     <>
@@ -53,7 +53,7 @@ export default async function Closed({ searchParams }: PageProps) {
       {locked && (
         <div className="note-gray mt-6 flex items-center gap-2">
           <Icon name="lock" className="size-4" />
-          <p>This event is from an earlier school year, not {shortYear(summary.school_year)}. It is read-only, so past books stay the same.</p>
+          <p>This event is from an earlier school year, not {shortYear(summary.school_year)}. It is read-only, so past records stay the same.</p>
         </div>
       )}
       <dl className="mt-6 grid gap-4 sm:grid-cols-4">

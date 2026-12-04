@@ -44,7 +44,7 @@ export default async function Events({ searchParams }: Props) {
           <div className="card mt-6 overflow-x-auto">
             <table className="tbl">
               <thead>
-                <tr><th>Event</th><th>Date</th><th>Income</th><th>Net result</th><th>Amount owed</th><th>Status</th><th><span className="sr-only">Open</span></th></tr>
+                <tr><th>Event</th><th>Date</th><th>Income</th><th>Net income</th><th>Amount owed</th><th>Status</th><th><span className="sr-only">Open</span></th></tr>
               </thead>
               <tbody className="num">
                 {rows.map((e) => (

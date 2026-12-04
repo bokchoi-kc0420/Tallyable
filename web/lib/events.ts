@@ -8,7 +8,7 @@ export function nextFor(e: EventRow) {
   const left = e.receipts - e.checked;
   if (left) return { step: 3, title: `Check ${left} receipt${left === 1 ? "" : "s"} for ${e.name}`, text: "The app read them. Your files and drafts are saved.", button: "Check receipts", href: at("/event/check") };
   if (Number(e.owed) > 0) return { step: 6, title: `Pay back ${money(e.owed)} for ${e.name}`, text: "Record each payment when you send it.", button: "Record paybacks", href: at("/event/paybacks") };
-  return { step: 4, title: `Finish ${e.name}`, text: "All receipts are checked and nobody is owed.", button: "Review totals", href: at("/event/totals") };
+  return { step: 4, title: `Finish ${e.name}`, text: "All receipts reviewed. No reimbursements needed.", button: "Review totals", href: at("/event/totals") };
 }
 
 export const thisYear = (events: EventRow[]) => events.filter((e) => !e.locked);

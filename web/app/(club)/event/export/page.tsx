@@ -2,7 +2,7 @@ import Link from "next/link";
 import { SampleBooks } from "@/components/sample/export";
 import { EventHead } from "@/components/steps/event-head";
 import { CATEGORY_LOOK, ordered } from "@/components/steps/expense-bar";
-import { ExportPanel } from "@/components/steps/export";
+import { ExcelCard, ExportPanel } from "@/components/steps/export";
 import { Button } from "@/components/ui/button";
 import { Icon } from "@/components/icon";
 import { api, loadEvent } from "@/lib/api";
@@ -38,27 +38,19 @@ export default async function Books({ searchParams }: PageProps) {
                     {dash}<td>{money(v)}</td>
                   </tr>
                 ))}
-                <tr className="bg-slate-50 font-semibold"><td>Net result</td><td /><td>{money(numbers.net)}</td></tr>
+                <tr className="bg-slate-50 font-semibold"><td>Net income</td><td /><td>{money(numbers.net)}</td></tr>
               </tbody>
             </table>
           </div>
           <p className="px-5 py-3 text-xs text-slate-600">
             {numbers.checked} accepted receipt{numbers.checked === 1 ? "" : "s"}.{" "}
-            <Link className="underline" href={at("/event/totals", id)}>Change the income</Link>
+            <Link className="underline" href={at("/event/totals", id)}>Edit income</Link>
           </p>
         </div>
         <div className="space-y-4">
           <ExportPanel eventId={id} sheet={club.sheet?.book ?? null} title={club.sheet?.title ?? null} bot={bot} sentAt={event.sent_at ?? null}
             ready={numbers.checked > 0} readOnly={!loaded.editable || event.finished} />
-          <div className="card p-5">
-            <h2 className="h2">Excel file</h2>
-            {numbers.checked > 0
-              ? <Button variant="secondary" className="mt-3 w-full" asChild><a href={`/files/xlsx/${id}`}><Icon name="download" className="size-4" />Download Excel file</a></Button>
-              : <Button variant="secondary" className="mt-3 w-full" disabled><Icon name="download" className="size-4" />Download Excel file</Button>}
-          </div>
-          {!club.sheet?.book && (
-            <Button variant="secondary" className="w-full" asChild><Link href={at("/event/paybacks", id)}>Skip to paybacks</Link></Button>
-          )}
+          <ExcelCard eventId={id} ready={numbers.checked > 0} connected={!!club.sheet?.book} sent={!!event.sent_at} />
         </div>
       </div>
     </>

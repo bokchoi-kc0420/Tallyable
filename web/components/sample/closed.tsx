@@ -65,7 +65,7 @@ export function SampleClosed({ state }: { state: string }) {
       {state === "locked" && (
         <div className="note-gray mt-6 flex items-center gap-2">
           <Icon name="lock" className="size-4" />
-          <p>This event is from last school year, 2025–26. It is read-only, so past books stay the same.</p>
+          <p>This event is from last school year, 2025–26. It is read-only, so past records stay the same.</p>
         </div>
       )}
       <dl className="mt-6 grid gap-4 sm:grid-cols-4">
@@ -110,7 +110,7 @@ export function SampleClosed({ state }: { state: string }) {
         </div>
         <div className="card p-5">
           <span className="stat-ic"><Icon name="scale" className="size-5" /></span>
-          <dt className="text-sm text-slate-500">Net result</dt>
+          <dt className="text-sm text-slate-500">Net income</dt>
           <dd className="num mt-1 text-xl font-semibold text-ink">
             {on(state, "done", "open") && (
               <span>$351.50</span>

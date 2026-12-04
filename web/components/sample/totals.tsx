@@ -16,7 +16,7 @@ export function SampleMoney({ state }: { state: string }) {
         <div className="card">
           <div className="px-5 pt-5">
             <h2 className="h2">Income</h2>
-            <p className="mt-0.5 text-sm text-slate-600">Ticket sales, food sales, sponsor money.</p>
+            <p className="mt-0.5 text-sm text-slate-600">Ticket sales, concessions, or sponsorships.</p>
           </div>
           <div className="mt-3 space-y-3 px-5">
             {on(state, "totals", "wrong") && (
@@ -57,7 +57,7 @@ export function SampleMoney({ state }: { state: string }) {
             )}
             {state === "noincome" && (
               <div className="flex items-start gap-3">
-                <Input className="mt-0 flex-1" placeholder="For example, Ticket sales" aria-label="Source" />
+                <Input className="mt-0 flex-1" placeholder="e.g., Ticket sales" aria-label="Source" />
                 <div className="relative">
                   <span className="pointer-events-none absolute inset-y-0 start-3 grid place-content-center text-sm text-slate-500">
                     $
@@ -141,7 +141,7 @@ export function SampleMoney({ state }: { state: string }) {
               <dd className="num font-medium">−$248.50</dd>
             </div>
             <div className="flex justify-between py-2.5 text-base">
-              <dt className="font-semibold text-ink">Net result</dt>
+              <dt className="font-semibold text-ink">Net income</dt>
               <dd className="num font-semibold">
                 {state === "totals" && (
                   <span className="text-ink">$351.50</span>
@@ -168,16 +168,16 @@ export function SampleMoney({ state }: { state: string }) {
           </dl>
           {state === "noincome" && (
             <p className="mt-2 text-xs text-slate-600">
-              If the event had no income, leave this blank. The event then shows as a cost to the club.
+              Leave income blank if there was none.
             </p>
           )}
           {on(state, "totals", "noincome") && (
             <Button variant="primary" className="mt-5 w-full" asChild>
-              <Link href="/event/export">Next: preview export</Link>
+              <Link href="/event/export">Preview export</Link>
             </Button>
           )}
           {state === "wrong" && (
-            <Button className="mt-5 w-full" variant="primary" disabled>Next: preview export</Button>
+            <Button className="mt-5 w-full" variant="primary" disabled>Preview export</Button>
           )}
         </div>
       </div>

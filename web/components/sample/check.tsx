@@ -222,7 +222,7 @@ export function SampleCheckReceipts({ state }: { state: string }) {
                 )}
               </table>
             </div>
-            <div className="px-5 py-3"><Button variant="link"><Icon name="plus" className="size-4" />Add a line</Button></div>
+            <div className="px-5 py-3"><Button variant="link"><Icon name="plus" className="size-4" />Add item</Button></div>
             <div className="border-t border-slate-100 px-5 py-4">
               <dl className="ms-auto max-w-64 space-y-1 text-sm">
                 <div className="flex justify-between">
@@ -240,7 +240,7 @@ export function SampleCheckReceipts({ state }: { state: string }) {
                   </dd>
                 </div>
                 <div className="flex justify-between">
-                  <dt className="text-slate-500">Receipt shows</dt>
+                  <dt className="text-slate-500">Receipt total</dt>
                   <dd className="num font-medium">
                     {on(state, "problem", "fixed") && (
                       <span>$126.50</span>
@@ -262,7 +262,7 @@ export function SampleCheckReceipts({ state }: { state: string }) {
               )}
             </div>
             <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 px-5 py-4">
-              <Button className="text-slate-600" variant="link">Leave this receipt out</Button>
+              <Button className="text-slate-600" variant="link">Exclude receipt</Button>
               <div className="flex flex-wrap items-center justify-end gap-3">
                 {state === "problem" && (
                   <span className="text-sm text-slate-600">Fix the $1.00 first</span>
@@ -271,7 +271,7 @@ export function SampleCheckReceipts({ state }: { state: string }) {
                   <span className="num text-sm text-slate-600">Adds $126.50 to what Maya is owed</span>
                 )}
                 {state === "clean" && (
-                  <span className="text-sm text-slate-600">Club card, so nobody is owed for this</span>
+                  <span className="text-sm text-slate-600">Club card (no reimbursement needed)</span>
                 )}
                 {state === "problem" && (
                   <Button variant="primary" disabled>Accept and go to next</Button>
@@ -341,7 +341,7 @@ export function SampleCheckReceipts({ state }: { state: string }) {
                 <Link href="/event/check?state=problem">Keep both</Link>
               </Button>
               <Button variant="primary" asChild>
-                <Link href="/event/check?state=problem">Leave out IMG_2231.jpg</Link>
+                <Link href="/event/check?state=problem">Exclude IMG_2231.jpg</Link>
               </Button>
             </div>
           </div>

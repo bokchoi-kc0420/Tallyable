@@ -49,7 +49,7 @@ export function SampleAddReceipts({ state }: { state: string }) {
                       <option>Select payer</option>
                       <option>Maya Patel</option>
                       <option>Jamie Chen</option>
-                      <option>Club card (nobody is owed)</option>
+                      <option>Club card (no reimbursement needed)</option>
                       <option>Add a person…</option>
                     </select>
                   </div>
@@ -62,7 +62,7 @@ export function SampleAddReceipts({ state }: { state: string }) {
                   <select className="rounded-ui border border-slate-300 bg-white px-2 py-1.5 text-sm" id="payer-bulk">
                     <option>Maya Patel</option>
                     <option>Jamie Chen</option>
-                    <option>Club card (nobody is owed)</option>
+                    <option>Club card (no reimbursement needed)</option>
                   </select>
                   <Button className="py-1.5" variant="secondary" type="button">Set payer for 2 files</Button>
                 </span>
@@ -96,7 +96,7 @@ export function SampleAddReceipts({ state }: { state: string }) {
                         <select className="rounded-ui border border-slate-300 bg-white px-2 py-1.5 text-sm" aria-label="Payer">
                           <option>Maya Patel</option>
                           <option>Jamie Chen</option>
-                          <option>Club card (nobody is owed)</option>
+                          <option>Club card (no reimbursement needed)</option>
                           <option>Add a person…</option>
                         </select>
                       </td>
@@ -128,7 +128,7 @@ export function SampleAddReceipts({ state }: { state: string }) {
                             <option>Select payer</option>
                             <option>Maya Patel</option>
                             <option>Jamie Chen</option>
-                            <option>Club card (nobody is owed)</option>
+                            <option>Club card (no reimbursement needed)</option>
                             <option>Add a person…</option>
                           </select>
                         )}
@@ -136,7 +136,7 @@ export function SampleAddReceipts({ state }: { state: string }) {
                           <select className="rounded-ui border border-slate-300 bg-white px-2 py-1.5 text-sm" aria-label="Payer">
                             <option>Jamie Chen</option>
                             <option>Maya Patel</option>
-                            <option>Club card (nobody is owed)</option>
+                            <option>Club card (no reimbursement needed)</option>
                             <option>Add a person…</option>
                           </select>
                         )}
@@ -171,7 +171,7 @@ export function SampleAddReceipts({ state }: { state: string }) {
                       </td>
                       <td>
                         <select className="rounded-ui border border-slate-300 bg-white px-2 py-1.5 text-sm" aria-label="Payer">
-                          <option>Club card (nobody is owed)</option>
+                          <option>Club card (no reimbursement needed)</option>
                           <option>Maya Patel</option>
                           <option>Jamie Chen</option>
                           <option>Add a person…</option>
@@ -378,7 +378,7 @@ export function SampleAddReceipts({ state }: { state: string }) {
               </div>
               <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 px-5 py-3 text-sm">
                 <span className="text-slate-600">
-                  Two files are one order, but the app did not catch it? Tick both, then combine.
+                  Split across two receipts? Select both to merge them.
                 </span>
                 <Button className="py-1.5 disabled:opacity-50" variant="secondary" type="button" disabled>
                   <Icon name="copy" className="size-4" />

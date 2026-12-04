@@ -68,7 +68,7 @@ export function SampleSettle({ state }: { state: string }) {
                 {state === "owed" && (
                   <span className="inline-flex items-center gap-1.5">
                     <Icon name="clock" className="size-4 text-slate-400" />
-                    Nothing paid back yet
+                    No payments recorded yet
                   </span>
                 )}
                 {on(state, "part", "num") && (
@@ -133,7 +133,7 @@ export function SampleSettle({ state }: { state: string }) {
               {on(state, "owed", "part") && (
                 <span className="inline-flex items-center gap-1.5">
                   <Icon name="clock" className="size-4 text-slate-400" />
-                  Nothing paid back yet
+                  No payments recorded yet
                 </span>
               )}
               {state === "paid" && (
@@ -154,7 +154,7 @@ export function SampleSettle({ state }: { state: string }) {
                 <p className="num text-xs text-slate-600">Spent $24.00 on 1 receipt</p>
               </div>
             </div>
-            <p className="text-slate-600">Club money, so nobody is owed</p>
+            <p className="text-slate-600">Club card (no reimbursement needed)</p>
           </div>
         </div>
         <div className="space-y-4">
@@ -198,7 +198,7 @@ export function SampleSettle({ state }: { state: string }) {
                   <Link href="/event/paybacks?state=part">Record payment</Link>
                 </Button>
               )}
-              <p className="text-xs text-slate-600">This only keeps a record. Tallyable never sends money.</p>
+              <p className="text-xs text-slate-600">For tracking only.</p>
             </form>
           )}
           {on(state, "owed", "part") && (
@@ -208,13 +208,13 @@ export function SampleSettle({ state }: { state: string }) {
                 You can finish the event now. Paybacks stay open until you record them.
               </p>
               <Button variant="secondary" className="mt-3 w-full" asChild>
-                <Link href="/event/closed?state=open">Finish now, pay back later</Link>
+                <Link href="/event/closed?state=open">Finish &amp; pay later</Link>
               </Button>
             </div>
           )}
           {state === "paid" && (
             <div className="card p-5">
-              <p className="badge-green"><Icon name="check" className="size-3" />Everyone is paid back</p>
+              <p className="badge-green"><Icon name="check" className="size-3" />Everyone paid back</p>
               <p className="mt-2 text-sm text-slate-600">Finish the event. The club balance after paybacks becomes $1,591.50.</p>
               <Button variant="primary" className="mt-4 w-full" asChild>
                 <Link href="/event/closed?state=done">Finish event</Link>
@@ -222,7 +222,7 @@ export function SampleSettle({ state }: { state: string }) {
             </div>
           )}
           <div className="card p-5">
-            <h2 className="h2">Paperwork</h2>
+            <h2 className="h2">Exports</h2>
             <ul className="mt-3 space-y-2">
               <li><Button variant="link"><Icon name="download" className="size-4" />Funder report (PDF)</Button></li>
               <li><Button variant="link"><Icon name="download" className="size-4" />All receipt photos (one PDF)</Button></li>
