@@ -81,8 +81,8 @@ export function ReceiptsStep({ event }: { event: EventDoc }) {
 
   const total = read.length + waiting.length;
   const head = queue.length
-    ? [`Reading ${read.length + 1} of ${total}`, "You can set payers while the rest are read."]
-    : !total ? ["No receipts yet", "Add a file to start. Each one is read right away."]
+    ? [`Reading ${read.length + 1} of ${total}`, "You can assign payers while remaining receipts process."]
+    : !total ? ["No receipts yet", "Upload a receipt to extract details automatically."]
       : groups.length ? [`${groups.length} possible same order${groups.length === 1 ? "" : "s"}`, "Same store and date. Combine each one that is a single order, so its total is counted once."]
         : noPayer ? [`${noPayer} receipt${noPayer === 1 ? " needs" : "s need"} a payer`, "Select one in the Payer column."]
           : [`${read.length} receipt${read.length === 1 ? "" : "s"} read`, toCheck ? `${toCheck} need${toCheck === 1 ? "s" : ""} review.` : "All of them are checked."];
@@ -154,7 +154,7 @@ export function ReceiptsStep({ event }: { event: EventDoc }) {
                       {p.error && (
                         <span className="mt-1 flex gap-3 text-xs">
                           <button className="text-accent hover:underline" onClick={() => setRow(p.key, { error: undefined })}>Try again</button>
-                          <button className="text-accent hover:underline" onClick={() => typeReceipt(event.id, p.payer)}>Enter manually</button>
+                          <button className="text-accent hover:underline" onClick={() => typeReceipt(event.id, p.payer)}>Add manually</button>
                         </span>
                       )}
                     </td>
@@ -165,7 +165,7 @@ export function ReceiptsStep({ event }: { event: EventDoc }) {
             </table>
           </div>
           <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 px-5 py-3 text-sm">
-            <span className="text-slate-600">Two receipts are one order, but the app did not catch it? Tick both, then combine.</span>
+            <span className="text-slate-600">Split across two receipts? Select both to merge them.</span>
             <Button className="py-1.5 disabled:opacity-50" variant="secondary" type="button" disabled={picked.length < 2 || busy} onClick={() => combine(picked)}>
               <Icon name="copy" className="size-4" />Combine selected
             </Button>
@@ -187,14 +187,14 @@ export function ReceiptsStep({ event }: { event: EventDoc }) {
         )}
       </div>
       <Button variant="link" type="button" onClick={() => typeReceipt(event.id)}>
-        <Icon name="pencil" className="size-4" />Enter a receipt manually
+        <Icon name="pencil" className="size-4" />Add receipt manually
       </Button>
     </div>
   );
 }
 
 function statusBadge(r: Receipt) {
-  if (r.status === "rejected") return <Badge variant="red"><Icon name="no-symbol" className="size-3" />Left out</Badge>;
+  if (r.status === "rejected") return <Badge variant="red"><Icon name="no-symbol" className="size-3" />Excluded</Badge>;
   if (r.status === "posted") return <Badge variant="green"><Icon name="check" className="size-3" />In your sheet</Badge>;
   if (r.status === "approved") return <Badge variant="green"><Icon name="check" className="size-3" />Accepted</Badge>;
   if (!r.payer) return <Badge variant="red"><Icon name="alert" className="size-3" />Needs a payer</Badge>;
@@ -218,7 +218,7 @@ function ReadRow({ r, eventId, tint, payers, picked, busy, setPicked, addPayer, 
         )}
       </td>
       <td className="font-medium">
-        <Link className="hover:underline" href={at("/event/check", eventId, `&r=${r.receipt_id}`)}>{r.place || "Entered manually"}</Link>
+        <Link className="hover:underline" href={at("/event/check", eventId, `&r=${r.receipt_id}`)}>{r.place || "Added manually"}</Link>
         <span className="mt-0.5 block text-xs font-normal text-slate-600">{r.image_file ?? "No photo"}</span>
       </td>
       <td>

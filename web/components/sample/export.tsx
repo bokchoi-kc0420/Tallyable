@@ -55,18 +55,18 @@ export function SampleBooks({ state }: { state: string }) {
                   <td style={{"color":"#94a3b8"}}>—</td>
                   <td>$20.00</td>
                 </tr>
-                <tr className="bg-slate-50 font-semibold"><td>Net result</td><td /><td>$351.50</td></tr>
+                <tr className="bg-slate-50 font-semibold"><td>Net income</td><td /><td>$351.50</td></tr>
               </tbody>
             </table>
           </div>
-          <p className="px-5 py-3 text-xs text-slate-600">Goes to 3 tabs: Summary (these lines), Receipts and Paybacks.</p>
+          <p className="px-5 py-3 text-xs text-slate-600">Goes to 3 tabs: Summary (these lines), Receipts and Reimbursements.</p>
         </div>
         <div className="space-y-4">
           {state === "nosheet" && (
             <div className="card p-5">
               <h2 className="h2">Connect your club sheet</h2>
               <ol className="mt-3 list-decimal space-y-2 ps-5 text-sm text-slate-700">
-                <li>Open your Google Sheet and press Share.</li>
+                <li>Open your Google Sheet and click Share.</li>
                 <li>
                   Add this email as an editor:
                   <div className="mt-2 flex items-center justify-between gap-3 rounded-ui border border-slate-300 bg-slate-50 py-1.5 ps-3 pe-1.5">
@@ -86,14 +86,14 @@ export function SampleBooks({ state }: { state: string }) {
               </Button>
               <Button className="mt-3" variant="link">
                 <Icon name="download" className="size-4" />
-                Download an Excel file instead
+                Export As Excel instead
               </Button>
             </div>
           )}
           {state === "ready" && (
             <div className="card p-5">
               <p className="text-xs text-slate-600">Goes to</p>
-              <p className="mt-0.5 text-sm font-medium text-slate-900">Film Society books 2026–27</p>
+              <p className="mt-0.5 text-sm font-medium text-slate-900">Film Society ledger 2026–27</p>
               <dl className="mt-3 divide-y divide-slate-100 text-sm">
                 <div className="flex justify-between py-2">
                   <dt className="text-slate-600">Summary tab</dt>
@@ -104,7 +104,7 @@ export function SampleBooks({ state }: { state: string }) {
                   <dd className="num">3 rows</dd>
                 </div>
                 <div className="flex justify-between py-2">
-                  <dt className="text-slate-600">Paybacks tab</dt>
+                  <dt className="text-slate-600">Reimbursements tab</dt>
                   <dd className="num">2 rows</dd>
                 </div>
               </dl>
@@ -119,7 +119,7 @@ export function SampleBooks({ state }: { state: string }) {
               {state === "failed" && (
                 <div>
                   <p className="text-xs text-slate-600">Club sheet</p>
-                  <p className="mt-0.5 text-sm font-medium text-slate-900">Film Society books 2026–27</p>
+                  <p className="mt-0.5 text-sm font-medium text-slate-900">Film Society ledger 2026–27</p>
                 </div>
               )}
               {on(state, "sending", "sent") && (
@@ -145,7 +145,7 @@ export function SampleBooks({ state }: { state: string }) {
                         )}
                       </p>
                       <p className="text-xs text-slate-600">
-                        Film Society books 2026–27
+                        Film Society ledger 2026–27
                         {state === "sent" && (
                           <span>, today at 8:42 PM</span>
                         )}
@@ -170,7 +170,7 @@ export function SampleBooks({ state }: { state: string }) {
                     <div className="flex items-center justify-between py-2">
                       <dt className="flex items-center gap-2 text-slate-700">
                         <SendIcon index={2} done={state === "sent" ? 3 : 1} />
-                        Paybacks tab
+                        Reimbursements tab
                       </dt>
                       <dd className="num">2 rows</dd>
                     </div>
@@ -184,7 +184,7 @@ export function SampleBooks({ state }: { state: string }) {
                   {state === "sent" && (
                     <div>
                       <Button variant="primary" className="mt-4 w-full" asChild>
-                        <Link href="/event/paybacks">Next: paybacks</Link>
+                        <Link href="/event/paybacks">Next: reimbursements</Link>
                       </Button>
                       <div className="mt-3 flex items-center justify-between">
                         <Button variant="link"><Icon name="link" className="size-4" />Open sheet</Button>
@@ -200,14 +200,14 @@ export function SampleBooks({ state }: { state: string }) {
                   <div className="note-red mt-4 note-ic">
                     <Icon name="alert" className="size-4" />
                     <p className="font-medium">2 of 3 tabs were sent.</p>
-                    <p className="mt-1">Google Sheets stopped at the Paybacks tab. No rows were written twice.</p>
+                    <p className="mt-1">Google Sheets stopped at the Reimbursements tab. No rows were written twice.</p>
                   </div>
                   <Button variant="primary" className="mt-4 w-full" asChild>
-                    <Link href="/event/export?state=sent">Send the Paybacks tab</Link>
+                    <Link href="/event/export?state=sent">Send the Reimbursements tab</Link>
                   </Button>
                   <Button className="mt-3" variant="link">
                     <Icon name="download" className="size-4" />
-                    Get an Excel file instead
+                    Export As Excel instead
                   </Button>
                 </div>
               )}

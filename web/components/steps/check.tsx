@@ -35,7 +35,7 @@ export function CheckReceipt({ eventId, receipt, flags, payers: start, photo, ne
   const blocking = flags.filter((f) => f.severity === "block" && f.code !== "math_error" && f.code !== "missing_payer");
   const needsNote = blocking.length > 0 && !r.review_note?.trim();
   const ready = !bad && !off && !!r.payer && !!r.place.trim() && !needsNote;
-  const spot = hover === null ? null : r.items[hover]?.spot;
+  const spot = hover === null ? null : wholeLine(r.items, hover);
 
   async function run(work: () => Promise<{ ok: boolean; error?: string }>, then: string) {
     setBusy(true);
@@ -51,14 +51,14 @@ export function CheckReceipt({ eventId, receipt, flags, payers: start, photo, ne
   return (
     <div className="mt-6 grid gap-6 lg:grid-cols-5">
       <div className="card p-4 lg:col-span-2">
-        <p className="flex items-center gap-1.5 text-xs text-slate-600"><Icon name="photo" className="size-4" />{r.image_file ?? "Typed by hand, no photo"}</p>
+        <p className="flex items-center gap-1.5 text-xs text-slate-600"><Icon name="photo" className="size-4" />{r.image_file ?? "Added manually, no photo"}</p>
         <div className="mt-3 rounded-ui bg-slate-100 p-3">
           {photo ? (
             <div className="relative mx-auto w-fit">
               <img src={photo} alt={`Receipt from ${r.place}`} className="block max-h-[70vh] w-auto" />
               {spot && (
-                <span className="pointer-events-none absolute rounded-sm border-2 border-accent bg-accent/15 transition-all duration-150"
-                  style={{ top: `${spot[0]! * 100}%`, height: `${(spot[1]! - spot[0]!) * 100}%`, left: `${spot[2]! * 100}%`, width: `${(spot[3]! - spot[2]!) * 100}%` }} />
+                <span className="pointer-events-none absolute rounded-sm bg-yellow-400/45 mix-blend-multiply transition-all duration-150"
+                  style={{ top: `calc(${spot[0]! * 100}% - 1.5px)`, height: `calc(${(spot[1]! - spot[0]!) * 100}% + 3px)`, left: `calc(${spot[2]! * 100}% - 1.5px)`, width: `calc(${(spot[3]! - spot[2]!) * 100}% + 3px)` }} />
               )}
             </div>
           ) : <p className="p-6 text-center text-sm text-slate-600">No photo for this receipt.</p>}
@@ -85,10 +85,10 @@ export function CheckReceipt({ eventId, receipt, flags, payers: start, photo, ne
         <div className="mt-4">
           <table className="tbl w-full table-fixed [&_td]:px-2 [&_th]:px-2 [&_td:first-child]:ps-5 [&_th:first-child]:ps-5">
             <colgroup><col /><col className="w-24" /><col className="w-14" /><col className="w-24" /><col className="w-20" /><col className="w-12" /></colgroup>
-            <thead><tr><th>Item</th><th>Category</th><th>Qty</th><th>Price</th><th>Leave out</th><th><span className="sr-only">Remove</span></th></tr></thead>
+            <thead><tr><th>Item</th><th>Category</th><th>Qty</th><th>Price</th><th>Exclude</th><th><span className="sr-only">Remove</span></th></tr></thead>
             <tbody>
               {r.items.map((it, n) => (
-                <tr key={n} className={`${n >= firstLines ? "enter-row" : ""} ${it.returned ? "text-slate-400" : ""} ${lineBad(it) ? "bg-red-50" : hover === n && it.spot ? "bg-sky-50" : ""}`}
+                <tr key={n} className={`${n >= firstLines ? "enter-row" : ""} ${it.returned ? "bg-slate-100 [&_.input]:border-slate-200 [&_.input]:bg-slate-100 [&_.input]:text-slate-400 [&_.input]:line-through [&_select]:border-slate-200 [&_select]:bg-slate-100 [&_select]:text-slate-400" : lineBad(it) ? "bg-red-50" : hover === n && it.spot ? "bg-sky-50" : ""}`}
                   onMouseEnter={() => setHover(n)} onMouseLeave={() => setHover(null)} onFocus={() => setHover(n)}>
                   <td><Input className={`mt-0 w-full py-1.5 ${it.item.trim() ? "" : "input-error"}`} title={it.item} value={it.item} aria-label="Item" aria-invalid={!it.item.trim() || undefined} onChange={(e) => setItem(n, { item: e.target.value })} /></td>
                   <td>
@@ -100,7 +100,7 @@ export function CheckReceipt({ eventId, receipt, flags, payers: start, photo, ne
                     onChange={(e) => setItem(n, { unit: Number(e.target.value.replace(/\D/g, "")) })} /></td>
                   <td><Input className={`num mt-0 w-full py-1.5 ${cents(it.price) === null ? "input-error" : ""}`} inputMode="decimal" value={it.price} aria-label="Price"
                     onChange={(e) => setItem(n, { price: e.target.value })} /></td>
-                  <td><input type="checkbox" className="size-4" aria-label="Leave this line out" checked={it.returned} onChange={(e) => setItem(n, { returned: e.target.checked })} /></td>
+                  <td><input type="checkbox" className="size-4" aria-label="Exclude this line" checked={it.returned} onChange={(e) => setItem(n, { returned: e.target.checked })} /></td>
                   <td>
                     <button className="icon-btn-danger" aria-label="Remove line" disabled={r.items.length === 1}
                       onClick={() => set({ items: r.items.filter((_, i) => i !== n) })}><Icon name="trash" className="size-4" /></button>
@@ -112,7 +112,7 @@ export function CheckReceipt({ eventId, receipt, flags, payers: start, photo, ne
         </div>
         <div className="px-5 py-3">
           <Button variant="link" type="button" onClick={() => set({ items: [...r.items, { category: "Other", item: "", unit: 0, price: "", returned: false }] })}>
-            <Icon name="plus" className="size-4" />Add a line
+            <Icon name="plus" className="size-4" />Add item
           </Button>
         </div>
         <div className="border-t border-slate-100 px-5 py-4">
@@ -120,7 +120,7 @@ export function CheckReceipt({ eventId, receipt, flags, payers: start, photo, ne
             <div className="flex items-center justify-between"><dt className="text-slate-500">Items total</dt><dd className="num font-medium">{money(itemsTotal / 100)}</dd></div>
             {(["tax", "tip", "total"] as const).map((k) => (
               <div key={k} className="flex items-center justify-between">
-                <dt className="text-slate-500"><label htmlFor={k}>{{ tax: "Tax", tip: "Tip", total: "Receipt shows" }[k]}</label></dt>
+                <dt className="text-slate-500"><label htmlFor={k}>{{ tax: "Tax", tip: "Tip", total: "Receipt total" }[k]}</label></dt>
                 <dd><Input id={k} className={`num mt-0 w-28 py-1 text-right ${cents(r[k]) === null ? "input-error" : ""}`} inputMode="decimal" value={r[k]} onChange={(e) => set({ [k]: e.target.value })} /></dd>
               </div>
             ))}
@@ -146,7 +146,7 @@ export function CheckReceipt({ eventId, receipt, flags, payers: start, photo, ne
         {error && <p className="note-red mx-5 mb-3 flex items-start gap-2.5"><Icon name="alert" className="mt-0.5 size-4 shrink-0" /><span>{error}</span></p>}
         <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 px-5 py-4">
           <Button className="text-slate-600" variant="link" type="button" disabled={busy}
-            onClick={() => run(() => saveReceipt(eventId, { ...r, status: "rejected" }), go)}>Leave this receipt out</Button>
+            onClick={() => run(() => saveReceipt(eventId, { ...r, status: "rejected" }), go)}>Exclude receipt</Button>
           <div className="flex flex-wrap items-center justify-end gap-3">
             {!ready && <span className="text-sm text-slate-600">
               {!r.payer ? "Select a payer first" : bad ? "Fill in the red boxes first" : off ? "Fix the amounts first" : needsNote ? "Write why it is fine first" : "Type the store name first"}
@@ -162,6 +162,14 @@ export function CheckReceipt({ eventId, receipt, flags, payers: start, photo, ne
   );
 }
 
+/** The hovered line's box, stretched to the receipt's full printed width so the price is in it too. */
+function wholeLine(items: LineItem[], n: number) {
+  const box = items[n]?.spot;
+  if (!box) return null;
+  const all = items.flatMap((i) => (i.spot ? [i.spot] : []));
+  return [box[0]!, box[1]!, Math.min(...all.map((b) => b[2]!)), Math.max(...all.map((b) => b[3]!))];
+}
+
 const lineBad = (i: LineItem) => !i.item.trim() || !(i.unit > 0) || cents(i.price) === null;
 
 /** Amounts as the API keeps them: "12.5" -> "12.50". */
@@ -174,7 +182,7 @@ export const RECEIPT_LOOK: Record<Receipt["status"], { icon: string; label: stri
   drafted: { icon: "hourglass", label: "Needs review", cls: "bg-amber-50 text-amber-700" },
   approved: { icon: "check-circle", label: "Accepted", cls: "bg-emerald-50 text-emerald-700" },
   posted: { icon: "check-circle", label: "In your sheet", cls: "bg-emerald-50 text-emerald-700" },
-  rejected: { icon: "no-symbol", label: "Left out", cls: "bg-red-50 text-red-700" },
+  rejected: { icon: "no-symbol", label: "Excluded", cls: "bg-red-50 text-red-700" },
 };
 
 function StatusDot({ status }: { status: Receipt["status"] }) {
@@ -186,7 +194,7 @@ function StatusDot({ status }: { status: Receipt["status"] }) {
 export function ReceiptNav({ eventId, receipts, current }: { eventId: string; receipts: Receipt[]; current: number | null }) {
   const [open, setOpen] = useState(false);
   const link = (n: number) => at("/event/check", eventId, `&r=${receipts[(n + receipts.length) % receipts.length]!.receipt_id}`);
-  const name = (r: Receipt, n: number) => `${n + 1} of ${receipts.length}: ${r.place || "Typed in manually"}`;
+  const name = (r: Receipt, n: number) => `${n + 1} of ${receipts.length}: ${r.place || "Added manually"}`;
   const here = current === null ? null : receipts[current]!;
   return (
     <div className="relative flex items-center gap-2" onKeyDown={(e) => e.key === "Escape" && setOpen(false)}>

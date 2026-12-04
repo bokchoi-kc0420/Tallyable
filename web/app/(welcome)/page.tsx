@@ -39,7 +39,7 @@ export default async function FirstVisit({ searchParams }: Props) {
               </li>
               <li className="flex gap-3">
                 <span className="num font-medium text-slate-400">3</span>
-                Export it to your club sheet and record paybacks
+                Export it to your club sheet and record reimbursements
               </li>
             </ol>
           </div>

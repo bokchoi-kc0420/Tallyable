@@ -40,7 +40,7 @@ export default async function SampleGuide({ searchParams }: PageProps) {
               <dd className="num mt-1 text-lg font-semibold text-ink">3</dd>
             </div>
             <div className="p-4">
-              <dt className="text-xs text-slate-600">Net result</dt>
+              <dt className="text-xs text-slate-600">Net income</dt>
               <dd className="num mt-1 text-lg font-semibold text-slate-400">?</dd>
             </div>
           </dl>

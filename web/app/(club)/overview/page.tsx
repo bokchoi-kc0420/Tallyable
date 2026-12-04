@@ -44,15 +44,15 @@ export default async function Overview() {
           <>
             <div>
               <p className="eyebrow">Next up</p>
-              <p className="mt-1 text-base font-semibold text-ink">Close out your first event</p>
-              <p className="mt-0.5 text-sm text-slate-600">Start with the event name and who took part. Receipts come next.</p>
+              <p className="mt-1 text-base font-semibold text-ink">Log your first event</p>
+              <p className="mt-0.5 text-sm text-slate-600">Add the event name and participants, then attach receipts.</p>
             </div>
             <Button variant="primary" asChild><Link href="/event/start">Start an event</Link></Button>
           </>
         ) : (
           <div>
             <p className="eyebrow">No open items</p>
-            <p className="mt-1 text-base font-semibold text-ink">Every event is closed and everyone is paid back</p>
+            <p className="mt-1 text-base font-semibold text-ink">All events closed and everyone paid back</p>
             <p className="mt-0.5 text-sm text-slate-600">Start the next event when you have receipts.</p>
           </div>
         )}
@@ -88,7 +88,7 @@ export default async function Overview() {
           {events.length ? (
             <div className="mt-3 overflow-x-auto">
               <table className="tbl">
-                <thead><tr><th>Event</th><th>Date</th><th>Net result</th><th>Status</th></tr></thead>
+                <thead><tr><th>Event</th><th>Date</th><th>Net income</th><th>Status</th></tr></thead>
                 <tbody>
                   {events.map((e) => (
                     <tr key={e.id}>
@@ -118,7 +118,7 @@ export default async function Overview() {
           <h2 className="h2">Club</h2>
           <dl className="mt-3 space-y-3 text-sm">
             <div className="flex justify-between gap-4"><dt className="text-slate-500">Members</dt><dd className="font-medium text-slate-900">{club.members.length}</dd></div>
-            <div className="flex justify-between gap-4"><dt className="text-slate-500">Books</dt><dd className="font-medium text-slate-900">{club.sheet.book ? "Google Sheet" : "Not connected"}</dd></div>
+            <div className="flex justify-between gap-4"><dt className="text-slate-500">Spreadsheet</dt><dd className="font-medium text-slate-900">{club.sheet.book ? "Google Sheet" : "Not connected"}</dd></div>
             <div className="flex justify-between gap-4"><dt className="text-slate-500">Opening balance</dt><dd className="num font-medium text-slate-900">{club.start_balance === null ? "—" : money(club.start_balance)}</dd></div>
           </dl>
           <ul className="mt-5 space-y-1 border-t border-slate-100 pt-4">

@@ -39,7 +39,7 @@ export function ClubForm({ id, name: name0 = "", balance: balance0 = "", members
           <Input id="club-name" placeholder="For example, Film Society" value={name} onChange={(e) => setName(e.target.value)} />
         </div>
         <div>
-          <label className="label" htmlFor="club-bank">{id ? "Opening balance" : "Current bank balance"}</label>
+          <label className="label" htmlFor="club-bank">Opening balance</label>
           <div className="relative">
             <span className="pointer-events-none absolute inset-y-0 start-3 mt-1.5 grid place-content-center text-sm text-slate-500">$</span>
             <Input
@@ -48,12 +48,10 @@ export function ClubForm({ id, name: name0 = "", balance: balance0 = "", members
               aria-invalid={wrong || undefined} aria-describedby={wrong ? "bank-err" : undefined}
             />
           </div>
-          {wrong
-            ? <p className="error" id="bank-err">Type a number, like 1200 or 1,200.00. &quot;{balance.trim()}&quot; has letters in it.</p>
-            : <p className="hint">Use what is in the account today, not the yearly budget.</p>}
+          {wrong && <p className="error" id="bank-err">Type a number, like 1200 or 1,200.00. &quot;{balance.trim()}&quot; has letters in it.</p>}
         </div>
         <div>
-          <label className="label" htmlFor="club-members">Members <span className="font-normal text-slate-500">(optional)</span></label>
+          <label className="label" htmlFor="club-members">Members</label>
           <div className="mt-1.5 flex flex-wrap gap-2 rounded-ui border border-slate-300 bg-white p-2">
             {members.map((m) => (
               <span key={m} className="badge-gray">
@@ -70,7 +68,7 @@ export function ClubForm({ id, name: name0 = "", balance: balance0 = "", members
               onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); add(); } }}
             />
           </div>
-          <p className="hint">You can add people later. You need them to say who paid.</p>
+          <p className="hint">Optional for now—add members anytime to track who paid for expenses.</p>
         </div>
         <div className="flex flex-wrap items-center gap-3 border-t border-slate-100 pt-5">
           <Button type="submit" disabled={!ok || pending}>{id ? "Save club details" : "Create club"}</Button>
@@ -92,7 +90,7 @@ export function ClubForm({ id, name: name0 = "", balance: balance0 = "", members
           {members.length
             ? <div className="mt-1 flex gap-1">{members.map((m) => <span key={m} className="avatar">{initials(m)}</span>)}</div>
             : <p className="mt-1 text-slate-500">None yet</p>}
-          <div className="mt-4 rounded-ui border border-dashed border-slate-300 p-3 text-slate-600">Your first event shows up here.</div>
+          <div className="mt-4 rounded-ui border border-dashed border-slate-300 p-3 text-slate-600">Events you add will appear here.</div>
         </div>
       </aside>
     </div>

@@ -10,7 +10,7 @@ import { STEPS, screenAt } from "@/lib/screens";
 
 export type OpenEvent = { name: string; step: number; href: string };
 export type MenuData = {
-  user: { name: string; email: string } | null;
+  user: { name: string; email: string; admin?: boolean } | null;
   clubs: { id: string; name: string }[];
   club: string;
   open: OpenEvent[];
@@ -88,6 +88,10 @@ export function Sidebar({ user, clubs, club, open }: MenuData) {
             <button type="button" onClick={() => signOutNow()} className="rounded-ui p-1.5 text-slate-500 hover:bg-slate-100" aria-label="Sign out">
               <Icon name="logout" className="size-5" />
             </button>
+          </div>
+          <div className="mt-2 flex gap-4 text-xs text-slate-500">
+            {user.admin && <Link href="/invites" className="hover:underline">Invites</Link>}
+            <a href="/privacy" className="hover:underline">Privacy and terms</a>
           </div>
         </div>
       )}

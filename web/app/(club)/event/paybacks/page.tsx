@@ -26,10 +26,10 @@ export default async function Settle({ searchParams }: PageProps) {
 
   return (
     <>
-      <EventHead step={6} title="Paybacks" loaded={loaded} />
+      <EventHead step={6} title="Reimbursements" loaded={loaded} />
       <div className="mt-6 grid gap-6 lg:grid-cols-3">
         <div className="space-y-4 lg:col-span-2">
-          {!rows.length && !card && <div className="card p-5 text-sm text-slate-600">No accepted receipts yet, so nobody is owed.</div>}
+          {!rows.length && !card && <div className="card p-5 text-sm text-slate-600">No accepted receipts yet.</div>}
           {rows.map((r) => (
             <div key={r.who} className="card p-5">
               <div className="flex flex-wrap items-center justify-between gap-3">
@@ -52,7 +52,7 @@ export default async function Settle({ searchParams }: PageProps) {
               <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-sm text-slate-600">
                 <span className="inline-flex items-center gap-1.5">
                   <Icon name={r.paid ? "phone" : "clock"} className="size-4 text-slate-400" />
-                  {r.paid ? paidFor(r.who).map((p) => `${money(p.amount)} by ${p.method}`).join(", ") : "Nothing paid back yet"}
+                  {r.paid ? paidFor(r.who).map((p) => `${money(p.amount)} by ${p.method}`).join(", ") : "No payments recorded yet"}
                 </span>
                 {loaded.editable && last?.payer === r.who && <UndoPayback eventId={id} />}
               </div>
@@ -67,7 +67,7 @@ export default async function Settle({ searchParams }: PageProps) {
                   <p className="num text-xs text-slate-600">Spent {money(card.amount)} on {card.receipts} receipt{card.receipts === 1 ? "" : "s"}</p>
                 </div>
               </div>
-              <p className="text-slate-600">Club money, so nobody is owed</p>
+              <p className="text-slate-600">Club card (no reimbursement needed)</p>
             </div>
           )}
         </div>
@@ -76,13 +76,13 @@ export default async function Settle({ searchParams }: PageProps) {
           {canChange && open.length > 0 && (
             <form action={finish} className="card p-5">
               <h2 className="h2">Haven&apos;t paid everyone yet?</h2>
-              <p className="mt-1 text-sm text-slate-600">You can finish the event now. Paybacks stay open until you record them.</p>
-              <Button variant="secondary" className="mt-3 w-full">Finish now, pay back later</Button>
+              <p className="mt-1 text-sm text-slate-600">You can finish the event now. Reimbursements stay open until you record them.</p>
+              <Button variant="secondary" className="mt-3 w-full">Finish &amp; pay later</Button>
             </form>
           )}
           {canChange && !open.length && (
             <form action={finish} className="card p-5">
-              <p className="badge-green"><Icon name="check" className="size-3" />{rows.length ? "Everyone is paid back" : "Nobody is owed"}</p>
+              <p className="badge-green"><Icon name="check" className="size-3" />{rows.length ? "Everyone paid back" : "No reimbursements needed"}</p>
               {balanceAfter !== null && (
                 <>
                   <p className="mt-3 text-sm text-slate-600">Club balance</p>
@@ -96,9 +96,9 @@ export default async function Settle({ searchParams }: PageProps) {
             </form>
           )}
           <div className="card p-5">
-            <h2 className="h2">Paperwork</h2>
+            <h2 className="h2">Exports</h2>
             <ul className="mt-3 space-y-2">
-              <li><Button variant="link" asChild><a href={`/files/xlsx/${id}`}><Icon name="download" className="size-4" />The books (Excel)</a></Button></li>
+              <li><Button variant="link" asChild><a href={`/files/xlsx/${id}`}><Icon name="download" className="size-4" />Download ledger (.xlsx)</a></Button></li>
             </ul>
           </div>
         </div>
