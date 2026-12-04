@@ -1,0 +1,13 @@
+web
+site
+landing
+docs
+research
+tests
+static
+assets
+ui
+fake_event_holdout
+fake_event/receipts
+output
+*.mp4
