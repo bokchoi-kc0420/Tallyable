@@ -1,7 +1,7 @@
 // Every screen, its path and its place in the step bar. Event steps opened without ?id= show sample data,
 // one state at a time picked by ?state=.
 
-export type PageProps = { searchParams: Promise<{ state?: string; id?: string; r?: string }> };
+export type PageProps = { searchParams: Promise<{ state?: string; id?: string; r?: string; just?: string }> };
 
 type Screen = { id: string; title: string; path: string; states: [string, string][]; step?: number; nav?: string; sample?: boolean };
 
