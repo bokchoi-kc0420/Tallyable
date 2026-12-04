@@ -19,7 +19,7 @@ export const SCREENS: Screen[] = [
   s("check-receipts", "7. Check receipts", "/event/check", "problem:Receipt with a problem|fixed:Problem fixed|clean:Clean receipt|dup:Possible duplicate|all:All checked|none:Nothing to check", { step: 3, sample: true }),
   s("money", "8. Event totals", "/event/totals", "totals:Totals shown|noincome:No income yet|wrong:Wrong amount typed", { step: 4, sample: true }),
   s("books", "9. Export", "/event/export", "nosheet:No sheet connected|ready:Ready to send|sending:Sending|sent:Sent|failed:Send failed partway", { step: 5, sample: true }),
-  s("settle", "10. Paybacks", "/event/paybacks", "owed:People still owed|part:Part paid|paid:Everyone paid", { step: 6, sample: true }),
+  s("settle", "10. Reimbursements", "/event/paybacks", "owed:People still owed|part:Part paid|paid:Everyone paid", { step: 6, sample: true }),
   s("closed", "11. Event closed", "/event/closed", "done:Closed, all done|open:Closed, items still open|locked:Locked (last school year)", { sample: true }),
   s("past-events", "12. Past events", "/events", "all:All events|open:Open events|finished:Finished events|none:No past events", { nav: "events" }),
   s("members", "13. Members", "/members", "list:Board list|add:Adding a member", { nav: "members" }),
@@ -35,7 +35,7 @@ export function pickState(id: string, asked?: string) {
 
 export const on = (state: string, ...names: string[]) => names.includes(state);
 
-export const STEPS = ["Event", "Receipts", "Check", "Totals", "Export", "Paybacks"];
+export const STEPS = ["Event", "Receipts", "Check", "Totals", "Export", "Reimbursements"];
 export const STEP_PATHS = SCREENS.filter((x) => x.step).map((x) => x.path);
 
 const OWED = "$224.50 owed";
@@ -45,6 +45,6 @@ export const STATUS_TEXT: Record<string, Record<string, string>> = {
   "add-receipts": { nofiles: "No receipts yet", missing: "1 receipt needs a payer", reading: "Reading 2 of 3 receipts", failed: "1 receipt could not be read", noai: "3 receipts to type in" },
   "check-receipts": { problem: "0 of 3 checked", fixed: "0 of 3 checked", clean: "1 of 3 checked", dup: "2 receipts may be the same", all: `3 of 3 checked, ${OWED}`, none: "No receipts yet" },
   money: { all: `3 of 3 checked, ${OWED}` },
-  books: { nosheet: `Not in your sheet yet, ${OWED}`, ready: `Not in your sheet yet, ${OWED}`, sending: "Sending to your sheet", sent: `In your sheet, ${OWED}`, failed: "Paybacks tab not sent yet" },
+  books: { nosheet: `Not in your sheet yet, ${OWED}`, ready: `Not in your sheet yet, ${OWED}`, sending: "Sending to your sheet", sent: `In your sheet, ${OWED}`, failed: "Reimbursements tab not sent yet" },
   settle: { all: "" },
 };

@@ -82,7 +82,7 @@ export function ExportPanel({ eventId, sheet, title, bot, sentAt, ready, readOnl
       {!ready && <p className="mt-2 text-xs text-slate-600">Accept at least one receipt first.</p>}
       {done && (
         <>
-          <Button variant="primary" className="mt-4 w-full" asChild><Link href={at("/event/paybacks", eventId)}>Next: paybacks</Link></Button>
+          <Button variant="primary" className="mt-4 w-full" asChild><Link href={at("/event/paybacks", eventId)}>Next: reimbursements</Link></Button>
           <div className="mt-3 flex items-center justify-between">
             <Button variant="link" asChild><a href={done.url} target="_blank" rel="noreferrer"><Icon name="link" className="size-4" />Open sheet</a></Button>
             {!readOnly && (
@@ -108,7 +108,7 @@ export function ExcelCard({ eventId, ready, connected, sent }: { eventId: string
         ? <Button variant="secondary" className="mt-3 w-full" asChild><a href={`/files/xlsx/${eventId}`} onClick={() => setGot(true)}><Icon name="download" className="size-4" />Export As Excel</a></Button>
         : <Button variant="secondary" className="mt-3 w-full" disabled><Icon name="download" className="size-4" />Export As Excel</Button>}
       {!sent && (got || !connected) && (
-        <Button variant={got ? "primary" : "secondary"} className="mt-3 w-full" asChild><Link href={at("/event/paybacks", eventId)}>Next: paybacks</Link></Button>
+        <Button variant={got ? "primary" : "secondary"} className="mt-3 w-full" asChild><Link href={at("/event/paybacks", eventId)}>Next: reimbursements</Link></Button>
       )}
     </div>
   );

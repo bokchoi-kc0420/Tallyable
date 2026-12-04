@@ -27,7 +27,7 @@ export default async function Closed({ searchParams }: PageProps) {
       </header>
       {open.length > 0 && (
         <div className="card mt-6 p-5">
-          <h2 className="h2">{open.length} payback{open.length === 1 ? "" : "s"} still open</h2>
+          <h2 className="h2">{open.length} reimbursement{open.length === 1 ? "" : "s"} still open</h2>
           <ul className="mt-2 divide-y divide-slate-100 text-sm">
             {open.map((r) => (
               <li key={r.who} className="flex items-center gap-3 py-3">
@@ -76,7 +76,7 @@ export default async function Closed({ searchParams }: PageProps) {
           {locked ? <Link href="/events">Back to past events</Link> : <Link href="/overview">Back to club overview</Link>}
         </Button>
         {event.finished && !locked && !open.length && <Button variant="primary" asChild><Link href="/event/start">Start the next event</Link></Button>}
-        {!event.finished && editable && <Button variant="primary" asChild><Link href={at("/event/paybacks", id)}>Go to paybacks</Link></Button>}
+        {!event.finished && editable && <Button variant="primary" asChild><Link href={at("/event/paybacks", id)}>Go to reimbursements</Link></Button>}
       </div>
       {event.finished && editable && (
         <div className="mt-8 border-t border-slate-200 pt-5 text-sm">

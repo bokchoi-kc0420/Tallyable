@@ -59,7 +59,7 @@ export function SampleBooks({ state }: { state: string }) {
               </tbody>
             </table>
           </div>
-          <p className="px-5 py-3 text-xs text-slate-600">Goes to 3 tabs: Summary (these lines), Receipts and Paybacks.</p>
+          <p className="px-5 py-3 text-xs text-slate-600">Goes to 3 tabs: Summary (these lines), Receipts and Reimbursements.</p>
         </div>
         <div className="space-y-4">
           {state === "nosheet" && (
@@ -104,7 +104,7 @@ export function SampleBooks({ state }: { state: string }) {
                   <dd className="num">3 rows</dd>
                 </div>
                 <div className="flex justify-between py-2">
-                  <dt className="text-slate-600">Paybacks tab</dt>
+                  <dt className="text-slate-600">Reimbursements tab</dt>
                   <dd className="num">2 rows</dd>
                 </div>
               </dl>
@@ -170,7 +170,7 @@ export function SampleBooks({ state }: { state: string }) {
                     <div className="flex items-center justify-between py-2">
                       <dt className="flex items-center gap-2 text-slate-700">
                         <SendIcon index={2} done={state === "sent" ? 3 : 1} />
-                        Paybacks tab
+                        Reimbursements tab
                       </dt>
                       <dd className="num">2 rows</dd>
                     </div>
@@ -184,7 +184,7 @@ export function SampleBooks({ state }: { state: string }) {
                   {state === "sent" && (
                     <div>
                       <Button variant="primary" className="mt-4 w-full" asChild>
-                        <Link href="/event/paybacks">Next: paybacks</Link>
+                        <Link href="/event/paybacks">Next: reimbursements</Link>
                       </Button>
                       <div className="mt-3 flex items-center justify-between">
                         <Button variant="link"><Icon name="link" className="size-4" />Open sheet</Button>
@@ -200,10 +200,10 @@ export function SampleBooks({ state }: { state: string }) {
                   <div className="note-red mt-4 note-ic">
                     <Icon name="alert" className="size-4" />
                     <p className="font-medium">2 of 3 tabs were sent.</p>
-                    <p className="mt-1">Google Sheets stopped at the Paybacks tab. No rows were written twice.</p>
+                    <p className="mt-1">Google Sheets stopped at the Reimbursements tab. No rows were written twice.</p>
                   </div>
                   <Button variant="primary" className="mt-4 w-full" asChild>
-                    <Link href="/event/export?state=sent">Send the Paybacks tab</Link>
+                    <Link href="/event/export?state=sent">Send the Reimbursements tab</Link>
                   </Button>
                   <Button className="mt-3" variant="link">
                     <Icon name="download" className="size-4" />

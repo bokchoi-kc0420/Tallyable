@@ -11,7 +11,7 @@ export function SampleSettle({ state }: { state: string }) {
   return (
     <>
       <StepBar step={6} status={STATUS[state] ?? STATUS.all ?? ""} />
-      <header className="mt-8"><h1 className="h1">Paybacks</h1></header>
+      <header className="mt-8"><h1 className="h1">Reimbursements</h1></header>
       <div className="mt-6 grid gap-6 lg:grid-cols-3">
         <div className="space-y-4 lg:col-span-2">
           <div className="card p-5">
@@ -205,7 +205,7 @@ export function SampleSettle({ state }: { state: string }) {
             <div className="card p-5">
               <h2 className="h2">Haven't paid everyone yet?</h2>
               <p className="mt-1 text-sm text-slate-600">
-                You can finish the event now. Paybacks stay open until you record them.
+                You can finish the event now. Reimbursements stay open until you record them.
               </p>
               <Button variant="secondary" className="mt-3 w-full" asChild>
                 <Link href="/event/closed?state=open">Finish &amp; pay later</Link>
@@ -215,7 +215,7 @@ export function SampleSettle({ state }: { state: string }) {
           {state === "paid" && (
             <div className="card p-5">
               <p className="badge-green"><Icon name="check" className="size-3" />Everyone paid back</p>
-              <p className="mt-2 text-sm text-slate-600">Finish the event. The club balance after paybacks becomes $1,591.50.</p>
+              <p className="mt-2 text-sm text-slate-600">Finish the event. The club balance after reimbursements becomes $1,591.50.</p>
               <Button variant="primary" className="mt-4 w-full" asChild>
                 <Link href="/event/closed?state=done">Finish event</Link>
               </Button>

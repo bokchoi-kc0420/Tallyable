@@ -26,7 +26,7 @@ export default async function Settle({ searchParams }: PageProps) {
 
   return (
     <>
-      <EventHead step={6} title="Paybacks" loaded={loaded} />
+      <EventHead step={6} title="Reimbursements" loaded={loaded} />
       <div className="mt-6 grid gap-6 lg:grid-cols-3">
         <div className="space-y-4 lg:col-span-2">
           {!rows.length && !card && <div className="card p-5 text-sm text-slate-600">No accepted receipts yet.</div>}
@@ -76,7 +76,7 @@ export default async function Settle({ searchParams }: PageProps) {
           {canChange && open.length > 0 && (
             <form action={finish} className="card p-5">
               <h2 className="h2">Haven&apos;t paid everyone yet?</h2>
-              <p className="mt-1 text-sm text-slate-600">You can finish the event now. Paybacks stay open until you record them.</p>
+              <p className="mt-1 text-sm text-slate-600">You can finish the event now. Reimbursements stay open until you record them.</p>
               <Button variant="secondary" className="mt-3 w-full">Finish &amp; pay later</Button>
             </form>
           )}
