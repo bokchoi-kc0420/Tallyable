@@ -131,6 +131,31 @@ class Receipt(BaseModel):
         """What reaches the balance sheet: the total minus returned items."""
         return money(self.total - self.returned_amount)
 
+    def booked_lines(self) -> list[LineItem]:
+        """The lines as they go in the books, at the price the club paid.
+        A discount under an item takes that item's category (and leaves with it). A discount on the
+        whole order is split over the categories by their share, one line each, so every category
+        shows what was really spent."""
+        lines, whole = [], []
+        for i, o in zip(self.items, self.owners, strict=True):
+            if i.amount < 0 and o is i:
+                whole.append(i)
+            else:
+                lines.append(i.model_copy(update={"category": o.category, "returned": o.returned}))
+        kept: dict[str, Decimal] = {}
+        for i in lines:
+            if not i.returned:
+                kept[i.category] = kept.get(i.category, Decimal("0")) + i.amount
+        base = sum(kept.values(), Decimal("0"))
+        if not base:
+            return lines + whole
+        for d in whole:
+            share = {c: money(d.amount * v / base) for c, v in kept.items()}
+            share[max(kept, key=kept.get)] += d.amount - sum(share.values(), Decimal("0"))
+            lines += [d.model_copy(update={"category": c, "item": f"{d.item} ({c} share)" if len(share) > 1 else d.item,
+                                           "unit": 1, "price": v}) for c, v in share.items() if v]
+        return lines
+
 
 def cell_decimal(x) -> Decimal:
     """Sheet cell -> Decimal. Cells come back as int, float or str, and once the sheet is

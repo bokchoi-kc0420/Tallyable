@@ -30,7 +30,7 @@ def transaction_rows(r: Receipt) -> list[dict]:
                  payer=r.payer or "", category=i.category, item=i.item, unit=i.unit, price=str(i.price),
                  amount=str(i.amount), returned=left_out_cell(r, i), receipt_tax=str(r.tax),
                  receipt_tip=str(r.tip), receipt_total=str(r.total), receipt_posted=str(r.posted_amount),
-                 image_file=r.image_file or "") for i in r.items]
+                 image_file=r.image_file or "") for i in r.booked_lines()]
 
 
 def event_totals(receipts: list[Receipt], income: dict[str, Decimal]) -> dict[str, Decimal]:

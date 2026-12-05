@@ -268,7 +268,7 @@ def push(event_id: str, email: str = Depends(user)) -> dict:
     posted = [r.model_copy(update={"status": Status.POSTED}) if r.counts else r for r in ev.receipts]
     clubs.db().events.update_one({"_id": event_id}, {"$set": {
         "receipts": [r.model_dump(mode="json") for r in posted], "sent_at": date.today().isoformat()}})
-    return {"written": written, "url": sink.url, "rows": sum(len(r.items) for r in ev.receipts if r.counts)}
+    return {"written": written, "url": sink.url, "rows": sum(len(r.booked_lines()) for r in ev.receipts if r.counts)}
 
 
 @router.post("/events/{event_id}/paybacks", status_code=201)

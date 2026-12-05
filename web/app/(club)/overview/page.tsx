@@ -2,13 +2,15 @@ import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Icon } from "@/components/icon";
-import { clubOrSetup } from "@/lib/api";
+import { DeleteClub } from "@/components/delete-club";
+import { canEdit, clubOrSetup, me } from "@/lib/api";
 import { nextFor, openEvents, thisYear } from "@/lib/events";
 import { shortYear } from "@/lib/year";
 import { day, money, people } from "@/lib/format";
 
 export default async function Overview() {
   const { club, summary } = await clubOrSetup();
+  const editor = canEdit(club, (await me())!.email);
   const events = thisYear(summary.events);
   const open = openEvents(summary.events)[0];
   const next = open && nextFor(open);
@@ -80,7 +82,7 @@ export default async function Overview() {
       </dl>
 
       <div className="mt-6 grid gap-6 lg:grid-cols-3">
-        <div className="card self-start lg:col-span-2">
+        <div className="card flex flex-col lg:col-span-2">
           <div className="flex items-center justify-between px-5 pt-5">
             <h2 className="h2">This school year</h2>
             {events.length > 0 && <Button variant="link" asChild><Link href="/events">All events</Link></Button>}
@@ -106,7 +108,7 @@ export default async function Overview() {
               </table>
             </div>
           ) : (
-            <div className="px-5 pt-6 pb-8 text-center">
+            <div className="flex flex-1 flex-col justify-center px-5 pt-6 pb-8 text-center">
               <span className="mx-auto grid size-14 place-content-center rounded-full bg-slate-100 text-slate-500"><Icon name="calendar" className="size-7" /></span>
               <p className="mt-2 text-sm font-medium text-slate-900">No events yet</p>
               <p className="mt-1 text-sm text-slate-500">Events you close out show up here.</p>
@@ -125,6 +127,7 @@ export default async function Overview() {
             <li><Link href="/members" className="nav-link px-0"><Icon name="users" className="size-4" />Edit members</Link></li>
             <li><Link href="/club" className="nav-link px-0"><Icon name="pencil" className="size-4" />Edit club details</Link></li>
             {!club.sheet.book && open && <li><Link href={`/event/export?id=${open.id}`} className="nav-link px-0"><Icon name="link" className="size-4" />Connect a Google Sheet</Link></li>}
+            {editor && <li><DeleteClub id={club.id} name={club.name} events={summary.events.length} /></li>}
           </ul>
         </div>
       </div>

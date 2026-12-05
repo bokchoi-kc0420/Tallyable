@@ -66,8 +66,8 @@ def by_category(receipts: list) -> dict[str, Decimal]:
     out: dict[str, Decimal] = defaultdict(lambda: ZERO)
     for r in (r for r in receipts if r.counts):
         own: dict[str, Decimal] = defaultdict(lambda: ZERO)
-        for i, o in zip(r.items, r.owners, strict=True):
-            if not o.returned:
+        for i in r.booked_lines():
+            if not i.returned:
                 own[i.category] += i.amount
         if own and abs(r.computed_total - r.total) > Decimal("0.01"):
             own = {max(own, key=own.get): r.posted_amount - r.tax - r.tip}
@@ -75,3 +75,4 @@ def by_category(receipts: list) -> dict[str, Decimal]:
             out[k] += v
         out[TAX_TIP] += r.posted_amount - sum(own.values(), ZERO)
     return {k: money(v) for k, v in out.items() if v}
+
