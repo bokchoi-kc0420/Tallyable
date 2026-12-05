@@ -39,7 +39,7 @@ export function TotalsStep({ eventId, name, income, expenses, children, readOnly
       <div className="card">
         <div className="px-5 pt-5">
           <h2 className="h2">Income</h2>
-          <p className="mt-0.5 text-sm text-slate-600">Ticket sales, food sales, sponsor money.</p>
+          <p className="mt-0.5 text-sm text-slate-600">Ticket sales, concessions, or sponsorships.</p>
         </div>
         <div className="mt-3 space-y-3 px-5">
           {rows.map((r, n) => (
@@ -73,16 +73,16 @@ export function TotalsStep({ eventId, name, income, expenses, children, readOnly
           <div className="flex justify-between py-2.5"><dt className="text-slate-600">Income</dt><dd className="num font-medium">{money(total / 100)}</dd></div>
           <div className="flex justify-between py-2.5"><dt className="text-slate-600">Expenses</dt><dd className="num font-medium">{money(-Number(expenses))}</dd></div>
           <div className="flex justify-between py-2.5 text-base">
-            <dt className="font-semibold text-ink">Net result</dt>
+            <dt className="font-semibold text-ink">Net income</dt>
             <dd className={`num font-semibold ${bad ? "text-slate-500" : net < 0 ? "text-red-700" : "text-ink"}`}>{bad ? "Fix the amount" : money(net / 100)}</dd>
           </div>
         </dl>
-        {!total && <p className="mt-2 text-xs text-slate-600">If the event had no income, leave this blank. The event then shows as a cost to the club.</p>}
+        {!total && <p className="mt-2 text-xs text-slate-600">Leave income blank if there was none.</p>}
         {error && <p className="note-red mt-3">{error}</p>}
-        {readOnly && <Button variant="primary" className="mt-5 w-full" asChild><Link href={at("/event/export", eventId)}>Next: preview export</Link></Button>}
+        {readOnly && <Button variant="primary" className="mt-5 w-full" asChild><Link href={at("/event/export", eventId)}>Preview export</Link></Button>}
         {!readOnly && (
           <Button variant="primary" className="mt-5 w-full" type="button" disabled={bad || busy} onClick={next}>
-            {busy && <Icon name="spin" className="size-4 animate-spin" />}Next: preview export
+            {busy && <Icon name="spin" className="size-4 animate-spin" />}Preview export
           </Button>
         )}
       </div>

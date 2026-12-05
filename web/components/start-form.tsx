@@ -31,8 +31,8 @@ export function StartForm({ members, today }: { members: Member[]; today: string
       <fieldset>
         <div className="flex flex-wrap items-center justify-between gap-2">
           <legend className="label">
-            Who might pay for things?{" "}
-            {members.length > 0 && <span className="font-normal text-slate-500">{picked.length} of {members.length} picked</span>}
+            Potential payers{" "}
+            {members.length > 0 && <span className="font-normal text-slate-500">({picked.length} of {members.length} selected)</span>}
           </legend>
           {members.length > 0 && (
             <div className="flex gap-4">
@@ -43,7 +43,7 @@ export function StartForm({ members, today }: { members: Member[]; today: string
         </div>
         {members.length > 0 ? (
           <>
-            <p className="hint">Only these people show in the Payer menu. You can add someone later, next to their receipt.</p>
+            <p className="hint">Only selected members appear in the payer dropdown - you can also add payers later on a receipt.</p>
             <div className="mt-3 grid gap-2 sm:grid-cols-3">
               {members.map((m) => (
                 <label key={m.name} className="flex cursor-pointer items-center gap-3 rounded-ui border border-slate-200 px-3 py-2.5 text-sm has-checked:border-accent has-checked:bg-sky-50">

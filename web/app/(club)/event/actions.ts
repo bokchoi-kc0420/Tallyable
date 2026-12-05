@@ -97,7 +97,7 @@ export async function undoPayback(eventId: string) {
 export async function finishEvent(eventId: string) {
   await api(`/events/${eventId}`, json("PATCH", { finished: true }));
   revalidatePath("/", "layout");
-  redirect(`/event/closed?id=${eventId}`);
+  redirect(`/event/closed?id=${eventId}&just=1`);
 }
 
 /** Reopen a finished event and go to the step that changes it. */

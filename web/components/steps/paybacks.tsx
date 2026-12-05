@@ -56,7 +56,7 @@ export function PaybackForm({ eventId, open, today }: { eventId: string; open: O
       </div>
       {error && <p className="note-red">{error}</p>}
       <Button variant="primary" className="w-full" disabled={wrong || busy}>{busy && <Icon name="spin" className="size-4 animate-spin" />}Record payment</Button>
-      <p className="text-xs text-slate-600">This only keeps a record. Tallyable never sends money.</p>
+      <p className="text-xs text-slate-600">For tracking only.</p>
     </form>
   );
 }

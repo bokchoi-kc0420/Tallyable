@@ -20,7 +20,7 @@ export function SampleClosed({ state }: { state: string }) {
       </header>
       {state === "open" && (
         <div className="card mt-6 p-5">
-          <h2 className="h2">2 paybacks still open</h2>
+          <h2 className="h2">2 reimbursements still open</h2>
           <ul className="mt-2 divide-y divide-slate-100 text-sm">
             <li className="flex items-center gap-3 py-3">
               <span className="avatar">MP</span>
@@ -65,13 +65,13 @@ export function SampleClosed({ state }: { state: string }) {
       {state === "locked" && (
         <div className="note-gray mt-6 flex items-center gap-2">
           <Icon name="lock" className="size-4" />
-          <p>This event is from last school year, 2025–26. It is read-only, so past books stay the same.</p>
+          <p>This event is from last school year, 2025–26. It is read-only, so past records stay the same.</p>
         </div>
       )}
       <dl className="mt-6 grid gap-4 sm:grid-cols-4">
         <div className="rounded-ui border border-accent bg-accent p-5 shadow-card">
           <span className="stat-ic !bg-white/15 !text-white"><Icon name="bank" className="size-5" /></span>
-          <dt className="text-sm text-white/85">Club balance after paybacks</dt>
+          <dt className="text-sm text-white/85">Club balance after reimbursements</dt>
           <dd className="num mt-1 text-2xl font-semibold text-white">
             {on(state, "done", "open") && (
               <span>$1,591.50</span>
@@ -110,7 +110,7 @@ export function SampleClosed({ state }: { state: string }) {
         </div>
         <div className="card p-5">
           <span className="stat-ic"><Icon name="scale" className="size-5" /></span>
-          <dt className="text-sm text-slate-500">Net result</dt>
+          <dt className="text-sm text-slate-500">Net income</dt>
           <dd className="num mt-1 text-xl font-semibold text-ink">
             {on(state, "done", "open") && (
               <span>$351.50</span>

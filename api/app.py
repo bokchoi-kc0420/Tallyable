@@ -17,6 +17,7 @@ from fastapi import Depends, FastAPI, File, Form, Header, HTTPException, Respons
 from pydantic import BaseModel
 
 from api.clubs import router as clubs
+from api.invites import router as invites
 from api.steps import bot_key
 from api.steps import router as steps
 from treasurer.checks import can_approve, run_checks
@@ -158,3 +159,4 @@ def sheets_bot() -> dict:
 
 app.include_router(clubs, dependencies=locked)
 app.include_router(steps, dependencies=locked)
+app.include_router(invites, dependencies=locked)

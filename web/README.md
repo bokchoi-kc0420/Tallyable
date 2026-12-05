@@ -16,6 +16,7 @@ AUTH_GOOGLE_ID=...          Google OAuth client ID
 AUTH_GOOGLE_SECRET=...      Google OAuth client secret
 AUTH_SECRET=...             any long random string
 INVITED=a@x.edu,b@y.edu     who may sign in
+ADMIN_EMAIL=you@x.edu         the owner: sees the Invites page and can invite people without Vercel
 TALLYABLE_API_KEY=...       same value as in the main .env
 API_URL=http://127.0.0.1:8000
 ```

@@ -43,11 +43,14 @@ export type Summary = {
 export async function me() {
   // Screenshots and checks without Google: `next dev` only, never in a production build.
   const dev = process.env.NODE_ENV === "development" && process.env.DEV_USER;
-  if (dev) return { email: dev.toLowerCase(), name: dev.split("@")[0] };
+  if (dev) return { email: dev.toLowerCase(), name: dev.split("@")[0], admin: isAdmin(dev) };
   const session = await auth();
   const email = session?.user?.email?.toLowerCase();
-  return email ? { email, name: session?.user?.name ?? email } : null;
+  return email ? { email, name: session?.user?.name ?? email, admin: isAdmin(email) } : null;
 }
+
+/** The app's owner (ADMIN_EMAIL): the one person who sees the Invites page. */
+const isAdmin = (email: string) => !!email && email.toLowerCase() === (process.env.ADMIN_EMAIL ?? "").trim().toLowerCase();
 
 /** A call to the API as the signed-in person. JSON bodies are sent as JSON, form data as form data. */
 export async function apiFetch(path: string, init: RequestInit = {}) {

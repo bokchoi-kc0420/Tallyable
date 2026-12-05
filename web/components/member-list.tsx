@@ -70,7 +70,7 @@ export function MemberList({ header, members, others, me, myName, editable, owed
         ))}
       </ul>
       <p className="mt-3 text-xs text-slate-600">
-        People who can edit sign in with Google and can change the books. People who can view only see them.
+        Editors can sign in with Google to update finances; viewers have read-only access.
       </p>
     </>
   );
@@ -87,7 +87,7 @@ function Row({ name, email, you, role, owed, spent, disabled = true, onRole, onR
       <span className="avatar size-9">{initials(name)}</span>
       <div className="min-w-0 flex-1">
         <p className="font-medium text-slate-900">{name}{you && <>{" "}<Badge className="ms-1">You</Badge></>}</p>
-        <p className="truncate text-xs text-slate-600">{email || "No email, cannot sign in"}</p>
+        <p className="truncate text-xs text-slate-600">{email || "No email added"}</p>
       </div>
       {email ? (
         <select

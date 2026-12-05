@@ -15,7 +15,7 @@ export function EventHead({ step, title, loaded }: { step: number; title: string
       {!editable && (
         <div className="note-gray mt-6 flex items-center gap-2">
           <Icon name="lock" className="size-4" />
-          <p>{locked ? "This event is from an earlier school year. It is read-only, so past books stay the same." : "You can view this club. Ask an editor to make changes."}</p>
+          <p>{locked ? "This event is from an earlier school year. It is read-only, so past records stay the same." : "You can view this club. Ask an editor to make changes."}</p>
         </div>
       )}
       {editable && event.finished && step < 6 && (
