@@ -29,10 +29,21 @@ export function CheckReceipt({ eventId, receipt, flags, payers: start, photo, ne
   const setItem = (n: number, change: Partial<LineItem>) => set({ items: r.items.map((it, i) => (i === n ? { ...it, ...change } : it)) });
   const remove = (gone: number[]) => set({ items: r.items.filter((_, i) => !gone.includes(i)) });
   const owner = owners(r.items);
+  const wholeOrder = r.items.flatMap((i, n) => (owner[n] === n && isDiscount(i) ? [n] : []));
+  /** Typing in an item's Discount box: adds, changes or removes the discount line under that item. */
+  function setDiscount(n: number, offs: number[], typed: string) {
+    if (!typed) return remove(offs);
+    if (!offs.length) {
+      const line: LineItem = { category: r.items[n]!.category, item: "Discount", unit: 1, price: `-${typed}`, returned: false, for_item_above: true };
+      return set({ items: [...r.items.slice(0, n + 1), line, ...r.items.slice(n + 1)] });
+    }
+    set({ items: r.items.flatMap((it, i) => (i === offs[0] ? [{ ...it, price: `-${typed}` }] : offs.includes(i) ? [] : [it])) });
+  }
 
   const bad = [...r.items.flatMap((i) => [i.price]), r.tax, r.tip, r.total].some((x) => cents(x) === null) || r.items.some((i) => !i.item.trim() || !(i.unit > 0));
-  const itemsTotal = r.items.reduce((sum, i) => sum + (cents(i.price) ?? 0) * i.unit, 0);
-  const added = itemsTotal + (cents(r.tax) ?? 0) + (cents(r.tip) ?? 0);
+  const lineCents = (i: LineItem) => (cents(i.price) ?? 0) * i.unit;
+  const allLines = r.items.reduce((sum, i) => sum + lineCents(i), 0);
+  const added = allLines + (cents(r.tax) ?? 0) + (cents(r.tip) ?? 0);
   const off = (cents(r.total) ?? 0) - added;
   const blocking = flags.filter((f) => f.severity === "block" && f.code !== "math_error" && f.code !== "missing_payer");
   const needsNote = blocking.length > 0 && !r.review_note?.trim();
@@ -86,43 +97,17 @@ export function CheckReceipt({ eventId, receipt, flags, payers: start, photo, ne
         </div>
         <div className="mt-4">
           <table className="tbl w-full table-fixed [&_td]:px-2 [&_th]:px-2 [&_td:first-child]:ps-5 [&_th:first-child]:ps-5">
-            <colgroup><col /><col className="w-24" /><col className="w-14" /><col className="w-24" /><col className="w-20" /><col className="w-12" /></colgroup>
-            <thead><tr><th>Item</th><th>Category</th><th>Qty</th><th>Price</th><th>Exclude</th><th><span className="sr-only">Remove</span></th></tr></thead>
+            <colgroup><col /><col className="w-24" /><col className="w-14" /><col className="w-20" /><col className="w-20" /><col className="w-20" /><col className="w-10" /></colgroup>
+            <thead><tr><th>Item</th><th>Category</th><th>Qty</th><th>Price</th><th>Discount</th><th>Exclude</th><th><span className="sr-only">Remove</span></th></tr></thead>
             <tbody>
               {r.items.map((it, n) => {
-                if (owner[n] !== n) return null; // a discount under an item shows inside that item's row
+                if (owner[n] !== n || isDiscount(it)) return null; // discounts show in the Discount column or under the totals
                 const offs = r.items.flatMap((d, k) => (k !== n && owner[k] === n ? [k] : []));
-                if (isDiscount(it)) return (
-                  <tr key={n} className="bg-emerald-50/60">
-                    <td colSpan={3}>
-                      <span className="flex items-center gap-2 text-sm text-emerald-800"><Icon name="tag" className="size-4 shrink-0" />
-                        <Input className="mt-0 w-auto min-w-0 border-transparent bg-transparent px-1 py-1 text-emerald-800 hover:border-emerald-200" size={Math.max(it.item.length, 4)} value={it.item} aria-label="Discount"
-                          onChange={(e) => setItem(n, { item: e.target.value })} />
-                        <span className="-ms-2 shrink-0">on all items</span></span>
-                    </td>
-                    <td><Input className={`num mt-0 w-full border-emerald-200 py-1.5 text-emerald-800 ${cents(it.price) === null ? "input-error" : ""}`} inputMode="decimal" value={it.price} aria-label="Discount amount"
-                      onChange={(e) => setItem(n, { price: e.target.value })} /></td>
-                    <td />
-                    <td><button className="icon-btn-danger" aria-label="Remove discount" onClick={() => remove([n])}><Icon name="trash" className="size-4" /></button></td>
-                  </tr>
-                );
-                const paid = ((cents(it.price) ?? 0) * it.unit + offs.reduce((sum, k) => sum + (cents(r.items[k]!.price) ?? 0), 0)) / it.unit;
+                const offValue = offs.length === 1 ? r.items[offs[0]!]!.price.replace(/^-/, "") : offs.length ? fromCents(-offs.reduce((sum, k) => sum + (cents(r.items[k]!.price) ?? 0), 0)) : "";
                 return (
                 <tr key={n} className={`${n >= firstLines ? "enter-row" : ""} ${it.returned ? "bg-slate-100 [&_.input]:border-slate-200 [&_.input]:bg-slate-100 [&_.input]:text-slate-400 [&_.input]:line-through [&_select]:border-slate-200 [&_select]:bg-slate-100 [&_select]:text-slate-400" : [n, ...offs].some((k) => lineBad(r.items[k]!)) ? "bg-red-50" : hover === n && it.spot ? "bg-sky-50" : ""}`}
                   onMouseEnter={() => setHover(n)} onMouseLeave={() => setHover(null)} onFocus={() => setHover(n)}>
-                  <td>
-                    <Input className={`mt-0 w-full py-1.5 ${it.item.trim() ? "" : "input-error"}`} title={it.item} value={it.item} aria-label="Item" aria-invalid={!it.item.trim() || undefined} onChange={(e) => setItem(n, { item: e.target.value })} />
-                    {offs.map((k) => (
-                      <p key={k} className={`mt-1 flex items-center gap-1 text-xs ${it.returned ? "text-slate-400 line-through" : "text-emerald-700"}`}>
-                        <Icon name="tag" className="size-3 shrink-0" /><span className="truncate">{r.items[k]!.item}</span>
-                        <span className="ms-1 -me-1">−$</span>
-                        <input style={{ width: `${r.items[k]!.price.length + 0.5}ch` }} className={`num rounded-sm border border-transparent bg-transparent px-0.5 hover:border-emerald-200 focus:border-accent focus:outline-none ${cents(r.items[k]!.price) === null ? "border-red-600" : ""}`}
-                          inputMode="decimal" aria-label={`${r.items[k]!.item} amount`} value={r.items[k]!.price.replace(/^-/, "")}
-                          onChange={(e) => setItem(k, { price: `-${e.target.value.replace(/^-/, "")}` })} />
-                        <button type="button" className="text-slate-400 hover:text-red-700" aria-label={`Remove ${r.items[k]!.item}`} onClick={() => remove([k])}><Icon name="x" className="size-3" /></button>
-                      </p>
-                    ))}
-                  </td>
+                  <td><Input className={`mt-0 w-full py-1.5 ${it.item.trim() ? "" : "input-error"}`} title={it.item} value={it.item} aria-label="Item" aria-invalid={!it.item.trim() || undefined} onChange={(e) => setItem(n, { item: e.target.value })} /></td>
                   <td>
                     <select className={`${sel} w-full`} aria-label="Category" value={it.category} onChange={(e) => setItem(n, { category: e.target.value as LineItem["category"] })}>
                       {CATEGORIES.map((c) => <option key={c}>{c}</option>)}
@@ -130,10 +115,15 @@ export function CheckReceipt({ eventId, receipt, flags, payers: start, photo, ne
                   </td>
                   <td><Input className={`num mt-0 w-full py-1.5 ${it.unit > 0 ? "" : "input-error"}`} inputMode="numeric" value={it.unit ? String(it.unit) : ""} aria-label="Quantity" aria-invalid={!(it.unit > 0) || undefined}
                     onChange={(e) => setItem(n, { unit: Number(e.target.value.replace(/\D/g, "")) })} /></td>
+                  <td><Input className={`num mt-0 w-full py-1.5 ${cents(it.price) === null ? "input-error" : ""}`} inputMode="decimal" value={it.price} aria-label="Price"
+                    onChange={(e) => setItem(n, { price: e.target.value })} /></td>
                   <td>
-                    <Input className={`num mt-0 w-full ${offs.length ? "border-transparent bg-transparent px-1 py-0 text-xs text-slate-400 line-through hover:border-slate-300 focus:no-underline" : "py-1.5"} ${cents(it.price) === null ? "input-error" : ""}`} inputMode="decimal" value={it.price} aria-label="Price"
-                      onChange={(e) => setItem(n, { price: e.target.value })} />
-                    {offs.length > 0 && <p className="num px-1 text-sm font-semibold text-ink">{money(paid / 100)}</p>}
+                    <span className="relative block">
+                      {offValue && <span className="num pointer-events-none absolute inset-y-0 start-2 flex items-center text-sm text-emerald-800">−</span>}
+                      <Input className={`num mt-0 w-full py-1.5 ps-4 ${offValue ? "border-emerald-200 bg-emerald-50 text-emerald-800" : "border-dashed border-slate-200"} ${offs.some((k) => cents(r.items[k]!.price) === null) ? "input-error" : ""}`}
+                        inputMode="decimal" value={offValue} title={offs.map((k) => r.items[k]!.item).join(", ")} aria-label={`Discount on ${it.item}`}
+                        onChange={(e) => setDiscount(n, offs, e.target.value.replace(/^[-−]/, ""))} />
+                    </span>
                   </td>
                   <td><input type="checkbox" className="size-4" aria-label="Exclude this line" checked={it.returned} onChange={(e) => setItem(n, { returned: e.target.checked })} /></td>
                   <td>
@@ -153,7 +143,15 @@ export function CheckReceipt({ eventId, receipt, flags, payers: start, photo, ne
         </div>
         <div className="border-t border-slate-100 px-5 py-4">
           <dl className="ms-auto max-w-72 space-y-1.5 text-sm">
-            <div className="flex items-center justify-between"><dt className="text-slate-500">Items total</dt><dd className="num font-medium">{money(itemsTotal / 100)}</dd></div>
+            <div className="flex items-center justify-between"><dt className="text-slate-500">Items total</dt><dd className="num font-medium">{money((allLines - wholeOrder.reduce((sum, k) => sum + lineCents(r.items[k]!), 0)) / 100)}</dd></div>
+            {wholeOrder.map((k) => (
+              <div key={k} className="flex items-center justify-between gap-2 text-emerald-700">
+                <dt className="flex min-w-0 items-center gap-1.5"><Icon name="tag" className="size-3.5 shrink-0" /><span className="truncate">{r.items[k]!.item} on all items</span>
+                  <button type="button" className="text-slate-400 hover:text-red-700" aria-label={`Remove ${r.items[k]!.item}`} onClick={() => remove([k])}><Icon name="x" className="size-3" /></button></dt>
+                <dd><Input className={`num mt-0 w-28 border-emerald-200 py-1 text-right text-emerald-800 ${cents(r.items[k]!.price) === null ? "input-error" : ""}`} inputMode="decimal" aria-label={`${r.items[k]!.item} amount`}
+                  value={r.items[k]!.price} onChange={(e) => setItem(k, { price: e.target.value })} /></dd>
+              </div>
+            ))}
             {(["tax", "tip", "total"] as const).map((k) => (
               <div key={k} className="flex items-center justify-between">
                 <dt className="text-slate-500"><label htmlFor={k}>{{ tax: "Tax", tip: "Tip", total: "Receipt total" }[k]}</label></dt>
