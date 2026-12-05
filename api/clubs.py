@@ -17,6 +17,7 @@ from __future__ import annotations
 
 import hashlib
 import os
+import re
 import uuid
 from datetime import date
 from decimal import Decimal
@@ -139,6 +140,15 @@ def update_club(club_id: str, body: ClubIn, email: str = Depends(user)) -> dict:
     doc = {**_doc(body), **_access(body, email)}
     db().clubs.update_one({"_id": club_id}, {"$set": doc})
     return _out({"_id": club_id, **doc})
+
+
+@router.delete("/clubs/{club_id}", status_code=204)
+def delete_club(club_id: str, email: str = Depends(user)) -> Response:
+    _club(club_id, email)
+    db().events.delete_many({"club_id": club_id})
+    db().photos.delete_many({"_id": {"$regex": f"^{re.escape(club_id)}:"}})
+    db().clubs.delete_one({"_id": club_id})
+    return Response(status_code=204)
 
 
 @router.get("/clubs/{club_id}/events")

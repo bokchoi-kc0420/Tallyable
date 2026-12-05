@@ -29,7 +29,7 @@ export function Sidebar({ user, clubs, club, open }: MenuData) {
   const current = path === "/club" ? "club" : screen.nav ?? (screen.step || path.startsWith("/event") ? "events" : "");
 
   return (
-    <aside className="sticky top-0 hidden h-screen w-64 shrink-0 flex-col justify-between border-e border-slate-200 bg-white pb-12 lg:flex">
+    <aside className="sticky top-0 hidden h-screen w-64 shrink-0 flex-col justify-between border-e border-slate-200 bg-white lg:flex">
       <div className="px-4 py-5">
         <Link href="/overview" className="flex items-center gap-2 px-2">
           <Logo className="size-8 shrink-0" />

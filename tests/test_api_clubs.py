@@ -98,3 +98,16 @@ def test_summary_balance_counts_finished_events_and_owed_counts_paybacks(api):
     assert (night["name"], night["net"], night["owed"], night["checked"]) == ("Film Night", "449.50", "66.50", 2)
     assert s["owed"] == {"Maya": "66.50"}  # Jamie's receipt is not checked yet, the club card is owed nothing
     assert s["spent"] == {"Maya": "166.50"}
+
+
+def test_delete_club_removes_its_events_and_photos_only(api):
+    members = [{"name": "Ben", "email": "ben@school.edu", "can_edit": False}]
+    club = api.post("/api/clubs", headers=ANA, json={"name": "Film Society", "members": members}).json()
+    other = api.post("/api/clubs", headers=ANA, json={"name": "Chess"}).json()
+    for c in (club, other):
+        api.post(f"/api/clubs/{c['id']}/events", headers=ANA, json={"name": "Night", "date": "2026-11-01"})
+        api.post(f"/api/clubs/{c['id']}/photos", headers=ANA, files={"file": ("r.jpg", b"x", "image/jpeg")})
+    assert api.delete(f"/api/clubs/{club['id']}", headers=BEN).status_code == 404  # viewers can't
+    assert api.delete(f"/api/clubs/{club['id']}", headers=ANA).status_code == 204
+    assert [c["name"] for c in api.get("/api/clubs", headers=ANA).json()] == ["Chess"]
+    assert clubs.db().events.count_documents({}) == 1 and clubs.db().photos.count_documents({}) == 1

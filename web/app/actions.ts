@@ -62,3 +62,11 @@ export async function startEvent(form: FormData) {
   });
   redirect(`/event/receipts?id=${event.id}`);
 }
+
+/** Deletes the club with all its events and photos, then opens the next club (or club setup). */
+export async function deleteClub(id: string) {
+  await api(`/clubs/${id}`, { method: "DELETE" });
+  (await cookies()).delete("club");
+  revalidatePath("/", "layout");
+  redirect("/overview");
+}
