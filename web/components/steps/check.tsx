@@ -30,15 +30,6 @@ export function CheckReceipt({ eventId, receipt, flags, payers: start, photo, ne
   const remove = (gone: number[]) => set({ items: r.items.filter((_, i) => !gone.includes(i)) });
   const owner = owners(r.items);
   const wholeOrder = r.items.flatMap((i, n) => (owner[n] === n && isDiscount(i) ? [n] : []));
-  /** Typing in an item's Discount box: adds, changes or removes the discount line under that item. */
-  function setDiscount(n: number, offs: number[], typed: string) {
-    if (!typed) return remove(offs);
-    if (!offs.length) {
-      const line: LineItem = { category: r.items[n]!.category, item: "Discount", unit: 1, price: `-${typed}`, returned: false, for_item_above: true };
-      return set({ items: [...r.items.slice(0, n + 1), line, ...r.items.slice(n + 1)] });
-    }
-    set({ items: r.items.flatMap((it, i) => (i === offs[0] ? [{ ...it, price: `-${typed}` }] : offs.includes(i) ? [] : [it])) });
-  }
 
   const bad = [...r.items.flatMap((i) => [i.price]), r.tax, r.tip, r.total].some((x) => cents(x) === null) || r.items.some((i) => !i.item.trim() || !(i.unit > 0));
   const lineCents = (i: LineItem) => (cents(i.price) ?? 0) * i.unit;
@@ -97,17 +88,22 @@ export function CheckReceipt({ eventId, receipt, flags, payers: start, photo, ne
         </div>
         <div className="mt-4">
           <table className="tbl w-full table-fixed [&_td]:px-2 [&_th]:px-2 [&_td:first-child]:ps-5 [&_th:first-child]:ps-5">
-            <colgroup><col /><col className="w-24" /><col className="w-14" /><col className="w-20" /><col className="w-20" /><col className="w-20" /><col className="w-10" /></colgroup>
-            <thead><tr><th>Item</th><th>Category</th><th>Qty</th><th>Price</th><th>Discount</th><th>Exclude</th><th><span className="sr-only">Remove</span></th></tr></thead>
+            <colgroup><col /><col className="w-24" /><col className="w-14" /><col className="w-24" /><col className="w-20" /><col className="w-12" /></colgroup>
+            <thead><tr><th>Item</th><th>Category</th><th>Qty</th><th>Price paid</th><th>Exclude</th><th><span className="sr-only">Remove</span></th></tr></thead>
             <tbody>
               {r.items.map((it, n) => {
                 if (owner[n] !== n || isDiscount(it)) return null; // discounts show in the Discount column or under the totals
                 const offs = r.items.flatMap((d, k) => (k !== n && owner[k] === n ? [k] : []));
-                const offValue = offs.length === 1 ? r.items[offs[0]!]!.price.replace(/^-/, "") : offs.length ? fromCents(-offs.reduce((sum, k) => sum + (cents(r.items[k]!.price) ?? 0), 0)) : "";
+                const offCents = offs.reduce((sum, k) => sum + (cents(r.items[k]!.price) ?? 0), 0);
                 return (
-                <tr key={n} className={`${n >= firstLines ? "enter-row" : ""} ${it.returned ? "bg-slate-100 [&_.input]:border-slate-200 [&_.input]:bg-slate-100 [&_.input]:text-slate-400 [&_.input]:line-through [&_select]:border-slate-200 [&_select]:bg-slate-100 [&_select]:text-slate-400" : [n, ...offs].some((k) => lineBad(r.items[k]!)) ? "bg-red-50" : hover === n && it.spot ? "bg-sky-50" : ""}`}
+                <tr key={n} className={`${n >= firstLines ? "enter-row" : ""} ${it.returned ? "bg-slate-100 [&_.input]:border-slate-200 [&_.input]:bg-slate-100 [&_.input]:text-slate-400 [&_.input]:line-through [&_.input_input]:line-through [&_select]:border-slate-200 [&_select]:bg-slate-100 [&_select]:text-slate-400" : [n, ...offs].some((k) => lineBad(r.items[k]!)) ? "bg-red-50" : hover === n && it.spot ? "bg-sky-50" : ""}`}
                   onMouseEnter={() => setHover(n)} onMouseLeave={() => setHover(null)} onFocus={() => setHover(n)}>
-                  <td><Input className={`mt-0 w-full py-1.5 ${it.item.trim() ? "" : "input-error"}`} title={it.item} value={it.item} aria-label="Item" aria-invalid={!it.item.trim() || undefined} onChange={(e) => setItem(n, { item: e.target.value })} /></td>
+                  <td>
+                    <div className={`input mt-0 flex items-center gap-2 py-0 pe-1.5 focus-within:border-accent focus-within:ring-2 focus-within:ring-accent/25 ${it.item.trim() ? "" : "input-error"}`}>
+                      <input className="min-w-0 flex-1 bg-transparent py-1.5 outline-none" title={it.item} value={it.item} aria-label="Item" aria-invalid={!it.item.trim() || undefined} onChange={(e) => setItem(n, { item: e.target.value })} />
+                      {offs.map((k) => <DiscountTag key={k} line={r.items[k]!} onChange={(price) => (price === null ? remove([k]) : setItem(k, { price }))} />)}
+                    </div>
+                  </td>
                   <td>
                     <select className={`${sel} w-full`} aria-label="Category" value={it.category} onChange={(e) => setItem(n, { category: e.target.value as LineItem["category"] })}>
                       {CATEGORIES.map((c) => <option key={c}>{c}</option>)}
@@ -115,16 +111,7 @@ export function CheckReceipt({ eventId, receipt, flags, payers: start, photo, ne
                   </td>
                   <td><Input className={`num mt-0 w-full py-1.5 ${it.unit > 0 ? "" : "input-error"}`} inputMode="numeric" value={it.unit ? String(it.unit) : ""} aria-label="Quantity" aria-invalid={!(it.unit > 0) || undefined}
                     onChange={(e) => setItem(n, { unit: Number(e.target.value.replace(/\D/g, "")) })} /></td>
-                  <td><Input className={`num mt-0 w-full py-1.5 ${cents(it.price) === null ? "input-error" : ""}`} inputMode="decimal" value={it.price} aria-label="Price"
-                    onChange={(e) => setItem(n, { price: e.target.value })} /></td>
-                  <td>
-                    <span className="relative block">
-                      {offValue && <span className="num pointer-events-none absolute inset-y-0 start-2 flex items-center text-sm text-emerald-800">−</span>}
-                      <Input className={`num mt-0 w-full py-1.5 ps-4 ${offValue ? "border-emerald-200 bg-emerald-50 text-emerald-800" : "border-dashed border-slate-200"} ${offs.some((k) => cents(r.items[k]!.price) === null) ? "input-error" : ""}`}
-                        inputMode="decimal" value={offValue} title={offs.map((k) => r.items[k]!.item).join(", ")} aria-label={`Discount on ${it.item}`}
-                        onChange={(e) => setDiscount(n, offs, e.target.value.replace(/^[-−]/, ""))} />
-                    </span>
-                  </td>
+                  <td><PaidInput price={it.price} unit={it.unit} offCents={offCents} onChange={(price) => setItem(n, { price })} /></td>
                   <td><input type="checkbox" className="size-4" aria-label="Exclude this line" checked={it.returned} onChange={(e) => setItem(n, { returned: e.target.checked })} /></td>
                   <td>
                     <button className="icon-btn-danger" aria-label="Remove line" disabled={r.items.length === 1}
@@ -217,6 +204,41 @@ function owners(items: LineItem[]) {
     if (!FEE.test(`${i.item} ${i.printed ?? ""}`)) item = n;
     return n;
   });
+}
+
+/** A discount under an item, as a green tag inside the item box. Click to change the amount; empty removes it. */
+function DiscountTag({ line, onChange }: { line: LineItem; onChange: (price: string | null) => void }) {
+  const [editing, setEditing] = useState(false);
+  const amount = line.price.replace(/^-/, "");
+  if (!editing) return (
+    <button type="button" className="badge-green shrink-0 hover:bg-emerald-100" title={`${line.item}. Click to change.`} aria-label={`${line.item} amount`} onClick={() => setEditing(true)}>
+      <Icon name="tag" className="size-3" />−${amount}
+    </button>
+  );
+  return (
+    <span className="badge-green shrink-0">−$
+      <input autoFocus className="num w-14 bg-transparent outline-none" inputMode="decimal" aria-label={`${line.item} amount`} value={amount}
+        onChange={(e) => onChange(e.target.value.trim() ? `-${e.target.value.replace(/^[-−]/, "")}` : null)}
+        onBlur={() => setEditing(false)} onKeyDown={(e) => e.key === "Enter" && setEditing(false)} />
+    </span>
+  );
+}
+
+/** The price paid for one unit: the item's price minus its discounts. Typing here keeps the discount and changes the price. */
+function PaidInput({ price, unit, offCents, onChange }: { price: string; unit: number; offCents: number; onChange: (price: string) => void }) {
+  const [draft, setDraft] = useState<string | null>(null);
+  const per = Math.max(unit, 1);
+  const shown = offCents && cents(price) !== null ? fromCents(((cents(price) ?? 0) * per + offCents) / per) : price;
+  const typed = draft ?? shown;
+  return (
+    <Input className={`num mt-0 w-full py-1.5 ${cents(typed) === null ? "input-error" : ""}`} inputMode="decimal" value={typed} aria-label="Price paid"
+      onChange={(e) => {
+        setDraft(e.target.value);
+        const c = cents(e.target.value);
+        if (c !== null) onChange(offCents ? fromCents((c * per - offCents) / per) : e.target.value);
+      }}
+      onBlur={() => setDraft(null)} />
+  );
 }
 
 const lineBad = (i: LineItem) => !i.item.trim() || !(i.unit > 0) || cents(i.price) === null;
