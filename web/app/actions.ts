@@ -14,9 +14,9 @@ export async function signOutNow() {
   await signOut({ redirectTo: "/" });
 }
 
-export async function pickClub(id: string) {
+export async function pickClub(id: string, created = false) {
   (await cookies()).set("club", id, { httpOnly: true, sameSite: "lax", path: "/" });
-  redirect("/overview");
+  redirect(created ? "/overview?created=1" : "/overview");
 }
 
 const toBody = (club: Pick<Club, "name" | "members" | "start_balance">, keep?: Club) => ({
@@ -29,7 +29,7 @@ export async function saveClub(id: string | null, name: string, balance: string,
   if (!id) {
     const members: Member[] = names.map((n) => ({ name: n, can_edit: false }));
     const club = await api<Club>("/clubs", { method: "POST", body: JSON.stringify(toBody({ name, members, start_balance })) });
-    await pickClub(club.id);
+    await pickClub(club.id, true);
     return;
   }
   const { clubs } = await currentClub();

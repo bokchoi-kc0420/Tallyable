@@ -1,7 +1,8 @@
 "use client";
 // Left side menu (shown at 1024 px and wider) and the small-screen top bar.
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useSearchParams } from "next/navigation";
+import { useEffect, useState } from "react";
 import { pickClub, signOutNow } from "@/app/actions";
 import { Icon } from "@/components/icon";
 import { Logo } from "@/components/logo";
@@ -27,6 +28,14 @@ export function Sidebar({ user, clubs, club, open }: MenuData) {
   const path = usePathname();
   const screen = screenAt(path);
   const current = path === "/club" ? "club" : screen.nav ?? (screen.step || path.startsWith("/event") ? "events" : "");
+  // Right after a club is created: a thin blue outline on the club picker, once, for a moment.
+  const params = useSearchParams();
+  const [flash, setFlash] = useState(() => params.has("created"));
+  useEffect(() => {
+    if (!flash) return;
+    const t = setTimeout(() => setFlash(false), 2500);
+    return () => clearTimeout(t);
+  }, [flash]);
 
   return (
     <aside className="sticky top-0 hidden h-screen w-64 shrink-0 flex-col justify-between border-e border-slate-200 bg-white lg:flex">
@@ -36,7 +45,7 @@ export function Sidebar({ user, clubs, club, open }: MenuData) {
           <span className="text-base font-semibold tracking-tight text-ink">Tallyable</span>
         </Link>
 
-        <details className="group mt-6 rounded-ui border border-slate-200 [&_summary::-webkit-details-marker]:hidden">
+        <details className={`group mt-6 rounded-ui border transition-colors duration-700 [&_summary::-webkit-details-marker]:hidden ${flash ? "border-accent bg-sky-50" : "border-slate-200"}`}>
           <summary className="flex cursor-pointer items-center justify-between gap-2 px-3 py-2.5">
             <span className="min-w-0">
               <span className="block text-xs text-slate-600">Club</span>
