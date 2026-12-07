@@ -2,13 +2,15 @@ import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Icon } from "@/components/icon";
+import { ClubCreated } from "@/components/club-created";
 import { DeleteClub } from "@/components/delete-club";
 import { canEdit, clubOrSetup, me } from "@/lib/api";
 import { nextFor, openEvents, thisYear } from "@/lib/events";
 import { shortYear } from "@/lib/year";
 import { day, money, people } from "@/lib/format";
 
-export default async function Overview() {
+export default async function Overview({ searchParams }: { searchParams: Promise<{ created?: string }> }) {
+  const { created } = await searchParams;
   const { club, summary } = await clubOrSetup();
   const editor = canEdit(club, (await me())!.email);
   const events = thisYear(summary.events);
@@ -20,6 +22,7 @@ export default async function Overview() {
 
   return (
     <>
+      {created && <ClubCreated name={club.name} />}
       <header className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <p className="eyebrow">School year {shortYear(summary.school_year)}</p>
