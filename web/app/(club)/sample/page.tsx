@@ -11,12 +11,12 @@ export default async function SampleGuide({ searchParams }: PageProps) {
         <span className="flex items-start gap-2.5">
           <Icon name="warn" className="mt-0.5 size-4 shrink-0" />
           <p>
-            <span className="font-medium">You are in the sample club.</span>
-            {" "}Nothing here is real, and nothing you do changes a real club.
+            <span className="font-medium">Demo mode:</span>
+            {" "}all data is fake, and nothing gets saved.
           </p>
         </span>
         <Button variant="link" className="text-amber-900" asChild>
-          <Link href="/clubs/new">Leave the sample and set up my club</Link>
+          <Link href="/clubs/new">Leave the demo and set up my club</Link>
         </Button>
       </div>
       <div className="mt-8 grid gap-6 lg:grid-cols-3">
