@@ -190,7 +190,6 @@ export function SampleBooks({ state }: { state: string }) {
                         <Button variant="link"><Icon name="link" className="size-4" />Open sheet</Button>
                         <Button className="text-slate-600" variant="link"><Icon name="spin" className="size-4" />Send again</Button>
                       </div>
-                      <p className="mt-2 text-xs text-slate-600">Send again replaces these 12 rows. It never adds copies.</p>
                     </div>
                   )}
                 </div>
