@@ -29,7 +29,7 @@ export default async function Books({ searchParams }: PageProps) {
           </div>
           <div className="mt-3 overflow-x-auto">
             <table className="tbl">
-              <thead><tr><th>Line</th><th>Income</th><th>Expenses</th></tr></thead>
+              <thead><tr><th>Category</th><th>Income</th><th>Expenses</th></tr></thead>
               <tbody className="num">
                 {Object.entries(event.income).map(([k, v]) => <tr key={k}><td>{k}</td><td>{money(v)}</td>{dash}</tr>)}
                 {ordered(numbers.categories).map(([k, v]) => (
@@ -47,7 +47,7 @@ export default async function Books({ searchParams }: PageProps) {
             <Link className="underline" href={at("/event/totals", id)}>Edit income</Link>
           </p>
         </div>
-        <div className="space-y-4">
+        <div className="flex flex-col gap-4">
           <ExportPanel eventId={id} sheet={club.sheet?.book ?? null} title={club.sheet?.title ?? null} bot={bot} sentAt={event.sent_at ?? null}
             ready={numbers.checked > 0} readOnly={!loaded.editable || event.finished} />
           <ExcelCard eventId={id} ready={numbers.checked > 0} connected={!!club.sheet?.book} sent={!!event.sent_at} />

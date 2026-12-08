@@ -23,6 +23,7 @@ from api.summary import by_category, event_numbers
 from treasurer.checks import can_approve, run_checks
 from treasurer.ledger_view import school_year
 from treasurer.models import LineItem, Receipt, Status
+from treasurer.photo_pdf import receipts_sheet_pdf
 from treasurer.post import TX_FIELDS
 from treasurer.reader import ROOT, make_extractor, read_one
 from treasurer.reimburse import Reimbursement
@@ -253,6 +254,27 @@ def xlsx(event_id: str, email: str = Depends(user)) -> Response:
     data = book_xlsx(views, local_transactions(ev.receipts), TX_FIELDS)
     name = f"{ev.name} books.xlsx".replace('"', "")
     return Response(data, media_type=XLSX, headers={"Content-Disposition": f'attachment; filename="{name}"'})
+
+
+@router.get("/events/{event_id}/receipts.pdf")
+def receipts_file(event_id: str, email: str = Depends(user)) -> Response:
+    """The accepted receipts' photos, four to a page."""
+    event = _event(event_id, email, write=False)
+    ev = _model(event)
+    done = [r for r in ev.receipts if r.counts]
+    if not done:
+        raise HTTPException(409, "Accept at least one receipt first.")
+    ids = [f"{event['club_id']}:{r.image_hash}" for r in done if r.image_hash]
+    photos = {p["_id"]: p for p in clubs.db().photos.find({"_id": {"$in": ids}})}
+    images = {}
+    for r in done:
+        p = photos.get(f"{event['club_id']}:{r.image_hash}")
+        if p:
+            images[r.receipt_id] = (bytes(p["data"]), p["media_type"] or "")
+    title = f"{ev.name}, {date.fromisoformat(event['date']):%b %Y}"
+    name = f"{ev.name} receipts.pdf".replace('"', "")
+    return Response(receipts_sheet_pdf(done, images, title), media_type="application/pdf",
+                    headers={"Content-Disposition": f'attachment; filename="{name}"'})
 
 
 @router.post("/events/{event_id}/push")

@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Icon, SendIcon } from "@/components/icon";
 import { StepBar } from "@/components/step-bar";
+import { DownloadCard } from "@/components/steps/download";
 import { on, STATUS_TEXT } from "@/lib/screens";
 
 export function SampleBooks({ state }: { state: string }) {
@@ -20,7 +21,7 @@ export function SampleBooks({ state }: { state: string }) {
           </div>
           <div className="mt-3 overflow-x-auto">
             <table className="tbl">
-              <thead><tr><th>Line</th><th>Income</th><th>Expenses</th></tr></thead>
+              <thead><tr><th>Category</th><th>Income</th><th>Expenses</th></tr></thead>
               <tbody className="num">
                 <tr><td>Ticket sales</td><td>$480.00</td><td style={{"color":"#94a3b8"}}>—</td></tr>
                 <tr><td>Concessions</td><td>$120.00</td><td style={{"color":"#94a3b8"}}>—</td></tr>
@@ -59,9 +60,8 @@ export function SampleBooks({ state }: { state: string }) {
               </tbody>
             </table>
           </div>
-          <p className="px-5 py-3 text-xs text-slate-600">Goes to 3 tabs: Summary (these lines), Receipts and Reimbursements.</p>
         </div>
-        <div className="space-y-4">
+        <div className="flex flex-col gap-4">
           {state === "nosheet" && (
             <div className="card p-5">
               <h2 className="h2">Connect your club sheet</h2>
@@ -83,10 +83,6 @@ export function SampleBooks({ state }: { state: string }) {
               <Input id="sheet-url" placeholder="https://docs.google.com/spreadsheets/..." />
               <Button variant="primary" className="mt-4 w-full" asChild>
                 <Link href="/event/export?state=ready">Connect sheet</Link>
-              </Button>
-              <Button className="mt-3" variant="link">
-                <Icon name="download" className="size-4" />
-                Export As Excel instead
               </Button>
             </div>
           )}
@@ -111,7 +107,6 @@ export function SampleBooks({ state }: { state: string }) {
               <Button variant="primary" className="mt-4 w-full" asChild>
                 <Link href="/event/export?state=sending">Add 12 rows</Link>
               </Button>
-              <p className="mt-2 text-xs text-slate-600">Nothing goes to your sheet until you press this.</p>
             </div>
           )}
           {on(state, "sending", "sent", "failed") && (
@@ -190,7 +185,6 @@ export function SampleBooks({ state }: { state: string }) {
                         <Button variant="link"><Icon name="link" className="size-4" />Open sheet</Button>
                         <Button className="text-slate-600" variant="link"><Icon name="spin" className="size-4" />Send again</Button>
                       </div>
-                      <p className="mt-2 text-xs text-slate-600">Send again replaces these 12 rows. It never adds copies.</p>
                     </div>
                   )}
                 </div>
@@ -205,14 +199,11 @@ export function SampleBooks({ state }: { state: string }) {
                   <Button variant="primary" className="mt-4 w-full" asChild>
                     <Link href="/event/export?state=sent">Send the Reimbursements tab</Link>
                   </Button>
-                  <Button className="mt-3" variant="link">
-                    <Icon name="download" className="size-4" />
-                    Export As Excel instead
-                  </Button>
                 </div>
               )}
             </div>
           )}
+          <DownloadCard eventId={null} />
         </div>
       </div>
     </>

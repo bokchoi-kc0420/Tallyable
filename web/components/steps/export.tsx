@@ -1,5 +1,5 @@
 "use client";
-// Export: connect the club sheet once, then send this event to it. Or download an Excel file.
+// Export: connect the club sheet once, then send this event to it. Or download the files.
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
@@ -7,6 +7,7 @@ import { connectSheet, pushBooks } from "@/app/(club)/event/actions";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Icon } from "@/components/icon";
+import { DownloadCard } from "@/components/steps/download";
 import { at } from "@/lib/event-steps";
 import { day } from "@/lib/format";
 
@@ -71,7 +72,6 @@ export function ExportPanel({ eventId, sheet, title, bot, sentAt, ready, readOnl
           {done && sentAt && !sent && <p className="text-xs text-slate-600">Last sent {day(sentAt)}</p>}
         </div>
       </div>
-      {!done && <p className="mt-3 text-sm text-slate-600">Adds this event to the Events, Transactions, Receipts and Balance Sheet tabs.</p>}
       {problem}
       {!readOnly && !done && (
         <Button variant="primary" className="mt-4 w-full" type="button" disabled={!ready || busy}
@@ -98,18 +98,14 @@ export function ExportPanel({ eventId, sheet, title, bot, sentAt, ready, readOnl
   );
 }
 
-/** Excel download. Without a sent sheet, the way on to paybacks is here too, primary once the file is downloaded. */
+/** The downloads. Without a sent sheet, the way on to paybacks is here too, primary once a file is downloaded. */
 export function ExcelCard({ eventId, ready, connected, sent }: { eventId: string; ready: boolean; connected: boolean; sent: boolean }) {
   const [got, setGot] = useState(false);
   return (
-    <div className="card p-5">
-      <h2 className="h2">Download</h2>
-      {ready
-        ? <Button variant="secondary" className="mt-3 w-full" asChild><a href={`/files/xlsx/${eventId}`} onClick={() => setGot(true)}><Icon name="download" className="size-4" />Export As Excel</a></Button>
-        : <Button variant="secondary" className="mt-3 w-full" disabled><Icon name="download" className="size-4" />Export As Excel</Button>}
+    <DownloadCard eventId={eventId} ready={ready} onGet={() => setGot(true)}>
       {!sent && (got || !connected) && (
         <Button variant={got ? "primary" : "secondary"} className="mt-3 w-full" asChild><Link href={at("/event/paybacks", eventId)}>Next: reimbursements</Link></Button>
       )}
-    </div>
+    </DownloadCard>
   );
 }

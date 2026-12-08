@@ -20,3 +20,12 @@ def test_one_labeled_page_per_receipt_even_without_a_photo():
                        {"R02": (buf.getvalue(), "image/jpeg")}, {"R02": "Yes"})
     assert pdf.startswith(b"%PDF")
     assert b"/Count 2" in pdf
+
+
+def test_receipts_sheet_puts_four_receipts_on_a_page():
+    from treasurer.photo_pdf import receipts_sheet_pdf
+    buf = io.BytesIO()
+    Image.new("RGB", (400, 800), "gray").save(buf, "JPEG")
+    receipts = [_receipt(f"R0{i}", "Member B") for i in range(1, 6)]
+    pdf = receipts_sheet_pdf(receipts, {"R01": (buf.getvalue(), "image/jpeg")}, "Fall Mixer, Nov 2026")
+    assert b"/Count 2" in pdf

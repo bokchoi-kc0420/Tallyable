@@ -75,13 +75,16 @@ def test_last_school_year_is_read_only(api):
     assert api.patch(f"/api/events/{eid}", headers=ANA, json={"finished": False}).status_code == 409
 
 
-def test_excel_needs_an_accepted_receipt(api):
+def test_downloads_need_an_accepted_receipt(api):
     eid = new_event(api)
     r = read(api, eid).json()
     assert api.get(f"/api/events/{eid}/xlsx", headers=ANA).status_code == 409
+    assert api.get(f"/api/events/{eid}/receipts.pdf", headers=ANA).status_code == 409
     api.put(f"/api/events/{eid}/receipts/R01", headers=ANA, json={**r, "status": "approved"})
     got = api.get(f"/api/events/{eid}/xlsx", headers=ANA)
     assert got.status_code == 200 and got.content[:2] == b"PK"
+    pdf = api.get(f"/api/events/{eid}/receipts.pdf", headers=ANA)
+    assert pdf.status_code == 200 and pdf.content.startswith(b"%PDF")
 
 
 def test_numbers_split_tax_and_tip_onto_their_own_line(api):

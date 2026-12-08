@@ -8,9 +8,11 @@ file instead. A receipt typed in by hand, or uploaded as a PDF, gets a page that
 from __future__ import annotations
 
 import io
+from pathlib import Path
 
 from PIL import Image, ImageDraw, ImageFont
 
+from .images import pdf_pages
 from .models import Receipt
 
 PAGE = (1275, 1650)  # US letter at 150 dpi
@@ -50,4 +52,71 @@ def receipts_pdf(receipts: list[Receipt], images: dict[str, tuple[bytes, str]],
     out = io.BytesIO()
     if pages:
         pages[0].save(out, "PDF", save_all=True, append_images=pages[1:], resolution=150)
+    return out.getvalue()
+
+
+# The web app's receipts PDF: four receipts to a page, each with its id, store, total, date and payer under it.
+FONT = Path(__file__).parent / "fonts" / "inter.woff2"
+X0, GAP, CELL_W = 90, 38, 547  # two columns of CELL_W, a divider line in the middle of the gap
+ROW_TOP, ROW_H, PHOTO_H = 205, 660, 508
+INK, GREY, LINE = "#1E293B", "#64748B", "#E2E8F0"
+
+
+def _font(size: int, weight: int = 400) -> ImageFont.FreeTypeFont:
+    font = ImageFont.truetype(str(FONT), size)
+    font.set_variation_by_axes([weight])
+    return font
+
+
+def _photo(data: bytes | None, media: str) -> Image.Image | None:
+    if not data:
+        return None
+    if media == "application/pdf":
+        pages = pdf_pages(data)
+        data = pages[0] if pages else None
+    return Image.open(io.BytesIO(data)).convert("RGB") if data else None
+
+
+def _cell(page: Image.Image, x: int, y: int, r: Receipt, photo: Image.Image | None) -> None:
+    draw = ImageDraw.Draw(page)
+    if photo:
+        scale = min((CELL_W - 40) / photo.width, PHOTO_H / photo.height)
+        photo = photo.resize((max(1, int(photo.width * scale)), max(1, int(photo.height * scale))))
+        page.paste(photo, (x + (CELL_W - photo.width) // 2, y + (PHOTO_H - photo.height) // 2))
+    else:
+        draw.rectangle((x + 20, y, x + CELL_W - 20, y + PHOTO_H), fill="#F8FAFC", outline=LINE, width=2)
+        note = "Typed in by hand" if r.image_hash is None else "No photo"
+        draw.text((x + CELL_W // 2, y + PHOTO_H // 2), note, fill=GREY, font=_font(22), anchor="mm")
+    head, small = _font(27, 600), _font(22)
+    draw.text((x, y + PHOTO_H + 32), f"{r.receipt_id}  {r.place or 'Receipt'}", fill=INK, font=head, anchor="ls")
+    draw.text((x + CELL_W, y + PHOTO_H + 32), f"${r.posted_amount:,.2f}", fill=INK, font=head, anchor="rs")
+    line = r.date.strftime("%m/%d/%Y") + (f", paid by {r.payer}" if r.payer else "")
+    draw.text((x, y + PHOTO_H + 68), line, fill=GREY, font=small, anchor="ls")
+
+
+def receipts_sheet_pdf(receipts: list[Receipt], images: dict[str, tuple[bytes, str]], title: str) -> bytes:
+    """`images` is receipt id -> (bytes, media type). `title` is the event, e.g. "Fall Mixer, Nov 2026"."""
+    ordered = sorted(receipts, key=lambda r: (r.date, r.receipt_id))
+    groups = [ordered[i:i + 4] for i in range(0, len(ordered), 4)] or [[]]
+    pages = []
+    for n, group in enumerate(groups, 1):
+        page = Image.new("RGB", PAGE, "white")
+        draw = ImageDraw.Draw(page)
+        draw.text((X0, 112), "Receipts", fill=INK, font=_font(40, 600), anchor="ls")
+        draw.text((X0, 150), title, fill=GREY, font=_font(24), anchor="ls")
+        draw.line((X0, 176, PAGE[0] - X0, 176), fill=LINE, width=2)
+        mid = X0 + CELL_W + GAP // 2
+        rows = (len(group) + 1) // 2
+        if len(group) > 1:
+            draw.line((mid, ROW_TOP, mid, ROW_TOP + rows * ROW_H - 75), fill=LINE, width=2)
+        if rows > 1:
+            draw.line((X0, ROW_TOP + ROW_H - 25, PAGE[0] - X0, ROW_TOP + ROW_H - 25), fill=LINE, width=2)
+        for i, r in enumerate(group):
+            x = X0 + (i % 2) * (CELL_W + GAP)
+            _cell(page, x, ROW_TOP + (i // 2) * ROW_H, r, _photo(*images.get(r.receipt_id, (None, ""))))
+        draw.text((X0, 1600), title, fill=GREY, font=_font(22), anchor="ls")
+        draw.text((PAGE[0] - X0, 1600), f"Page {n} of {len(groups)}", fill=GREY, font=_font(22), anchor="rs")
+        pages.append(page)
+    out = io.BytesIO()
+    pages[0].save(out, "PDF", save_all=True, append_images=pages[1:], resolution=150)
     return out.getvalue()
