@@ -1,154 +1,187 @@
-import { CloseoutPreview } from "@/components/CloseoutPreview";
-import { Faq } from "@/components/Faq";
-import { Hero } from "@/components/Hero";
-import { APP_URL, PRIVACY_URL, REPO_URL } from "@/components/links";
-import { Reveal } from "@/components/Reveal";
-import { Sparkle } from "@/components/Sparkle";
+const APP_URL = "https://tallyable-web.vercel.app";
+const DEMO_URL = `${APP_URL}/sample`;
+const PRIVACY_URL = `${APP_URL}/privacy`;
+const REPO_URL = "https://github.com/bokchoi-kc0420/Tallyable";
+const EMAIL = "mailto:kevchoi@ucdavis.edu";
+const INVITE = `${EMAIL}?subject=${encodeURIComponent("Tallyable invite")}`;
 
-const STEPS = [
-  { img: "art/snap.png", title: "Snap it", body: "Drop in receipt photos, order screenshots or PDFs. Tag who paid." },
-  { img: "art/check.png", title: "We check it", body: "AI drafts each line. Code checks the math and flags anything off. You approve." },
-  { img: "art/settle.png", title: "Settle up", body: "See who's owed, mark paybacks, and download the funder report." },
-];
+// Outline icons, 24 px grid, same set as the app.
+const ICONS = {
+  event: "M4 7h16v13H4zM4 11h16M9 4v5M15 4v5",
+  receipts: "M6 3h12v18l-2-1.3-2 1.3-2-1.3-2 1.3-2-1.3-2 1.3zM9 8h6M9 12h6M9 16h3",
+  check: "M4 12.5l5 5L20 6.5",
+  totals: "M5 19V11M12 19V5M19 19v-6",
+  export: "M4 5h16v14H4zM4 10h16M10 10v9",
+  pay: "M3 7h18v10H3zM3 11h18M7 15h3",
+  chevron: "M6 9l6 6 6-6",
+};
 
-const FEATURES = [
-  { img: "art/owed.png", title: "Who's owed", body: "Everyone who fronted money, what they're owed, and a Mark paid button." },
-  { img: "art/report.png", title: "Funder report", body: "Checks your funder's rules, the most you can request, and when it's due." },
-  { img: "art/events.png", title: "Every event kept", body: "Past events stay saved. Reopen one anytime from the sidebar." },
-  { img: "art/proof.png", title: "Any proof works", body: "Paper receipts, food-court tickets, delivery screenshots, PDF invoices." },
-  { img: "art/rules.png", title: "Your club's rules", body: "Funder rules are optional. Name your own income sources." },
-  { img: "art/moneyin.png", title: "Money in too", body: "Log Venmo, Zelle, cash and grants so the balance sheet adds up." },
-];
-
-function SectionTitle({ children }: { children: React.ReactNode }) {
+function Icon({ name, size = 24, color = "#2C5F8F", width = 1.6 }: { name: keyof typeof ICONS; size?: number; color?: string; width?: number }) {
   return (
-    <h2 className="relative mx-auto w-fit px-8 text-center font-round text-4xl font-bold text-forest sm:text-5xl">
-      <Sparkle className="-left-1 top-0" size={20} />
-      {children}
-      <Sparkle className="-right-1 bottom-0" size={20} delay={1} />
-    </h2>
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth={width} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d={ICONS[name]} />
+    </svg>
   );
 }
 
+function Logo() {
+  return (
+    <svg viewBox="0 0 100 100" aria-hidden="true">
+      <rect width="100" height="100" rx="22" fill="#2C5F8F" />
+      <path
+        transform="translate(20 25) scale(0.0927) translate(-60 -290)"
+        fill="#fff"
+        fillRule="evenodd"
+        d="M60 290H707V437H535V827H518L455 777L386 827L318 777L255 827H237V437H60ZM280 494H495V536H280ZM280 568H410V609H280Z"
+      />
+    </svg>
+  );
+}
+
+const CHECKS = [
+  ["Math mismatches", "caught instantly"],
+  ["Duplicate receipts", "flagged before they count twice"],
+  ["Google Sheets or Excel", "sent in one click"],
+];
+
+const PHASES = [
+  { img: "img/receipt.jpg", alt: "Photo of a Corner Market receipt", kicker: "Snap", title: "Snap the receipts", tags: [["event", "Event"], ["receipts", "Receipts"]] },
+  { img: "img/step-check.webp", alt: "Check screen with the receipt lines and a wrong amount in red", kicker: "Check", title: "Fix what's flagged", tags: [["check", "Check"], ["totals", "Totals"]] },
+  { img: "img/step-paybacks.webp", alt: "Reimbursements screen with what Maya and Jamie are owed", kicker: "Close out", title: "Send and pay back", tags: [["export", "Export"], ["pay", "Paybacks"]] },
+] as const;
+
+const BEFORE_AFTER = [
+  ["Typing every line by hand", "Receipts read for you"],
+  ["Math errors found late", "Math checked on every receipt"],
+  ["Tracking who paid for what in your head", "Who is owed, per person"],
+  ["Accounting tools built for businesses", "Free, Google sign-in"],
+];
+
+const FAQ = [
+  ["Does the AI change my books?", "No. It reads receipts and drafts rows. You approve every row, and plain code checks the math, payers and duplicates."],
+  ["Does it work at my school?", "Yes. Semester and quarter schools both work. Funder rules are optional."],
+  ["Where does my data live?", "Your rows go to your own Google Sheet or one Excel file. The app keeps your events so you can reopen them."],
+  ["What happens when I hand off to the next treasurer?", "Every event is kept. Give them the Sheet or the Excel file."],
+  ["What does it cost?", "Nothing. It is invite-only while I test it with a few clubs. Anyone can try the demo."],
+];
+
 export default function Home() {
   return (
-    <main className="overflow-x-clip">
-      <header className="sticky top-0 z-40 border-b border-line/70 bg-cream/85 backdrop-blur">
-        <nav className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3 sm:px-6">
-          <a href="#top" className="shrink-0 transition hover:-rotate-2 hover:scale-105" aria-label="Tallyable home">
-            <img src="art/logo.png" alt="Tallyable" className="h-12 w-auto sm:h-16" />
-          </a>
-          <div className="hidden items-center gap-6 font-medium md:flex">
-            {[["#how", "How it works"], ["#features", "Features"], ["#faq", "FAQ"]].map(([href, label]) => (
-              <a key={href} href={href} className="relative after:absolute after:-bottom-1 after:left-0 after:h-0.5 after:w-0 after:bg-sun after:transition-all hover:text-forest hover:after:w-full">
-                {label}
-              </a>
+    <>
+      <nav>
+        <div className="w">
+          <a className="brand" href="#top"><Logo />Tallyable</a>
+          <a className="link" href="#how">How it works</a>
+          <a className="link" href="#faq">FAQ</a>
+          <div className="grow" />
+          <a className="btn btn-p" href={DEMO_URL}>Try the demo</a>
+        </div>
+      </nav>
+
+      <main id="top">
+        <div className="hero">
+          <div className="w">
+            <div className="eyebrow">For college club treasurers</div>
+            <h1>Club receipts, straight to your Sheet.</h1>
+            <p className="lead">Checks every receipt and shows who is owed.</p>
+            <div className="ctas">
+              <a className="btn btn-p" href={DEMO_URL}>Try the demo</a>
+              <a className="btn btn-s" href="#how">See how it works</a>
+            </div>
+            <div className="shot">
+              <div className="bar"><i /><i /><i /></div>
+              <img src="img/hero.webp" width={1440} height={830} alt="Tallyable Check screen: a Corner Market receipt is $1.00 short and the wrong line is marked" />
+            </div>
+          </div>
+        </div>
+
+        <div className="checks">
+          <div className="w">
+            {CHECKS.map(([title, label]) => (
+              <div className="ck" key={title}>
+                <Icon name="check" size={28} width={2} />
+                <b>{title}</b>
+                <span>{label}</span>
+              </div>
             ))}
           </div>
-          <a href={APP_URL} className="btn btn-primary !px-4 !py-2 text-sm">Open the app</a>
-        </nav>
-      </header>
+        </div>
 
-      <div id="top" />
-      <Hero />
-
-      <section id="payoff" className="scroll-mt-20 bg-paper/70 py-16 sm:py-20">
-        <div className="mx-auto max-w-5xl px-4 sm:px-6">
-          <Reveal>
-            <SectionTitle>What you walk away with</SectionTitle>
-            <p className="mx-auto mt-4 max-w-xl text-center text-lg text-ink-soft">
-              The end of the event, not the middle of it. This is the last screen.
-            </p>
-          </Reveal>
-          <Reveal delay={0.1} className="mt-10">
-            <CloseoutPreview />
-          </Reveal>
-          <Reveal delay={0.15}>
-            <dl className="mt-8 grid gap-4 text-center sm:grid-cols-3">
-              {[
-                ["6 of 6", "planted mistakes caught on a test event: bad math, a duplicate, a missing payer, and more"],
-                ["99.5%", "of fields read right on 14 computer-made test receipts, and 100% on 12 it had never seen"],
-                ["0 rows", "reach your sheet before you approve them"],
-              ].map(([big, small]) => (
-                <div key={big} className="lift rounded-2xl border-2 border-forest bg-white p-5">
-                  <dt className="font-display text-3xl font-bold text-forest">{big}</dt>
-                  <dd className="mt-1 text-sm text-ink-soft">{small}</dd>
+        <section id="how">
+          <div className="w">
+            <h2>From receipts to paybacks</h2>
+            <div className="phases">
+              {PHASES.map((p) => (
+                <div className="pc" key={p.kicker}>
+                  <div className="im"><img src={p.img} alt={p.alt} loading="lazy" /></div>
+                  <div className="bd">
+                    <div className="k">{p.kicker}</div>
+                    <h3>{p.title}</h3>
+                    <div className="tags">
+                      {p.tags.map(([icon, label]) => (
+                        <span key={label}><Icon name={icon} />{label}</span>
+                      ))}
+                    </div>
+                  </div>
                 </div>
               ))}
-            </dl>
-          </Reveal>
-        </div>
-      </section>
-
-      <section id="how" className="scroll-mt-20 py-16 sm:py-20">
-        <div className="mx-auto max-w-6xl px-4 sm:px-6">
-          <Reveal><SectionTitle>How it works</SectionTitle></Reveal>
-          <ol className="mt-10 grid gap-5 md:grid-cols-3">
-            {STEPS.map((s, i) => (
-              <Reveal key={s.title} delay={i * 0.08}>
-                <li className="lift group relative h-full rounded-3xl border-2 border-sun bg-how p-5 text-center">
-                  <span className="absolute -top-4 left-1/2 grid size-9 -translate-x-1/2 place-items-center rounded-full bg-forest font-round font-bold text-white">
-                    {i + 1}
-                  </span>
-                  <img src={s.img} alt="" className="mx-auto h-44 w-auto transition duration-300 group-hover:scale-105" />
-                  <h3 className="mt-2 font-round text-2xl font-bold text-forest">{s.title}</h3>
-                  <p className="mt-2 text-ink-soft">{s.body}</p>
-                </li>
-              </Reveal>
-            ))}
-          </ol>
-        </div>
-      </section>
-
-      <section id="features" className="scroll-mt-20 bg-paper/70 py-16 sm:py-20">
-        <div className="mx-auto max-w-6xl px-4 sm:px-6">
-          <Reveal><SectionTitle>Everything a treasurer needs</SectionTitle></Reveal>
-          <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-            {FEATURES.map((f, i) => (
-              <Reveal key={f.title} delay={(i % 3) * 0.08}>
-                <article className="lift group h-full rounded-3xl border-2 border-forest bg-cream-2 p-5 text-center">
-                  <img src={f.img} alt="" className="mx-auto h-32 w-auto transition duration-300 group-hover:-rotate-3 group-hover:scale-110" />
-                  <h3 className="mt-3 font-round text-2xl font-bold text-forest">{f.title}</h3>
-                  <p className="mt-1 text-ink-soft">{f.body}</p>
-                </article>
-              </Reveal>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      <section id="faq" className="scroll-mt-20 py-16 sm:py-20">
-        <div className="mx-auto max-w-3xl px-4 sm:px-6">
-          <Reveal><SectionTitle>Straight answers</SectionTitle></Reveal>
-          <Reveal delay={0.1} className="mt-10"><Faq /></Reveal>
-        </div>
-      </section>
-
-      <section className="px-4 pb-16 sm:px-6">
-        <Reveal>
-          <div className="relative mx-auto flex max-w-5xl flex-col items-center gap-5 overflow-hidden rounded-[2rem] bg-forest px-6 py-12 text-center text-white sm:flex-row sm:text-left">
-            <img src="art/mascot-empty.png" alt="" className="w-52 shrink-0 transition hover:rotate-6 hover:scale-110" />
-            <div className="flex-1">
-              <h2 className="font-display text-3xl font-bold sm:text-4xl">Close out your next event tonight.</h2>
-              <p className="mt-2 text-white/80">Bring the receipts. Tallyable does the adding up.</p>
             </div>
-            <a href={APP_URL} className="btn bg-sun text-ink shadow-[0_4px_0_#B88A1F] hover:-translate-y-0.5 hover:bg-[#FFCB52]">
-              Try the demo <span className="arrow" aria-hidden>→</span>
-            </a>
           </div>
-        </Reveal>
-      </section>
+        </section>
 
-      <footer className="border-t border-line py-8">
-        <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-3 px-4 text-sm text-ink-soft sm:flex-row sm:px-6">
-          <img src="art/logo.png" alt="Tallyable" className="h-10 w-auto" />
-          <p>Built by a college club treasurer. Demo data is fake.</p>
-          <div className="flex gap-6">
-            <a href={PRIVACY_URL} className="font-medium text-forest underline-offset-4 hover:underline">Privacy</a>
-            <a href={REPO_URL} className="font-medium text-forest underline-offset-4 hover:underline">Source on GitHub</a>
+        <section className="gray">
+          <div className="w">
+            <h2>Before and after</h2>
+            <div className="ba">
+              <div className="before">
+                <h3>Before</h3>
+                <ul>{BEFORE_AFTER.map(([before]) => <li key={before}><span className="dot dot-x">&#10005;</span>{before}</li>)}</ul>
+              </div>
+              <div className="after">
+                <h3>With Tallyable</h3>
+                <ul>{BEFORE_AFTER.map(([, after]) => <li key={after}><span className="dot dot-ok">&#10003;</span>{after}</li>)}</ul>
+              </div>
+            </div>
           </div>
+        </section>
+
+        <section id="faq">
+          <div className="w faq">
+            <div>
+              <h2>Questions</h2>
+              <p className="more">Something else? <a href={EMAIL}>Email Kevin</a></p>
+            </div>
+            <div className="acc">
+              {FAQ.map(([q, a], i) => (
+                <details key={q} open={i === 0}>
+                  <summary>{q}<Icon name="chevron" size={20} color="#475569" width={1.8} /></summary>
+                  <p>{a}</p>
+                </details>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        <div className="end">
+          <div className="w">
+            <h2>Have a stack of receipts from your last event?</h2>
+            <div className="ctas">
+              <a className="btn btn-w" href={DEMO_URL}>Try the demo</a>
+              <a className="btn btn-o" href={INVITE}>Ask for an invite</a>
+            </div>
+          </div>
+        </div>
+      </main>
+
+      <footer>
+        <div className="w">
+          <span className="name">Tallyable</span>
+          <nav>
+            <a href={PRIVACY_URL}>Privacy</a>
+            <a href={REPO_URL}>GitHub</a>
+          </nav>
         </div>
       </footer>
-    </main>
+    </>
   );
 }
