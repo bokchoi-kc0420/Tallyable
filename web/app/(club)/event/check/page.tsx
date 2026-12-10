@@ -11,7 +11,7 @@ import { pickState, type PageProps } from "@/lib/screens";
 
 export default async function CheckReceipts({ searchParams }: PageProps) {
   const { id, state, r: asked } = await searchParams;
-  if (!id) return <SampleCheckReceipts state={pickState("check-receipts", state)} />;
+  if (!id) return <SampleCheckReceipts asked={pickState("check-receipts", state)} />;
   const loaded = await loadEvent(id);
   const { event, club, numbers, editable } = loaded;
   const receipts = event.receipts;
