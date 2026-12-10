@@ -26,10 +26,6 @@ export default async function SampleGuide({ searchParams }: PageProps) {
           <p className="mt-1 text-sm text-slate-600">
             Maya bought snacks. Jamie paid for drinks and plates. The club sold tickets.
           </p>
-          <div className="card mt-6 grid aspect-[16/7] max-w-full place-content-center border-dashed bg-slate-50 text-center text-sm text-slate-400">
-            <Icon name="play" className="mx-auto size-8" />
-            <span className="mt-2">Short story video (30 seconds)</span>
-          </div>
           <dl className="mt-6 grid grid-cols-3 divide-x divide-slate-200 card">
             <div className="p-4">
               <dt className="text-xs text-slate-600">Income</dt>
