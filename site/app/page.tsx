@@ -39,8 +39,8 @@ function Logo() {
 }
 
 const CHECKS = [
-  ["Math mismatches", "caught instantly"],
-  ["Duplicate receipts", "flagged before they count twice"],
+  ["Catches math errors", "before you submit"],
+  ["Flags duplicate receipts", "so nothing gets counted twice"],
   ["Google Sheets or Excel", "sent in one click"],
 ];
 
@@ -54,14 +54,14 @@ const BEFORE_AFTER = [
   ["Typing every line by hand", "Receipts read for you"],
   ["Math errors found late", "Math checked on every receipt"],
   ["Tracking who paid for what in your head", "Who is owed, per person"],
-  ["Accounting tools built for businesses", "Free, Google sign-in"],
+  ["Bloated accounting software meant for corporations", "Free, Google sign-in"],
 ];
 
 const FAQ = [
-  ["Does the AI change my books?", "No. It reads receipts and drafts rows. You approve every row, and plain code checks the math, payers and duplicates."],
+  ["Does the AI change my books?", "Never - it just reads your receipts and drafts the rows. Nothing hits your books until you approve it, and plain code checks the math, payers, and duplicates."],
   ["Does it work at my school?", "Yes. Semester and quarter schools both work. Funder rules are optional."],
-  ["Where does my data live?", "Your rows go to your own Google Sheet or one Excel file. The app keeps your events so you can reopen them."],
-  ["What happens when I hand off to the next treasurer?", "Every event is kept. Give them the Sheet or the Excel file."],
+  ["Where does my data live?", "Everything exports straight to your own Google Sheet or an Excel file, and Tallyable saves past events so that you can reopen them anytime."],
+  ["What happens when I hand off to the next treasurer?", "Just share the Google Sheet or Excel file - all your past events stay saved in the app if they ever need to look back."],
   ["What does it cost?", "Nothing. It is invite-only while I test it with a few clubs. Anyone can try the demo."],
 ];
 
@@ -164,7 +164,7 @@ export default function Home() {
 
         <div className="end">
           <div className="w">
-            <h2>Have a stack of receipts from your last event?</h2>
+            <h2>Done chasing down club receipts?</h2>
             <div className="ctas">
               <a className="btn btn-w" href={DEMO_URL}>Try the demo</a>
               <a className="btn btn-o" href={INVITE}>Ask for an invite</a>

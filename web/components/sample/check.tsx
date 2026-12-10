@@ -1,4 +1,6 @@
-// Sample data for this step (no event picked), one state at a time.
+"use client";
+// Sample data for this step (no event picked), one state at a time. In the two fix states the Soft drinks amount is live.
+import { useState } from "react";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -7,7 +9,15 @@ import { Icon } from "@/components/icon";
 import { StepBar } from "@/components/step-bar";
 import { on, STATUS_TEXT } from "@/lib/screens";
 
-export function SampleCheckReceipts({ state }: { state: string }) {
+const SAMPLE_TOTAL_CENTS = 12650; // 60.00 + 45.00 + 21.50, as printed on the receipt
+const OTHER_ITEMS_CENTS = 10500;
+
+export function SampleCheckReceipts({ asked }: { asked: string }) {
+  const [amount, setAmount] = useState(asked === "fixed" ? "21.50" : "20.50");
+  const typed = Math.round(Number(amount.replace(/[$,\s]/g, "")) * 100);
+  const itemsCents = OTHER_ITEMS_CENTS + (Number.isFinite(typed) ? typed : 0);
+  const state = on(asked, "problem", "fixed") ? (itemsCents === SAMPLE_TOTAL_CENTS ? "fixed" : "problem") : asked;
+  const diff = SAMPLE_TOTAL_CENTS - itemsCents;
   const STATUS = STATUS_TEXT["check-receipts"];
   return (
     <>
@@ -46,8 +56,8 @@ export function SampleCheckReceipts({ state }: { state: string }) {
           <span className="flex items-start gap-2.5">
             <Icon name="info" className="mt-0.5 size-4 shrink-0" />
             <p>
-              <span className="font-medium text-slate-900">2 receipts add up with no problems.</span>
-              {" "}drinks.jpg and plates.png match their photos.
+              <span className="font-medium text-slate-900">2 receipts are ready to approve.</span>
+              {" "}drinks.jpg and plates.png match their original uploads.
             </p>
           </span>
           <Button className="py-1.5" variant="secondary" type="button">Accept both</Button>
@@ -173,12 +183,8 @@ export function SampleCheckReceipts({ state }: { state: string }) {
                         </select>
                       </td>
                       <td>
-                        {state === "problem" && (
-                          <Input className="input-error num mt-0 w-24 py-1.5" defaultValue="20.50" aria-label="Amount" aria-invalid="true" />
-                        )}
-                        {state === "fixed" && (
-                          <Input className="num mt-0 w-24 py-1.5" defaultValue="21.50" aria-label="Amount" />
-                        )}
+                        <Input className={`num mt-0 w-24 py-1.5 ${state === "problem" ? "input-error" : ""}`} value={amount} inputMode="decimal"
+                          onChange={(e) => setAmount(e.target.value)} aria-label="Amount" aria-invalid={state === "problem"} />
                       </td>
                       <td>
                         <button className="icon-btn-danger" aria-label="Remove line">
@@ -228,11 +234,8 @@ export function SampleCheckReceipts({ state }: { state: string }) {
                 <div className="flex justify-between">
                   <dt className="text-slate-500">Items total</dt>
                   <dd className="num font-medium">
-                    {state === "problem" && (
-                      <span className="text-red-700">$125.50</span>
-                    )}
-                    {state === "fixed" && (
-                      <span>$126.50</span>
+                    {on(state, "problem", "fixed") && (
+                      <span className={state === "problem" ? "text-red-700" : ""}>{`$${(itemsCents / 100).toFixed(2)}`}</span>
                     )}
                     {state === "clean" && (
                       <span>$24.00</span>
@@ -254,18 +257,18 @@ export function SampleCheckReceipts({ state }: { state: string }) {
               {state === "problem" && (
                 <p className="note-red mt-3 flex items-start gap-2.5">
                   <Icon name="alert" className="mt-0.5 size-4 shrink-0" />
-                  <span>$1.00 missing. The photo shows Soft drinks as $21.50.</span>
+                  <span>Total is off by ${(Math.abs(diff) / 100).toFixed(2)}. The receipt lists Soft drinks at $21.50.</span>
                 </p>
               )}
               {state === "problem" && (
-                <p className="mt-3 text-xs text-slate-600">Try it: type 21.50 in the red box.</p>
+                <p className="mt-3 text-xs text-slate-600">Update the highlighted field to 21.50 to resolve this.</p>
               )}
             </div>
             <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 px-5 py-4">
               <Button className="text-slate-600" variant="link">Exclude receipt</Button>
               <div className="flex flex-wrap items-center justify-end gap-3">
                 {state === "problem" && (
-                  <span className="text-sm text-slate-600">Fix the $1.00 first</span>
+                  <span className="text-sm text-slate-600">Resolve the ${(Math.abs(diff) / 100).toFixed(2)} difference to continue</span>
                 )}
                 {state === "fixed" && (
                   <span className="num text-sm text-slate-600">Adds $126.50 to what Maya is owed</span>
