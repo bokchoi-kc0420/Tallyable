@@ -11,12 +11,12 @@ export default async function SampleGuide({ searchParams }: PageProps) {
         <span className="flex items-start gap-2.5">
           <Icon name="warn" className="mt-0.5 size-4 shrink-0" />
           <p>
-            <span className="font-medium">You are in the sample club.</span>
-            {" "}Nothing here is real, and nothing you do changes a real club.
+            <span className="font-medium">Demo mode:</span>
+            {" "}all data is fake, and nothing gets saved.
           </p>
         </span>
         <Button variant="link" className="text-amber-900" asChild>
-          <Link href="/clubs/new">Leave the sample and set up my club</Link>
+          <Link href="/clubs/new">Leave the demo and set up my club</Link>
         </Button>
       </div>
       <div className="mt-8 grid gap-6 lg:grid-cols-3">
@@ -26,10 +26,6 @@ export default async function SampleGuide({ searchParams }: PageProps) {
           <p className="mt-1 text-sm text-slate-600">
             Maya bought snacks. Jamie paid for drinks and plates. The club sold tickets.
           </p>
-          <div className="card mt-6 grid aspect-[16/7] max-w-full place-content-center border-dashed bg-slate-50 text-center text-sm text-slate-400">
-            <Icon name="play" className="mx-auto size-8" />
-            <span className="mt-2">Short story video (30 seconds)</span>
-          </div>
           <dl className="mt-6 grid grid-cols-3 divide-x divide-slate-200 card">
             <div className="p-4">
               <dt className="text-xs text-slate-600">Income</dt>

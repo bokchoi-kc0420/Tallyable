@@ -1,5 +1,5 @@
 "use client";
-// Review bar on screens that still show sample data: jump to any sample screen and state.
+// Review bar on sample screens: jump to any sample screen and state. Local dev only (app/layout.tsx).
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { SCREENS, pickState, screenAt } from "@/lib/screens";

@@ -13,7 +13,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <html lang="en">
       <body className="font-sans antialiased">
         {children}
-        <Suspense><StateBar /></Suspense>
+        {process.env.NODE_ENV === "development" && <Suspense><StateBar /></Suspense>}
       </body>
     </html>
   );
