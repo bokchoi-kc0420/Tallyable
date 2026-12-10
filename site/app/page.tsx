@@ -47,7 +47,7 @@ const CHECKS = [
 const PHASES = [
   { img: "img/receipt.jpg", alt: "Photo of a Corner Market receipt", kicker: "Snap", title: "Snap the receipts", tags: [["event", "Event"], ["receipts", "Receipts"]] },
   { img: "img/step-check.webp", alt: "Check screen with the receipt lines and a wrong amount in red", kicker: "Check", title: "Fix what's flagged", tags: [["check", "Check"], ["totals", "Totals"]] },
-  { img: "img/step-paybacks.webp", alt: "Reimbursements screen with what Maya and Jamie are owed", kicker: "Close out", title: "Send and pay back", tags: [["export", "Export"], ["pay", "Paybacks"]] },
+  { img: "img/step-paybacks.webp", alt: "Reimbursements screen with what Maya and Jamie are owed", kicker: "Close out", title: "Send and pay back", tags: [["export", "Export"], ["pay", "Reimbursements"]] },
 ] as const;
 
 const BEFORE_AFTER = [
