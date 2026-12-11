@@ -45,22 +45,30 @@ export default async function FirstVisit({ searchParams }: Props) {
           </div>
           <div className="card overflow-hidden" aria-label="Example: a receipt and what the app read from it">
             <div className="grid grid-cols-[170px_auto_1fr] items-start gap-3 p-5">
-              <img src="/receipt-corner-market.jpg" alt="Photo of a Corner Market receipt" className="w-[170px] self-start rounded-sm shadow-card" />
+              <img src="/receipt-corner-market.png" alt="A Corner Market receipt" className="w-[170px] self-start drop-shadow-md" />
               <Icon name="arrow-right" className="size-5 self-center text-slate-400" />
               <div>
                 <p className="text-xs font-medium tracking-wide text-slate-500 uppercase">Scanned from receipt</p>
                 <dl className="mt-2 divide-y divide-slate-100 text-sm">
                   <div className="flex justify-between py-1.5">
                     <dt className="text-slate-700">Food</dt>
-                    <dd className="num">$105.00</dd>
+                    <dd className="num">$8.97</dd>
                   </div>
                   <div className="flex justify-between py-1.5">
                     <dt className="text-slate-700">Drink</dt>
-                    <dd className="num">$21.50</dd>
+                    <dd className="num">$7.49</dd>
+                  </div>
+                  <div className="flex justify-between py-1.5">
+                    <dt className="text-slate-700">Other</dt>
+                    <dd className="num">$3.99</dd>
+                  </div>
+                  <div className="flex justify-between py-1.5">
+                    <dt className="text-slate-700">Tax and tip</dt>
+                    <dd className="num">$1.05</dd>
                   </div>
                   <div className="flex justify-between py-1.5 font-semibold text-ink">
                     <dt>Total</dt>
-                    <dd className="num">$126.50</dd>
+                    <dd className="num">$21.50</dd>
                   </div>
                 </dl>
                 <Badge className="mt-3" variant="green"><Icon name="check-circle" className="size-3" />Matches the photo</Badge>
