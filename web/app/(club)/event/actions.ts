@@ -55,15 +55,6 @@ export async function acceptReceipt(eventId: string, receipt: Receipt) {
 }
 
 /** Accept every unchecked receipt that has no flag at all. */
-export async function acceptClean(eventId: string, receipts: Receipt[]) {
-  return attempt(async () => {
-    const checks = await api<Checks>(`/events/${eventId}/checks`);
-    const clean = receipts.filter((r) => r.status === "drafted" && !checks[r.receipt_id]?.flags.length);
-    for (const r of clean) await api(`/events/${eventId}/receipts/${r.receipt_id}`, json("PUT", { ...r, status: "approved" }));
-    return clean.length;
-  });
-}
-
 export async function patchEvent(eventId: string, change: { payers?: string[]; income?: Record<string, string>; finished?: boolean }) {
   return attempt(() => api(`/events/${eventId}`, json("PATCH", change)));
 }

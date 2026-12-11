@@ -71,18 +71,6 @@ export function SampleCheckReceipts({ asked }: { asked: string }) {
           </div>
         )}
       </header>
-      {on(state, "problem", "fixed") && (
-        <div className="note-gray mt-6 flex flex-wrap items-center justify-between gap-3">
-          <span className="flex items-start gap-2.5">
-            <Icon name="info" className="mt-0.5 size-4 shrink-0" />
-            <p>
-              <span className="font-medium text-slate-900">2 receipts are ready to approve.</span>
-              {" "}drinks.jpg and plates.png match their original uploads.
-            </p>
-          </span>
-          <Button className="py-1.5" variant="secondary" type="button">Accept both</Button>
-        </div>
-      )}
       {rec && (
         <div className="mt-6 grid gap-6 lg:grid-cols-5">
           <div className="card flex flex-col p-4 lg:col-span-2">
