@@ -44,41 +44,23 @@ export default async function FirstVisit({ searchParams }: Props) {
             </ol>
           </div>
           <div className="card overflow-hidden" aria-label="Example: a receipt and what the app read from it">
-            <div className="grid grid-cols-[150px_auto_1fr] items-start gap-3 p-5">
-              <div className="self-start rotate-[-2deg] rounded-sm border border-slate-200 bg-white p-3 font-mono text-[10px] leading-4 text-slate-600 shadow-card">
-                <p className="text-center font-semibold text-slate-800">CORNER MARKET</p>
-                <p className="text-center">Dec 2, 6:14 PM</p>
-                <div className="my-2 border-t border-dashed border-slate-300" />
-                <p className="flex justify-between"><span>Chips x3</span><span>8.97</span></p>
-                <p className="flex justify-between"><span>Soda 12pk</span><span>7.49</span></p>
-                <p className="flex justify-between"><span>Cups</span><span>3.99</span></p>
-                <p className="flex justify-between"><span>Tax</span><span>1.05</span></p>
-                <div className="my-2 border-t border-dashed border-slate-300" />
-                <p className="flex justify-between font-semibold text-slate-800"><span>TOTAL</span><span>21.50</span></p>
-              </div>
-              <Icon name="arrow-right" className="mt-16 size-5 text-slate-400" />
+            <div className="grid grid-cols-[170px_auto_1fr] items-start gap-3 p-5">
+              <img src="/receipt-corner-market.jpg" alt="Photo of a Corner Market receipt" className="w-[170px] self-start rounded-sm shadow-card" />
+              <Icon name="arrow-right" className="size-5 self-center text-slate-400" />
               <div>
                 <p className="text-xs font-medium tracking-wide text-slate-500 uppercase">Scanned from receipt</p>
                 <dl className="mt-2 divide-y divide-slate-100 text-sm">
                   <div className="flex justify-between py-1.5">
                     <dt className="text-slate-700">Food</dt>
-                    <dd className="num">$8.97</dd>
+                    <dd className="num">$105.00</dd>
                   </div>
                   <div className="flex justify-between py-1.5">
                     <dt className="text-slate-700">Drink</dt>
-                    <dd className="num">$7.49</dd>
-                  </div>
-                  <div className="flex justify-between py-1.5">
-                    <dt className="text-slate-700">Other</dt>
-                    <dd className="num">$3.99</dd>
-                  </div>
-                  <div className="flex justify-between py-1.5">
-                    <dt className="text-slate-700">Tax and tip</dt>
-                    <dd className="num">$1.05</dd>
+                    <dd className="num">$21.50</dd>
                   </div>
                   <div className="flex justify-between py-1.5 font-semibold text-ink">
                     <dt>Total</dt>
-                    <dd className="num">$21.50</dd>
+                    <dd className="num">$126.50</dd>
                   </div>
                 </dl>
                 <Badge className="mt-3" variant="green"><Icon name="check-circle" className="size-3" />Matches the photo</Badge>
