@@ -161,7 +161,7 @@ export function SampleMoney({ state }: { state: string }) {
                   <span>58.6%</span>
                 )}
                 {on(state, "wrong", "noincome") && (
-                  <span className="text-slate-400">-</span>
+                  <span className="text-slate-400">—</span>
                 )}
               </dd>
             </div>

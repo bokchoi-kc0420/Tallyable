@@ -68,7 +68,7 @@ export function ClubForm({ id, name: name0 = "", balance: balance0 = "", members
               onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); add(); } }}
             />
           </div>
-          <p className="hint">Optional for now - add members anytime to track who paid for expenses.</p>
+          <p className="hint">Optional for now—add members anytime to track who paid for expenses.</p>
         </div>
         <div className="flex flex-wrap items-center gap-3 border-t border-slate-100 pt-5">
           <Button type="submit" disabled={!ok || pending}>{id ? "Save club details" : "Create club"}</Button>
@@ -83,7 +83,7 @@ export function ClubForm({ id, name: name0 = "", balance: balance0 = "", members
           <div className="mt-4 rounded-ui border border-slate-200 p-3">
             <p className="text-xs text-slate-600">Club balance</p>
             <p className={`num text-xl font-semibold ${wrong ? "text-slate-400" : "text-ink"}`}>
-              {wrong ? "-" : `$${balance.trim() || "0.00"}`}
+              {wrong ? "—" : `$${balance.trim() || "0.00"}`}
             </p>
           </div>
           <p className="mt-4 text-xs text-slate-600">Members</p>

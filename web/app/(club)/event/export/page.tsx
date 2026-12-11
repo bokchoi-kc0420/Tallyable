@@ -10,7 +10,7 @@ import { at } from "@/lib/event-steps";
 import { day, money, people } from "@/lib/format";
 import { pickState, type PageProps } from "@/lib/screens";
 
-const dash = <td style={{ color: "#94a3b8" }}>-</td>;
+const dash = <td style={{ color: "#94a3b8" }}>—</td>;
 
 export default async function Books({ searchParams }: PageProps) {
   const { id, state } = await searchParams;

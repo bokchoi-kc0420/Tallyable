@@ -77,7 +77,7 @@ export function SampleClosed({ state }: { state: string }) {
               <span>$1,591.50</span>
             )}
             {state === "locked" && (
-              <span>-</span>
+              <span>—</span>
             )}
           </dd>
           {state === "done" && (

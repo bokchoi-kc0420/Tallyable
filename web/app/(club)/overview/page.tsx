@@ -67,7 +67,7 @@ export default async function Overview({ searchParams }: { searchParams: Promise
         <div className="rounded-ui border border-accent bg-accent p-5 shadow-card">
           <span className="stat-ic !bg-white/15 !text-white"><Icon name="bank" className="size-5" /></span>
           <dt className="text-sm text-white/85">Club balance</dt>
-          <dd className="num mt-1 text-2xl font-semibold text-white">{summary.balance === null ? "-" : money(summary.balance)}</dd>
+          <dd className="num mt-1 text-2xl font-semibold text-white">{summary.balance === null ? "—" : money(summary.balance)}</dd>
           {summary.balance === null && <dd className="mt-1 text-xs text-white/85">Add the opening balance in club details</dd>}
         </div>
         <div className="card p-5">
@@ -124,7 +124,7 @@ export default async function Overview({ searchParams }: { searchParams: Promise
           <dl className="mt-3 space-y-3 text-sm">
             <div className="flex justify-between gap-4"><dt className="text-slate-500">Members</dt><dd className="font-medium text-slate-900">{club.members.length}</dd></div>
             <div className="flex justify-between gap-4"><dt className="text-slate-500">Spreadsheet</dt><dd className="font-medium text-slate-900">{club.sheet.book ? "Google Sheet" : "Not connected"}</dd></div>
-            <div className="flex justify-between gap-4"><dt className="text-slate-500">Opening balance</dt><dd className="num font-medium text-slate-900">{club.start_balance === null ? "-" : money(club.start_balance)}</dd></div>
+            <div className="flex justify-between gap-4"><dt className="text-slate-500">Opening balance</dt><dd className="num font-medium text-slate-900">{club.start_balance === null ? "—" : money(club.start_balance)}</dd></div>
           </dl>
           <ul className="mt-5 space-y-1 border-t border-slate-100 pt-4">
             <li><Link href="/members" className="nav-link px-0"><Icon name="users" className="size-4" />Edit members</Link></li>
