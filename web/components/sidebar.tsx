@@ -3,9 +3,10 @@
 import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
-import { pickClub, signOutNow } from "@/app/actions";
+import { pickClub } from "@/app/actions";
 import { Icon } from "@/components/icon";
 import { Logo } from "@/components/logo";
+import { SignOutDialog } from "@/components/sign-out-dialog";
 import { initials } from "@/lib/format";
 import { STEPS, screenAt } from "@/lib/screens";
 
@@ -31,6 +32,7 @@ export function Sidebar({ user, clubs, club, open }: MenuData) {
   // Right after a club is created: a thin blue outline on the club picker, once, for a moment.
   const params = useSearchParams();
   const [flash, setFlash] = useState(() => params.has("created"));
+  const [confirmOut, setConfirmOut] = useState(false);
   useEffect(() => {
     if (!flash) return;
     const t = setTimeout(() => setFlash(false), 2500);
@@ -94,7 +96,7 @@ export function Sidebar({ user, clubs, club, open }: MenuData) {
               <p className="truncate text-sm font-medium text-slate-900">{user.name}</p>
               <p className="truncate text-xs text-slate-600">{user.email}</p>
             </div>
-            <button type="button" onClick={() => signOutNow()} className="rounded-ui p-1.5 text-slate-500 hover:bg-slate-100" aria-label="Sign out">
+            <button type="button" onClick={() => setConfirmOut(true)} className="rounded-ui p-1.5 text-slate-500 hover:bg-slate-100" aria-label="Sign out">
               <Icon name="logout" className="size-5" />
             </button>
           </div>
@@ -104,6 +106,7 @@ export function Sidebar({ user, clubs, club, open }: MenuData) {
           </div>
         </div>
       )}
+      {confirmOut && user && <SignOutDialog email={user.email} onCancel={() => setConfirmOut(false)} />}
     </aside>
   );
 }
