@@ -68,7 +68,7 @@ export function ReceiptsStep({ event }: { event: EventDoc }) {
     setError("");
     const done = await work();
     setBusy(false);
-    if (!done.ok) setError(done.error ?? "That did not save.");
+    if (!done.ok) setError(done.error ?? "Couldn't save changes. Try again.");
     router.refresh();
   }
   const setPayer = (r: Receipt, payer: string) => act(() => saveReceipt(event.id, { ...r, payer }));
@@ -81,9 +81,9 @@ export function ReceiptsStep({ event }: { event: EventDoc }) {
 
   const total = read.length + waiting.length;
   const head = queue.length
-    ? [`Reading ${read.length + 1} of ${total}`, "You can assign payers while remaining receipts process."]
-    : !total ? ["No receipts yet", "Upload a receipt to extract details automatically."]
-      : groups.length ? [`${groups.length} possible same order${groups.length === 1 ? "" : "s"}`, "Same store and date. Combine each one that is a single order, so its total is counted once."]
+    ? [`Reading ${read.length + 1} of ${total}`, "You can assign payers while the rest finish scanning."]
+    : !total ? ["No receipts yet", "Upload a receipt to pull in the line items."]
+      : groups.length ? [`${groups.length} possible same order${groups.length === 1 ? "" : "s"}`, "Same store and date. Merge any from the same order so you don't double-count the total."]
         : noPayer ? [`${noPayer} receipt${noPayer === 1 ? " needs" : "s need"} a payer`, "Select one in the Payer column."]
           : [`${read.length} receipt${read.length === 1 ? "" : "s"} read`, toCheck ? `${toCheck} need${toCheck === 1 ? "s" : ""} review.` : "All of them are checked."];
   const rowProps = { payers, addPayer, picked, setPicked, busy };

@@ -4,13 +4,13 @@ import Link from "next/link";
 export const metadata = { title: "Privacy and terms | Tallyable" };
 
 const SECTIONS: [string, React.ReactNode][] = [
-  ["What Tallyable keeps", "Your Google email (only to keep your club's records apart from everyone else's), your club's name and members, your events, and your receipt photos. They are saved on Tallyable's servers (Vercel and MongoDB Atlas) so they are still there next time you sign in."],
+  ["What Tallyable keeps", "Your Google email (just to keep your club's records separate), your club's name and members, your events, and your receipt photos. They are saved on Tallyable's servers (Vercel and MongoDB Atlas) so they are still there next time you sign in."],
   ["Who else sees it", <ul key="u" className="list-disc space-y-1 ps-5">
-    <li>Receipt photos go to Anthropic's Claude so it can read them. Anthropic does not train its models on what apps send it.</li>
+    <li>Receipt photos are sent to Anthropic's Claude to read line items. Anthropic doesn't train its models on API data.</li>
     <li>If you connect a Google Sheet, your rows are written there. That sheet is yours, so its sharing settings are up to you.</li>
   </ul>],
   ["What Tallyable does not do", "No ads, no selling data, no tracking. The only cookies are the ones that keep you signed in and keep the app secure."],
-  ["Deleting", <>To delete an event or your whole club, email <a className="text-accent underline" href="mailto:kevchoi@ucdavis.edu">kevchoi@ucdavis.edu</a>. It is done within a week.</>],
+  ["Deleting", <>To delete an event or your whole club, email <a className="text-accent underline" href="mailto:kevchoi@ucdavis.edu">kevchoi@ucdavis.edu</a>. We'll remove it within a week.</>],
   ["Terms", "Tallyable is a free student project, provided as is, with no warranty. Check the numbers before you reimburse anyone."],
 ];
 

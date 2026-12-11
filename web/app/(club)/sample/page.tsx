@@ -52,7 +52,7 @@ export default async function SampleGuide({ searchParams }: PageProps) {
               </div>
               <h2 className="h2 mt-2">Open the first receipt</h2>
               <p className="mt-1 text-sm text-slate-600">
-                Maya paid for the snacks. You will check what the app read from her receipt.
+                Maya paid for snacks. Review what Tallyable pulled from her receipt.
               </p>
               <div className="mt-4 h-1.5 rounded-full bg-slate-100"><div className="h-1.5 w-1/4 rounded-full bg-accent" /></div>
               <div className="mt-5 flex flex-wrap items-center gap-3">
@@ -70,7 +70,7 @@ export default async function SampleGuide({ searchParams }: PageProps) {
           <div className="space-y-3">
             <div className="card p-5">
               <h2 className="h2">Explore the sample on your own</h2>
-              <p className="mt-1 text-sm text-slate-600">The sample event is half done. Start where it left off.</p>
+              <p className="mt-1 text-sm text-slate-600">This sample event is already in progress—pick up where it left off.</p>
               <Button variant="primary" className="mt-4" asChild>
                 <Link href="/event/check">Check the receipts</Link>
               </Button>

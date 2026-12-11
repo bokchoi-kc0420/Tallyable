@@ -68,7 +68,7 @@ export function ClubForm({ id, name: name0 = "", balance: balance0 = "", members
               onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); add(); } }}
             />
           </div>
-          <p className="hint">Optional for now—add members anytime to track who paid for expenses.</p>
+          <p className="hint">Optional for now. You can add members anytime to track reimbursements.</p>
         </div>
         <div className="flex flex-wrap items-center gap-3 border-t border-slate-100 pt-5">
           <Button type="submit" disabled={!ok || pending}>{id ? "Save club details" : "Create club"}</Button>

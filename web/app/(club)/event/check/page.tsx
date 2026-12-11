@@ -51,7 +51,7 @@ export default async function CheckReceipts({ searchParams }: PageProps) {
         <div className="card mt-6 p-8 text-center">
           <span className="mx-auto grid size-14 place-content-center rounded-full bg-slate-100 text-slate-500"><Icon name="doc" className="size-7" /></span>
           <h2 className="h2 mt-2">Nothing to check yet</h2>
-          <p className="mt-1 text-sm text-slate-600">Add receipts first. They show up here after the app reads them.</p>
+          <p className="mt-1 text-sm text-slate-600">Upload receipts first—they'll appear here once scanned.</p>
           <Button variant="primary" className="mt-5" asChild><Link href={at("/event/receipts", id)}>Add receipts</Link></Button>
         </div>
       )}

@@ -57,8 +57,8 @@ export default async function Overview({ searchParams }: { searchParams: Promise
         ) : (
           <div>
             <p className="eyebrow">No open items</p>
-            <p className="mt-1 text-base font-semibold text-ink">All events closed and everyone paid back</p>
-            <p className="mt-0.5 text-sm text-slate-600">Start the next event when you have receipts.</p>
+            <p className="mt-1 text-base font-semibold text-ink">All events are closed and everyone is reimbursed.</p>
+            <p className="mt-0.5 text-sm text-slate-600">Start a new event whenever you have receipts to log.</p>
           </div>
         )}
       </div>

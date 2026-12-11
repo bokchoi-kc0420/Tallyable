@@ -23,7 +23,7 @@ export default async function FirstVisit({ searchParams }: Props) {
         <div className="mt-12 grid gap-10 md:grid-cols-2 md:items-center">
           <div>
             <h1 className="text-4xl font-semibold tracking-tight text-ink">
-              Close out a club event in minutes, not an evening.
+              Close out a club event in minutes.
             </h1>
             <p className="mt-4 text-base text-slate-600">
               For club treasurers. Works with the Google Sheet your club already uses.
@@ -31,7 +31,7 @@ export default async function FirstVisit({ searchParams }: Props) {
             <ol className="mt-6 space-y-2 text-sm text-slate-700">
               <li className="flex gap-3">
                 <span className="num font-medium text-slate-400">1</span>
-                Add receipts and say who paid
+                Upload receipts and assign who paid
               </li>
               <li className="flex gap-3">
                 <span className="num font-medium text-slate-400">2</span>
@@ -57,7 +57,7 @@ export default async function FirstVisit({ searchParams }: Props) {
                 <p className="flex justify-between font-semibold text-slate-800"><span>TOTAL</span><span>21.50</span></p>
               </div>
               <div>
-                <p className="text-xs font-medium tracking-wide text-slate-500 uppercase">What the app read</p>
+                <p className="text-xs font-medium tracking-wide text-slate-500 uppercase">Scanned from receipt</p>
                 <dl className="mt-2 divide-y divide-slate-100 text-sm">
                   <div className="flex justify-between py-1.5">
                     <dt className="text-slate-700">Food</dt>

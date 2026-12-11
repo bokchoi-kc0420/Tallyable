@@ -15,13 +15,13 @@ export function EventHead({ step, title, loaded }: { step: number; title: string
       {!editable && (
         <div className="note-gray mt-6 flex items-center gap-2">
           <Icon name="lock" className="size-4" />
-          <p>{locked ? "This event is from an earlier school year. It is read-only, so past records stay the same." : "You can view this club. Ask an editor to make changes."}</p>
+          <p>{locked ? "This event is from a past school year and is read-only to preserve your records." : "View-only access. Ask a club editor to make changes."}</p>
         </div>
       )}
       {editable && event.finished && step < 6 && (
         <div className="note-gray mt-6 flex items-center gap-2">
           <Icon name="lock" className="size-4" />
-          <p>This event is finished. Reopen it from its closed page to change it.</p>
+          <p>This event is closed. Reopen it from the summary page to make edits.</p>
         </div>
       )}
     </>

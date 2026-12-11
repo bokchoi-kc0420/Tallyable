@@ -49,7 +49,7 @@ export function SampleMoney({ state }: { state: string }) {
                     )}
                   </div>
                   {state === "wrong" && (
-                    <p className="error max-w-32">Use 0 or more.</p>
+                    <p className="error max-w-32">Enter 0 or a positive amount.</p>
                   )}
                 </div>
                 <button className="icon-btn-danger mt-1" aria-label="Remove"><Icon name="trash" className="size-4" /></button>
