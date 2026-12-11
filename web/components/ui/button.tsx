@@ -4,7 +4,7 @@ import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "@/lib/utils";
 
 const buttonVariants = cva("", {
-  variants: { variant: { primary: "btn-primary", secondary: "btn-secondary", link: "btn-link" } },
+  variants: { variant: { primary: "btn-primary", secondary: "btn-secondary", danger: "btn-danger", link: "btn-link" } },
   defaultVariants: { variant: "primary" },
 });
 
