@@ -8,6 +8,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Icon } from "@/components/icon";
+import { ReceiptViewer } from "@/components/receipt-viewer";
 import { PayerSelect } from "@/components/steps/payer-select";
 import type { Flag, LineItem, Receipt } from "@/lib/api";
 import { at, cents, CLUB_CARD, fromCents } from "@/lib/event-steps";
@@ -54,9 +55,9 @@ export function CheckReceipt({ eventId, receipt, flags, payers: start, photo, ne
 
   return (
     <div className="mt-6 grid gap-6 lg:grid-cols-5">
-      <div className="card p-4 lg:col-span-2">
+      <div className="card flex flex-col p-4 lg:col-span-2">
         <p className="flex items-center gap-1.5 text-xs text-slate-600"><Icon name="photo" className="size-4" />{r.image_file ?? "Added manually, no photo"}</p>
-        <div className="mt-3 rounded-ui bg-slate-100 p-3">
+        <ReceiptViewer>
           {photo ? (
             <div className="relative mx-auto w-fit">
               <img src={photo} alt={`Receipt from ${r.place}`} className="block max-h-[70vh] w-auto" />
@@ -66,7 +67,7 @@ export function CheckReceipt({ eventId, receipt, flags, payers: start, photo, ne
               )}
             </div>
           ) : <p className="p-6 text-center text-sm text-slate-600">No photo for this receipt.</p>}
-        </div>
+        </ReceiptViewer>
       </div>
       <div className="card lg:col-span-3">
         <div className="grid gap-3 px-5 pt-5 sm:grid-cols-3">
@@ -166,8 +167,8 @@ export function CheckReceipt({ eventId, receipt, flags, payers: start, photo, ne
         </div>
         {error && <p className="note-red mx-5 mb-3 flex items-start gap-2.5"><Icon name="alert" className="mt-0.5 size-4 shrink-0" /><span>{error}</span></p>}
         <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 px-5 py-4">
-          <Button className="text-slate-600" variant="link" type="button" disabled={busy}
-            onClick={() => run(() => saveReceipt(eventId, { ...r, status: "rejected" }), go)}>Exclude receipt</Button>
+          <button className="btn-quiet" type="button" disabled={busy}
+            onClick={() => run(() => saveReceipt(eventId, { ...r, status: "rejected" }), go)}>Exclude receipt</button>
           <div className="flex flex-wrap items-center justify-end gap-3">
             {!ready && <span className="text-sm text-slate-600">
               {!r.payer ? "Select a payer first" : bad ? "Complete the highlighted fields first" : off ? "Fix the amounts first" : needsNote ? "Add a note explaining this receipt first" : "Type the store name first"}

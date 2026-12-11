@@ -1,9 +1,9 @@
 // Sample data for this step (no event picked), one state at a time.
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import { Icon, SendIcon } from "@/components/icon";
 import { StepBar } from "@/components/step-bar";
+import { ConnectSheet, FinishSending } from "@/components/sample/export-bits";
 import { DownloadCard } from "@/components/steps/download";
 import { on, STATUS_TEXT } from "@/lib/screens";
 
@@ -79,11 +79,7 @@ export function SampleBooks({ state }: { state: string }) {
                 </li>
                 <li>Paste the sheet link here.</li>
               </ol>
-              <label className="label mt-4" htmlFor="sheet-url">Sheet link</label>
-              <Input id="sheet-url" placeholder="https://docs.google.com/spreadsheets/..." />
-              <Button variant="primary" className="mt-4 w-full" asChild>
-                <Link href="/event/export?state=ready">Connect sheet</Link>
-              </Button>
+              <ConnectSheet />
             </div>
           )}
           {state === "ready" && (
@@ -172,6 +168,7 @@ export function SampleBooks({ state }: { state: string }) {
                   </dl>
                   {state === "sending" && (
                     <Button className="mt-4 w-full" variant="primary" type="button" disabled>
+                      <FinishSending />
                       <Icon name="spin" className="size-4 animate-spin" />
                       Sending
                     </Button>

@@ -16,7 +16,7 @@ export const SCREENS: Screen[] = [
   s("overview", "4. Club overview", "/overview", "progress:Event in progress|new:New club, no events|done:All events finished", { nav: "overview" }),
   s("start-event", "5. Start an event", "/event/start", "filled:Filled in|empty:Empty|nomembers:No members yet", { step: 1 }),
   s("add-receipts", "6. Add receipts", "/event/receipts", "missing:Files added, payer missing|nofiles:No files yet|reading:Reading|failed:Some files failed|noai:Not allowed to use AI reading|same:Possible same order", { step: 2, sample: true }),
-  s("check-receipts", "7. Check receipts", "/event/check", "problem:Receipt with a problem|fixed:Problem fixed|clean:Clean receipt|dup:Possible duplicate|all:All checked|none:Nothing to check", { step: 3, sample: true }),
+  s("check-receipts", "7. Check receipts", "/event/check", "problem:Receipt with a problem|fixed:Problem fixed|drinks:Clean receipt (drinks)|clean:Clean receipt (plates)|dup:Possible duplicate|all:All checked|none:Nothing to check", { step: 3, sample: true }),
   s("money", "8. Event totals", "/event/totals", "totals:Totals shown|noincome:No income yet|wrong:Wrong amount typed", { step: 4, sample: true }),
   s("books", "9. Export", "/event/export", "nosheet:No sheet connected|ready:Ready to send|sending:Sending|sent:Sent|failed:Send failed partway", { step: 5, sample: true }),
   s("settle", "10. Reimbursements", "/event/paybacks", "owed:People still owed|part:Part paid|paid:Everyone paid", { step: 6, sample: true }),
@@ -43,7 +43,7 @@ const OWED = "$224.50 owed";
 export const STATUS_TEXT: Record<string, Record<string, string>> = {
   "start-event": { all: "Not started" },
   "add-receipts": { nofiles: "No receipts yet", missing: "1 receipt needs a payer", reading: "Reading 2 of 3 receipts", failed: "1 receipt could not be read", noai: "3 receipts to type in" },
-  "check-receipts": { problem: "0 of 3 checked", fixed: "0 of 3 checked", clean: "1 of 3 checked", dup: "2 receipts may be the same", all: `3 of 3 checked, ${OWED}`, none: "No receipts yet" },
+  "check-receipts": { problem: "0 of 3 checked", fixed: "0 of 3 checked", drinks: "1 of 3 checked", clean: "2 of 3 checked", dup: "2 receipts may be the same", all: `3 of 3 checked, ${OWED}`, none: "No receipts yet" },
   money: { all: `3 of 3 checked, ${OWED}` },
   books: { nosheet: `Not in your sheet yet, ${OWED}`, ready: `Not in your sheet yet, ${OWED}`, sending: "Sending to your sheet", sent: `In your sheet, ${OWED}`, failed: "Reimbursements tab not sent yet" },
   settle: { all: "" },
