@@ -53,7 +53,7 @@ export default async function Events({ searchParams }: Props) {
                     <td>{day(e.date)}</td>
                     <td>{money(e.income)}</td>
                     <td>{money(e.net)}</td>
-                    <td>{Number(e.owed) > 0 ? <span className="font-medium text-ink">{money(e.owed)}</span> : <span className="text-slate-400">—</span>}</td>
+                    <td>{Number(e.owed) > 0 ? <span className="font-medium text-ink">{money(e.owed)}</span> : <span className="text-slate-400">-</span>}</td>
                     <td>
                       {e.locked ? <Badge><Icon name="lock" className="size-3" />Locked, {shortYear(schoolYear(new Date(`${e.date}T12:00:00`)))}</Badge>
                         : e.finished ? <Badge variant="green"><Icon name="check" className="size-3" />Finished</Badge>

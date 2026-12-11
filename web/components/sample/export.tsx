@@ -23,27 +23,27 @@ export function SampleBooks({ state }: { state: string }) {
             <table className="tbl">
               <thead><tr><th>Category</th><th>Income</th><th>Expenses</th></tr></thead>
               <tbody className="num">
-                <tr><td>Ticket sales</td><td>$480.00</td><td style={{"color":"#94a3b8"}}>—</td></tr>
-                <tr><td>Concessions</td><td>$120.00</td><td style={{"color":"#94a3b8"}}>—</td></tr>
+                <tr><td>Ticket sales</td><td>$480.00</td><td style={{"color":"#94a3b8"}}>-</td></tr>
+                <tr><td>Concessions</td><td>$120.00</td><td style={{"color":"#94a3b8"}}>-</td></tr>
                 <tr>
                   <td>
                     <span className="flex items-center gap-2"><Icon name="pizza" className="size-4 text-slate-500" />Food</span>
                   </td>
-                  <td style={{"color":"#94a3b8"}}>—</td>
+                  <td style={{"color":"#94a3b8"}}>-</td>
                   <td>$105.00</td>
                 </tr>
                 <tr>
                   <td>
                     <span className="flex items-center gap-2"><Icon name="cup" className="size-4 text-slate-500" />Drink</span>
                   </td>
-                  <td style={{"color":"#94a3b8"}}>—</td>
+                  <td style={{"color":"#94a3b8"}}>-</td>
                   <td>$99.50</td>
                 </tr>
                 <tr>
                   <td>
                     <span className="flex items-center gap-2"><Icon name="tag" className="size-4 text-slate-500" />Other</span>
                   </td>
-                  <td style={{"color":"#94a3b8"}}>—</td>
+                  <td style={{"color":"#94a3b8"}}>-</td>
                   <td>$24.00</td>
                 </tr>
                 <tr>
@@ -53,7 +53,7 @@ export function SampleBooks({ state }: { state: string }) {
                       Tax and tip
                     </span>
                   </td>
-                  <td style={{"color":"#94a3b8"}}>—</td>
+                  <td style={{"color":"#94a3b8"}}>-</td>
                   <td>$20.00</td>
                 </tr>
                 <tr className="bg-slate-50 font-semibold"><td>Net income</td><td /><td>$351.50</td></tr>
