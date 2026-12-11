@@ -86,7 +86,7 @@ export default async function FirstVisit({ searchParams }: Props) {
             </div>
           </div>
         </div>
-        <div className="mt-12 grid gap-4 md:grid-cols-2">
+        <div className="mt-12 grid gap-4 lg:grid-cols-2">
           <div className="card flex flex-col p-6">
             <h2 className="h2">Use it for your club</h2>
             {!user && (
