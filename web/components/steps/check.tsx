@@ -14,11 +14,11 @@ import type { Flag, LineItem, Receipt } from "@/lib/api";
 import { at, cents, CLUB_CARD, fromCents } from "@/lib/event-steps";
 import { money } from "@/lib/format";
 
-type Props = { eventId: string; receipt: Receipt; flags: Flag[]; payers: string[]; photo: string | null; next: string | null };
+type Props = { n: number; count: number; eventId: string; receipt: Receipt; flags: Flag[]; payers: string[]; photo: string | null; next: string | null };
 const CATEGORIES: LineItem["category"][] = ["Food", "Drink", "Other"];
 const sel = "rounded-ui border border-slate-300 bg-white px-2 py-1.5 text-sm";
 
-export function CheckReceipt({ eventId, receipt, flags, payers: start, photo, next }: Props) {
+export function CheckReceipt({ n: position, count, eventId, receipt, flags, payers: start, photo, next }: Props) {
   const router = useRouter();
   const [r, setR] = useState(() => normal(receipt));
   const [payers, setPayers] = useState(start);
@@ -71,6 +71,7 @@ export function CheckReceipt({ eventId, receipt, flags, payers: start, photo, ne
       </div>
       <div className="card lg:col-span-3">
         <div className="grid gap-3 px-5 pt-5 sm:grid-cols-3">
+          <p className="eyebrow sm:col-span-3">Receipt {position + 1} of {count}</p>
           <div className="sm:col-span-2">
             <label className="label" htmlFor="place">Store</label>
             <Input id="place" value={r.place} onChange={(e) => set({ place: e.target.value })} aria-invalid={!r.place.trim() || undefined} />
