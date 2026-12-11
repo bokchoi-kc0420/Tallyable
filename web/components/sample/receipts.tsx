@@ -212,7 +212,7 @@ export function SampleAddReceipts({ state }: { state: string }) {
                     <span className="num text-slate-500">About 20 seconds left</span>
                   </div>
                   <div className="mt-2 h-2 rounded-full bg-slate-100"><div className="h-2 w-1/2 rounded-full bg-accent" /></div>
-                  <p className="mt-2 text-xs text-slate-600">You can leave this page. Scanning continues in the background.</p>
+                  <p className="mt-2 text-xs text-slate-600">You can leave this page—scanning continues in the background.</p>
                 </div>
               )}
             </div>
