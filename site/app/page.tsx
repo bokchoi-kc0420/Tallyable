@@ -59,10 +59,10 @@ const BEFORE_AFTER = [
 
 const FAQ = [
   ["Does the AI change my books?", "Never - it just reads your receipts and drafts the rows. Nothing hits your books until you approve it, and plain code checks the math, payers, and duplicates."],
-  ["Does it work at my school?", "Yes. Semester and quarter schools both work. Funder rules are optional."],
+  ["Does it work at my school?", "Yes. It works for both semester and quarter schedules, and funder rules are optional."],
   ["Where does my data live?", "Everything exports straight to your own Google Sheet or an Excel file, and Tallyable saves past events so that you can reopen them anytime."],
   ["What happens when I hand off to the next treasurer?", "Just share the Google Sheet or Excel file - all your past events stay saved in the app if they ever need to look back."],
-  ["What does it cost?", "Nothing. It is invite-only while I test it with a few clubs. Anyone can try the demo."],
+  ["What does it cost?", "It's free. Right now it's invite-only while I test it with a few clubs, though anyone can try the demo."],
 ];
 
 export default function Home() {

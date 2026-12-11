@@ -56,7 +56,7 @@ export function StartForm({ members, today }: { members: Member[]; today: string
         ) : (
           <div className="mt-3 rounded-ui border border-dashed border-slate-300 p-5 text-center">
             <p className="text-sm font-medium text-slate-900">Your club has no members yet</p>
-            <p className="mt-1 text-sm text-slate-500">Add the people who paid for things, so you can pay them back.</p>
+            <p className="mt-1 text-sm text-slate-500">Add members who cover expenses so you can track reimbursements.</p>
             <div className="mx-auto mt-4 flex max-w-sm gap-2">
               <Input className="mt-0" placeholder="Name" aria-label="Member name" value={newName} onChange={(e) => setNewName(e.target.value)} />
               <Button

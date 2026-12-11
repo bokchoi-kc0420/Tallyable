@@ -36,7 +36,7 @@ export default async function Invites() {
         <form action={add} className="card space-y-3 p-5 lg:col-span-1">
           <label className="label" htmlFor="emails">Add emails</label>
           <Input id="emails" name="emails" placeholder="name@school.edu" autoComplete="off" />
-          <p className="hint">Separate several with commas.</p>
+          <p className="hint">Separate multiple emails with commas.</p>
           <Button type="submit" variant="primary" className="w-full">Invite</Button>
         </form>
         <div className="card lg:col-span-2">

@@ -52,7 +52,7 @@ export function TotalsStep({ eventId, name, income, expenses, children, readOnly
                   <Input className={`num mt-0 w-32 ps-7 text-right ${wrong(r) ? "input-error" : ""}`} placeholder="0.00" aria-label="Amount" inputMode="decimal"
                     value={r.amount} disabled={readOnly} aria-invalid={wrong(r) || undefined} onChange={(e) => set(n, { amount: e.target.value })} />
                 </div>
-                {wrong(r) && <p className="error max-w-32">Use 0 or more.</p>}
+                {wrong(r) && <p className="error max-w-32">Enter 0 or a positive amount.</p>}
               </div>
               {!readOnly && <button className="icon-btn-danger mt-1" aria-label="Remove" onClick={() => setRows(rows.filter((_, i) => i !== n))}><Icon name="trash" className="size-4" /></button>}
             </div>

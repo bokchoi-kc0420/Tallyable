@@ -370,7 +370,7 @@ export function SampleCheckReceipts({ asked }: { asked: string }) {
             <Icon name="doc" className="size-7" />
           </span>
           <h2 className="h2 mt-2">Nothing to check yet</h2>
-          <p className="mt-1 text-sm text-slate-600">Add receipts first. They show up here after the app reads them.</p>
+          <p className="mt-1 text-sm text-slate-600">Upload receipts first. They'll appear here once scanned.</p>
           <Button variant="primary" className="mt-5" asChild>
             <Link href="/event/receipts">Add receipts</Link>
           </Button>

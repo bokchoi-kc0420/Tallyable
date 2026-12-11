@@ -46,7 +46,7 @@ export function CheckReceipt({ eventId, receipt, flags, payers: start, photo, ne
     setError("");
     const done = await work();
     setBusy(false);
-    if (!done.ok) return setError(done.error ?? "That did not save.");
+    if (!done.ok) return setError(done.error ?? "Couldn't save changes. Try again.");
     router.push(then);
     router.refresh();
   }
@@ -83,7 +83,7 @@ export function CheckReceipt({ eventId, receipt, flags, payers: start, photo, ne
             <PayerSelect value={r.payer ?? ""} payers={payers} invalid={!r.payer} onChange={(p) => set({ payer: p })}
               onAdd={(n) => { const all = [...payers.filter((p) => p !== CLUB_CARD), n]; setPayers([...all, CLUB_CARD]); patchEvent(eventId, { payers: all }); }} />
             {off === 0 && !bad ? <Badge variant="green" className="ms-auto"><Icon name="check" className="size-3" />Matches</Badge>
-              : <Badge variant="red" className="ms-auto"><Icon name="warn" className="size-3" />{bad ? "Fill in the red boxes" : `${money(Math.abs(off) / 100)} ${off > 0 ? "short" : "over"}`}</Badge>}
+              : <Badge variant="red" className="ms-auto"><Icon name="warn" className="size-3" />{bad ? "Complete the highlighted fields" : `${money(Math.abs(off) / 100)} ${off > 0 ? "short" : "over"}`}</Badge>}
           </div>
         </div>
         <div className="mt-4">
@@ -149,7 +149,7 @@ export function CheckReceipt({ eventId, receipt, flags, payers: start, photo, ne
           {off !== 0 && !bad && (
             <p className="note-red mt-3 flex items-start gap-2.5">
               <Icon name="alert" className="mt-0.5 size-4 shrink-0" />
-              <span>{money(Math.abs(off) / 100)} {off > 0 ? "missing" : "too much"}. Items, tax and tip add up to {money(added / 100)}, the receipt shows {money(r.total)}.</span>
+              <span>{money(Math.abs(off) / 100)} {off > 0 ? "missing" : "over total"}. Items, tax and tip add up to {money(added / 100)}, the receipt shows {money(r.total)}.</span>
             </p>
           )}
           {flags.filter((f) => !["math_error", "missing_payer"].includes(f.code)).map((f) => (
@@ -159,7 +159,7 @@ export function CheckReceipt({ eventId, receipt, flags, payers: start, photo, ne
           ))}
           {blocking.length > 0 && (
             <div className="mt-3">
-              <label className="label" htmlFor="note">Why is this receipt fine?</label>
+              <label className="label" htmlFor="note">Why is this receipt okay to approve?</label>
               <Input id="note" value={r.review_note ?? ""} placeholder="For example, two orders on the same day" onChange={(e) => set({ review_note: e.target.value })} />
             </div>
           )}
@@ -170,7 +170,7 @@ export function CheckReceipt({ eventId, receipt, flags, payers: start, photo, ne
             onClick={() => run(() => saveReceipt(eventId, { ...r, status: "rejected" }), go)}>Exclude receipt</Button>
           <div className="flex flex-wrap items-center justify-end gap-3">
             {!ready && <span className="text-sm text-slate-600">
-              {!r.payer ? "Select a payer first" : bad ? "Fill in the red boxes first" : off ? "Fix the amounts first" : needsNote ? "Write why it is fine first" : "Type the store name first"}
+              {!r.payer ? "Select a payer first" : bad ? "Complete the highlighted fields first" : off ? "Fix the amounts first" : needsNote ? "Add a note explaining this receipt first" : "Type the store name first"}
             </span>}
             <Button variant="primary" type="button" disabled={!ready || busy}
               onClick={() => run(() => acceptReceipt(eventId, normal(r)), go)}>
