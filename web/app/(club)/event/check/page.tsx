@@ -24,7 +24,7 @@ export default async function CheckReceipts({ searchParams }: PageProps) {
       <EventHead step={3} title="Check receipts" loaded={loaded} />
       {receipts.length > 0 && <div className="mt-4 flex justify-end"><ReceiptNav eventId={id} receipts={receipts} current={receipt ? n : null} /></div>}
       {receipt && (
-        <CheckReceipt key={receipt.receipt_id} n={n} count={receipts.length} eventId={id} receipt={receipt} flags={checks[receipt.receipt_id]?.flags ?? []}
+        <CheckReceipt key={receipt.receipt_id} eventId={id} receipt={receipt} flags={checks[receipt.receipt_id]?.flags ?? []}
           payers={payerOptions(event)} next={nextOpen ? at("/event/check", id, `&r=${nextOpen.receipt_id}`) : null}
           photo={receipt.image_hash ? `/files/photo/${club.id}/${receipt.image_hash}` : null} />
       )}

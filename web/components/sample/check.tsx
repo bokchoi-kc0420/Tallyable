@@ -93,12 +93,13 @@ export function SampleCheckReceipts({ asked }: { asked: string }) {
           <div className="card lg:col-span-3">
             <div className="flex flex-wrap items-center justify-between gap-3 px-5 pt-5">
               <div>
-                <p className="eyebrow">Receipt {at + 1} of 3</p>
-                <h2 className="h2 mt-0.5">{rec.store}</h2>
-                <p className="mt-0.5 flex items-center gap-3 text-sm text-slate-600">
-                  Payer: {rec.payer}
-                  <Button variant="link">Change</Button>
-                </p>
+                <h2 className="h2">{rec.store}</h2>
+                <label className="mt-2 flex items-center gap-2 text-sm text-slate-600">
+                  Payer
+                  <select key={rec.state} className={sel} defaultValue={rec.payer}>
+                    {["Maya Patel", "Jamie Chen", "Club card (no reimbursement needed)"].map((n) => <option key={n} value={n.split(" (")[0]}>{n}</option>)}
+                  </select>
+                </label>
               </div>
               {state === "problem" && <Badge variant="red"><Icon name="warn" className="size-3" />$1.00 short</Badge>}
               {state !== "problem" && <Badge variant="green"><Icon name="check" className="size-3" />Matches</Badge>}
@@ -148,7 +149,6 @@ export function SampleCheckReceipts({ asked }: { asked: string }) {
                   <span>Total is off by ${(Math.abs(diff) / 100).toFixed(2)}. The receipt lists Soft drinks at $21.50.</span>
                 </p>
               )}
-              {state === "problem" && <p className="mt-3 text-xs text-slate-600">Update the highlighted field to 21.50 to resolve this.</p>}
             </div>
             <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 px-5 py-4">
               <button className="btn-quiet" type="button">Exclude receipt</button>
