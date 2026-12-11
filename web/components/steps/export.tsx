@@ -88,7 +88,7 @@ export function ExportPanel({ eventId, sheet, title, bot, sentAt, ready, readOnl
             {!readOnly && (
               <Button className="text-slate-600" variant="link" type="button" disabled={busy}
                 onClick={async () => { const d = await run(() => pushBooks(eventId)); if (d) setSent(d as { url: string; rows: number }); }}>
-                <Icon name="spin" className="size-4" />Send again
+                <Icon name="spin" className="size-4" />Update sheet
               </Button>
             )}
           </div>

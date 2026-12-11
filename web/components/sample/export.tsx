@@ -56,7 +56,8 @@ export function SampleBooks({ state }: { state: string }) {
                   <td style={{"color":"#94a3b8"}}>—</td>
                   <td>$20.00</td>
                 </tr>
-                <tr className="bg-slate-50 font-semibold"><td>Net income</td><td /><td>$351.50</td></tr>
+                <tr className="font-semibold"><td>Total</td><td>$600.00</td><td>$248.50</td></tr>
+                <tr className="bg-slate-100 font-semibold"><td>Net income</td><td colSpan={2}>$351.50</td></tr>
               </tbody>
             </table>
           </div>
@@ -180,7 +181,7 @@ export function SampleBooks({ state }: { state: string }) {
                       </Button>
                       <div className="mt-3 flex items-center justify-between">
                         <Button variant="link"><Icon name="link" className="size-4" />Open sheet</Button>
-                        <Button className="text-slate-600" variant="link"><Icon name="spin" className="size-4" />Send again</Button>
+                        <Button className="text-slate-600" variant="link"><Icon name="spin" className="size-4" />Update sheet</Button>
                       </div>
                     </div>
                   )}

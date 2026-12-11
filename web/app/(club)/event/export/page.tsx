@@ -38,7 +38,8 @@ export default async function Books({ searchParams }: PageProps) {
                     {dash}<td>{money(v)}</td>
                   </tr>
                 ))}
-                <tr className="bg-slate-50 font-semibold"><td>Net income</td><td /><td>{money(numbers.net)}</td></tr>
+                <tr className="font-semibold"><td>Total</td><td>{money(numbers.income)}</td><td>{money(-Number(numbers.expenses))}</td></tr>
+                <tr className="bg-slate-100 font-semibold"><td>Net income</td><td colSpan={2}>{money(numbers.net)}</td></tr>
               </tbody>
             </table>
           </div>

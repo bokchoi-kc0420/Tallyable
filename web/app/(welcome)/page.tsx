@@ -44,7 +44,7 @@ export default async function FirstVisit({ searchParams }: Props) {
             </ol>
           </div>
           <div className="card overflow-hidden" aria-label="Example: a receipt and what the app read from it">
-            <div className="grid grid-cols-[150px_1fr] gap-5 p-5">
+            <div className="grid grid-cols-[150px_auto_1fr] items-start gap-3 p-5">
               <div className="self-start rotate-[-2deg] rounded-sm border border-slate-200 bg-white p-3 font-mono text-[10px] leading-4 text-slate-600 shadow-card">
                 <p className="text-center font-semibold text-slate-800">CORNER MARKET</p>
                 <p className="text-center">Dec 2, 6:14 PM</p>
@@ -56,6 +56,7 @@ export default async function FirstVisit({ searchParams }: Props) {
                 <div className="my-2 border-t border-dashed border-slate-300" />
                 <p className="flex justify-between font-semibold text-slate-800"><span>TOTAL</span><span>21.50</span></p>
               </div>
+              <Icon name="arrow-right" className="mt-16 size-5 text-slate-400" />
               <div>
                 <p className="text-xs font-medium tracking-wide text-slate-500 uppercase">Scanned from receipt</p>
                 <dl className="mt-2 divide-y divide-slate-100 text-sm">
