@@ -70,7 +70,7 @@ export default async function SampleGuide({ searchParams }: PageProps) {
           <div className="space-y-3">
             <div className="card p-5">
               <h2 className="h2">Explore the sample on your own</h2>
-              <p className="mt-1 text-sm text-slate-600">This sample event is already in progress—pick up where it left off.</p>
+              <p className="mt-1 text-sm text-slate-600">This sample event is already in progress - pick up where it left off.</p>
               <Button variant="primary" className="mt-4" asChild>
                 <Link href="/event/check">Check the receipts</Link>
               </Button>
