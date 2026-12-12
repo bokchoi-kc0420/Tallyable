@@ -1,149 +1,68 @@
-// Sample data for this step (no event picked), one state at a time.
+"use client";
+// Sample data for this step. Payments and Undo work on the page, nothing is saved.
 import Link from "next/link";
+import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Icon } from "@/components/icon";
+import { GrowBar } from "@/components/steps/grow-bar";
 import { PaybackForm } from "@/components/steps/paybacks";
 import { StepBar } from "@/components/step-bar";
-import { on, STATUS_TEXT } from "@/lib/screens";
+import { initials, money } from "@/lib/format";
+
+type Pay = { who: string; cents: number; method: string };
+const PEOPLE = [{ who: "Maya Patel", owed: 12650 }, { who: "Jamie Chen", owed: 9800 }];
+const START: Record<string, Pay[]> = {
+  owed: [],
+  part: [{ who: "Maya Patel", cents: 6000, method: "Venmo" }],
+  paid: [{ who: "Maya Patel", cents: 12650, method: "Venmo" }, { who: "Jamie Chen", cents: 9800, method: "Zelle" }],
+};
 
 export function SampleSettle({ state }: { state: string }) {
-  const STATUS = STATUS_TEXT["settle"];
+  const [pays, setPays] = useState<Pay[]>(START[state] ?? []);
+  const rows = PEOPLE.map((p) => {
+    const mine = pays.filter((x) => x.who === p.who);
+    const paid = mine.reduce((a, x) => a + x.cents, 0);
+    return { ...p, mine, paid, left: p.owed - paid, pct: Math.min((paid / p.owed) * 100, 100) };
+  });
+  const open = rows.filter((r) => r.left > 0).map((r) => ({ who: r.who, left: r.left / 100 }));
+  const last = pays.at(-1);
+
   return (
     <>
-      <StepBar step={6} status={STATUS[state] ?? STATUS.all ?? ""} />
+      <StepBar step={6} status="" />
       <header className="mt-8"><h1 className="h1">Reimbursements</h1></header>
       <div className="mt-6 grid gap-6 lg:grid-cols-3">
         <div className="space-y-4 lg:col-span-2">
-          <div className="card p-5">
-            <div className="flex flex-wrap items-center justify-between gap-3">
-              <div className="flex items-center gap-3">
-                <span className="grid size-9 place-content-center rounded-full bg-slate-200 text-sm font-medium">MP</span>
-                <div>
-                  <p className="font-medium text-slate-900">Maya Patel</p>
-                  <p className="num text-xs text-slate-600">Spent $126.50 on 1 receipt</p>
+          {rows.map((r) => (
+            <div key={r.who} className="card p-5">
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <div className="flex items-center gap-3">
+                  <span className="grid size-9 place-content-center rounded-full bg-slate-200 text-sm font-medium">{initials(r.who)}</span>
+                  <div>
+                    <p className="font-medium text-slate-900">{r.who}</p>
+                    <p className="num text-xs text-slate-600">Spent {money(r.owed / 100)} on 1 receipt</p>
+                  </div>
                 </div>
+                <dl className="grid grid-cols-3 gap-6 text-right text-sm">
+                  <div><dt className="text-xs text-slate-600">Owed</dt><dd className="num mt-0.5 text-slate-700">{money(r.owed / 100)}</dd></div>
+                  <div><dt className="text-xs text-slate-600">Paid</dt><dd className="num mt-0.5 text-slate-700">{money(r.paid / 100)}</dd></div>
+                  <div><dt className="text-xs text-slate-600">Remaining</dt><dd className="num mt-0.5 text-lg font-semibold text-ink">{money(r.left / 100)}</dd></div>
+                </dl>
               </div>
-              <dl className="grid grid-cols-3 gap-6 text-right text-sm">
-                <div><dt className="text-xs text-slate-600">Owed</dt><dd className="num mt-0.5 text-slate-700">$126.50</dd></div>
-                <div>
-                  <dt className="text-xs text-slate-600">Paid</dt>
-                  <dd className="num mt-0.5 text-slate-700">
-                    {state === "owed" && (
-                      <span>$0.00</span>
-                    )}
-                    {state === "part" && (
-                      <span>$60.00</span>
-                    )}
-                    {state === "paid" && (
-                      <span>$126.50</span>
-                    )}
-                  </dd>
-                </div>
-                <div>
-                  <dt className="text-xs text-slate-600">Remaining</dt>
-                  <dd className="num mt-0.5 text-lg font-semibold text-ink">
-                    {state === "owed" && (
-                      <span>$126.50</span>
-                    )}
-                    {state === "part" && (
-                      <span>$66.50</span>
-                    )}
-                    {state === "paid" && (
-                      <span>$0.00</span>
-                    )}
-                  </dd>
-                </div>
-              </dl>
-            </div>
-            <div className="mt-4 h-2 rounded-full" style={{"background":"#e2e8f0"}}>
-              {state === "part" && (
-                <div className="h-2 rounded-full" style={{"width":"47%","background":"color-mix(in oklch, #e0a526 94%, #e07b39)"}} />
-              )}
-              {state === "paid" && (
-                <div className="h-2 rounded-full" style={{"width":"100%","background":"color-mix(in oklch, #059669 100%, #e0a526)"}} />
-              )}
-            </div>
-            <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-sm">
-              <span className="text-slate-600">
-                {state === "owed" && (
-                  <span className="inline-flex items-center gap-1.5">
-                    <Icon name="clock" className="size-4 text-slate-400" />
-                    No payments recorded yet
-                  </span>
-                )}
-                {on(state, "part", "num") && (
-                  <span className="inline-flex items-center gap-1.5">
-                    <Icon name="phone" className="size-4 text-slate-400" />
-                    Paid $60.00 by Venmo on Nov 20
-                  </span>
-                )}
-                {state === "paid" && (
-                  <span className="inline-flex items-center gap-1.5">
-                    <Icon name="phone" className="size-4 text-slate-400" />
-                    Paid $126.50 by Venmo
-                  </span>
-                )}
-              </span>
-              {on(state, "part", "paid") && (
-                <Button variant="link"><Icon name="undo" className="size-4" />Undo last payment</Button>
-              )}
-            </div>
-          </div>
-          <div className="card p-5">
-            <div className="flex flex-wrap items-center justify-between gap-3">
-              <div className="flex items-center gap-3">
-                <span className="grid size-9 place-content-center rounded-full bg-slate-200 text-sm font-medium">JC</span>
-                <div>
-                  <p className="font-medium text-slate-900">Jamie Chen</p>
-                  <p className="num text-xs text-slate-600">Spent $98.00 on 1 receipt</p>
-                </div>
+              <div className="mt-4 h-2 rounded-full" style={{ background: "#e2e8f0" }}>
+                {r.paid > 0 && <GrowBar pct={r.pct} className="h-2 rounded-full" />}
               </div>
-              <dl className="grid grid-cols-3 gap-6 text-right text-sm">
-                <div><dt className="text-xs text-slate-600">Owed</dt><dd className="num mt-0.5 text-slate-700">$98.00</dd></div>
-                <div>
-                  <dt className="text-xs text-slate-600">Paid</dt>
-                  <dd className="num mt-0.5 text-slate-700">
-                    {on(state, "owed", "part") && (
-                      <span>$0.00</span>
-                    )}
-                    {state === "paid" && (
-                      <span>$98.00</span>
-                    )}
-                  </dd>
-                </div>
-                <div>
-                  <dt className="text-xs text-slate-600">Remaining</dt>
-                  <dd className="num mt-0.5 text-lg font-semibold text-ink">
-                    {on(state, "owed", "part") && (
-                      <span>$98.00</span>
-                    )}
-                    {state === "paid" && (
-                      <span>$0.00</span>
-                    )}
-                  </dd>
-                </div>
-              </dl>
-            </div>
-            <div className="mt-4 h-2 rounded-full" style={{"background":"#e2e8f0"}}>
-              {state === "paid" && (
-                <div className="h-2 rounded-full" style={{"width":"100%","background":"color-mix(in oklch, #059669 100%, #e0a526)"}} />
-              )}
-            </div>
-            <p className="mt-3 text-sm text-slate-600">
-              {on(state, "owed", "part") && (
+              <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-sm text-slate-600">
                 <span className="inline-flex items-center gap-1.5">
-                  <Icon name="clock" className="size-4 text-slate-400" />
-                  No payments recorded yet
+                  <Icon name={r.paid ? "phone" : "clock"} className="size-4 text-slate-400" />
+                  {r.paid ? r.mine.map((x) => `${money(x.cents / 100)} by ${x.method}`).join(", ") : "No payments recorded yet"}
                 </span>
-              )}
-              {state === "paid" && (
-                <span className="inline-flex items-center gap-1.5">
-                  <Icon name="phone" className="size-4 text-slate-400" />
-                  Paid $98.00 by Zelle
-                </span>
-              )}
-            </p>
-          </div>
+                {last?.who === r.who && (
+                  <Button variant="link" type="button" onClick={() => setPays(pays.slice(0, -1))}><Icon name="undo" className="size-4" />Undo last payment</Button>
+                )}
+              </div>
+            </div>
+          ))}
           <div className="card flex flex-wrap items-center justify-between gap-3 p-5 text-sm">
             <div className="flex items-center gap-3">
               <span className="grid size-9 place-content-center rounded-full bg-slate-100 text-slate-500">
@@ -158,14 +77,11 @@ export function SampleSettle({ state }: { state: string }) {
           </div>
         </div>
         <div className="space-y-4">
-          {on(state, "owed", "part") && (
-            <PaybackForm
-              key={state}
-              open={[{ who: "Jamie Chen", left: 98 }, { who: "Maya Patel", left: state === "owed" ? 126.5 : 66.5 }]}
-              next={`/event/paybacks?state=${state === "owed" ? "part" : "paid"}`}
-            />
+          {open.length > 0 && (
+            <PaybackForm key={open.map((o) => `${o.who}${o.left}`).join()} open={open}
+              onSave={(who, cents, method) => setPays([...pays, { who, cents, method }])} />
           )}
-          {on(state, "owed", "part") && (
+          {open.length > 0 ? (
             <div className="card p-5">
               <h2 className="h2">Haven't paid everyone yet?</h2>
               <p className="mt-1 text-sm text-slate-600">
@@ -175,11 +91,10 @@ export function SampleSettle({ state }: { state: string }) {
                 <Link href="/event/closed?state=open">Finish &amp; pay later</Link>
               </Button>
             </div>
-          )}
-          {state === "paid" && (
+          ) : (
             <div className="card p-5">
               <p className="badge-green"><Icon name="check" className="size-3" />Everyone paid back</p>
-              <p className="mt-2 text-sm text-slate-600">Finish the event. The club balance after reimbursements becomes $1,591.50.</p>
+              <p className="mt-2 text-sm text-slate-600">Finish the event. The new club balance will be $1,591.50.</p>
               <Button variant="primary" className="mt-4 w-full" asChild>
                 <Link href="/event/closed?state=done">Finish event</Link>
               </Button>

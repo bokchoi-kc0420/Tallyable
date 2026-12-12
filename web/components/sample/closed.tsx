@@ -71,7 +71,7 @@ export function SampleClosed({ state }: { state: string }) {
       <dl className="mt-6 grid gap-4 sm:grid-cols-4">
         <div className="rounded-ui border border-accent bg-accent p-5 shadow-card">
           <span className="stat-ic !bg-white/15 !text-white"><Icon name="bank" className="size-5" /></span>
-          <dt className="text-sm text-white/85">Club balance after reimbursements</dt>
+          <dt className="text-sm text-white/85">New club balance</dt>
           <dd className="num mt-1 text-2xl font-semibold text-white">
             {on(state, "done", "open") && (
               <span>$1,591.50</span>

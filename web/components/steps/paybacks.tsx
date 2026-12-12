@@ -11,8 +11,8 @@ import { money } from "@/lib/format";
 
 type Open = { who: string; left: number };
 
-/** With an event id it saves the payment. Without one (the sample club) it only goes to `next`. */
-export function PaybackForm({ eventId, open, today = "", next = "" }: { eventId?: string; open: Open[]; today?: string; next?: string }) {
+/** With an event id it saves the payment. In the sample club there is none: `onSave` gets the payment instead. */
+export function PaybackForm({ eventId, open, today = "", onSave }: { eventId?: string; open: Open[]; today?: string; onSave?: (who: string, cents: number, method: string) => void }) {
   const router = useRouter();
   const [who, setWho] = useState(open[0]?.who ?? "");
   const [amount, setAmount] = useState(open[0] ? open[0].left.toFixed(2) : "");
@@ -24,7 +24,7 @@ export function PaybackForm({ eventId, open, today = "", next = "" }: { eventId?
   const wrong = c === null || c <= 0 || c > Math.round(left * 100);
 
   async function save() {
-    if (!eventId) return router.push(next);
+    if (!eventId) return onSave?.(who, c!, method);
     setBusy(true);
     setError("");
     const done = await addPayback(eventId, { payer: who, amount: fromCents(c!), method, date: today, note: "" });
