@@ -18,12 +18,18 @@ export function ConnectSheet() {
   );
 }
 
-/** Moves the fake send on to "Sent" after a moment. */
-export function FinishSending() {
+/** Moves a fake wait on to its next screen after a moment. */
+export function AutoAdvance({ to }: { to: string }) {
   const router = useRouter();
   useEffect(() => {
-    const t = setTimeout(() => router.replace("/event/export?state=sent"), 2500);
+    const t = setTimeout(() => router.replace(to), 2500);
     return () => clearTimeout(t);
-  }, [router]);
+  }, [router, to]);
   return null;
+}
+
+/** Payer picker for the sample: choosing a payer moves on to the next state. */
+export function PickPayer({ to, className, children }: { to: string; className: string; children: React.ReactNode }) {
+  const router = useRouter();
+  return <select className={className} aria-label="Payer" aria-invalid="true" defaultValue="" onChange={() => router.push(to)}>{children}</select>;
 }

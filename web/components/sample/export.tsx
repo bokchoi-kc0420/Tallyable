@@ -3,7 +3,7 @@ import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { Icon, SendIcon } from "@/components/icon";
 import { StepBar } from "@/components/step-bar";
-import { ConnectSheet, FinishSending } from "@/components/sample/export-bits";
+import { ConnectSheet, AutoAdvance } from "@/components/sample/export-bits";
 import { DownloadCard } from "@/components/steps/download";
 import { on, STATUS_TEXT } from "@/lib/screens";
 
@@ -169,7 +169,7 @@ export function SampleBooks({ state }: { state: string }) {
                   </dl>
                   {state === "sending" && (
                     <Button className="mt-4 w-full" variant="primary" type="button" disabled>
-                      <FinishSending />
+                      <AutoAdvance to="/event/export?state=sent" />
                       <Icon name="spin" className="size-4 animate-spin" />
                       Sending
                     </Button>
