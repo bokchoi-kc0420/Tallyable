@@ -1,6 +1,7 @@
 """Score AI drafts against the answer key: share of fields read correctly."""
 from __future__ import annotations
 
+import re
 import unicodedata
 from dataclasses import dataclass, field
 from difflib import SequenceMatcher
@@ -49,6 +50,12 @@ def _norm(v):
     return " ".join(unicodedata.normalize("NFKC", v).casefold().split())
 
 
+def _item_key(name: str) -> str:
+    """An item name without punctuation and pack words, so "Water, 24 pack" matches "Water 24pk"."""
+    words = re.sub(r"[^\w\s]", " ", re.sub(r"(\d)([a-z])", r"\1 \2", _norm(name))).split()
+    return " ".join(w for w in words if w not in {"pk", "pack", "ct", "count"})
+
+
 def align(truth_items: list, draft_items: list, min_similarity: float = 0.5) -> list[tuple[int, int | None]]:
     """Pair each true line with the draft line that best matches it.
 
@@ -84,7 +91,8 @@ def score(drafts: dict[str, Receipt], truth: dict[str, Receipt]) -> Score:
         pairs = align(t.items, d.items) if d else [(n, None) for n in range(len(t.items))]
         for ti, di in pairs:
             for f in ITEM_FIELDS:
-                ok = di is not None and _norm(getattr(d.items[di], f)) == _norm(getattr(t.items[ti], f))
+                same = _item_key if f == "item" else _norm
+                ok = di is not None and same(getattr(d.items[di], f)) == same(getattr(t.items[ti], f))
                 s.add(f, ok, f"{rid}.line{ti + 1}")
             if di is not None:
                 s.food_side.append((t.items[ti].category == "Other") == (d.items[di].category == "Other"))
