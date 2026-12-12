@@ -44,18 +44,9 @@ export default async function FirstVisit({ searchParams }: Props) {
             </ol>
           </div>
           <div className="card overflow-hidden" aria-label="Example: a receipt and what the app read from it">
-            <div className="grid grid-cols-[150px_1fr] gap-5 p-5">
-              <div className="self-start rotate-[-2deg] rounded-sm border border-slate-200 bg-white p-3 font-mono text-[10px] leading-4 text-slate-600 shadow-card">
-                <p className="text-center font-semibold text-slate-800">CORNER MARKET</p>
-                <p className="text-center">Dec 2, 6:14 PM</p>
-                <div className="my-2 border-t border-dashed border-slate-300" />
-                <p className="flex justify-between"><span>Chips x3</span><span>8.97</span></p>
-                <p className="flex justify-between"><span>Soda 12pk</span><span>7.49</span></p>
-                <p className="flex justify-between"><span>Cups</span><span>3.99</span></p>
-                <p className="flex justify-between"><span>Tax</span><span>1.05</span></p>
-                <div className="my-2 border-t border-dashed border-slate-300" />
-                <p className="flex justify-between font-semibold text-slate-800"><span>TOTAL</span><span>21.50</span></p>
-              </div>
+            <div className="grid grid-cols-[170px_auto_1fr] items-start gap-3 p-5">
+              <img src="/receipt-corner-market.png" alt="A Corner Market receipt" className="w-[170px] self-center drop-shadow-md" />
+              <Icon name="arrow-right" className="size-5 self-center text-slate-400" />
               <div>
                 <p className="text-xs font-medium tracking-wide text-slate-500 uppercase">Scanned from receipt</p>
                 <dl className="mt-2 divide-y divide-slate-100 text-sm">
@@ -85,33 +76,33 @@ export default async function FirstVisit({ searchParams }: Props) {
             </div>
           </div>
         </div>
-        <div className="mt-12 grid gap-4 md:grid-cols-2">
-          <div className="card p-6">
+        <div className="mt-12 grid gap-4 lg:grid-cols-2">
+          <div className="card flex flex-col p-6">
             <h2 className="h2">Use it for your club</h2>
             {!user && (
-              <form action={signInWithGoogle}>
-                <p className="mt-1 text-sm text-slate-600">Sign in to save your club and its events.</p>
+              <form action={signInWithGoogle} className="flex flex-1 flex-col">
+                <p className="mt-1 mb-5 text-sm text-slate-600">Sign in to save your club and its events.</p>
                 {refused && (
                   <p className="note-amber mt-4">
                     Tallyable is invite-only for now. Email kevchoi@ucdavis.edu to get on the list, or try the sample club.
                   </p>
                 )}
-                <Button variant="primary" className="mt-5" type="submit">Sign in with Google</Button>
+                <Button variant="primary" className="mt-auto min-h-[42px] self-start" type="submit">Sign in with Google</Button>
               </form>
             )}
             {user && (
-              <div>
-                <p className="mt-1 text-sm text-slate-600">Signed in as {user.email}. You have no club yet.</p>
-                <Button variant="primary" className="mt-5" asChild>
+              <div className="flex flex-1 flex-col">
+                <p className="mt-1 mb-5 text-sm text-slate-600">Signed in as {user.email}. You have no club yet.</p>
+                <Button variant="primary" className="mt-auto min-h-[42px] self-start" asChild>
                   <Link href="/clubs/new">Set up a club</Link>
                 </Button>
               </div>
             )}
           </div>
-          <div className="card p-6">
+          <div className="card flex flex-col p-6">
             <h2 className="h2">Not ready to set up a club?</h2>
-            <p className="mt-1 text-sm text-slate-600">Try it with a fake club and one sample event. No sign-in needed.</p>
-            <Button variant="secondary" className="mt-5" asChild>
+            <p className="mt-1 mb-5 text-sm text-slate-600">Try it with a fake club and a sample event. No sign-in needed.</p>
+            <Button variant="secondary" className="mt-auto min-h-[42px] self-start" asChild>
               <Link href="/sample">Try the sample club</Link>
             </Button>
           </div>

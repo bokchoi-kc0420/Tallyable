@@ -1,11 +1,14 @@
 // Sample data for this step (no event picked), one state at a time.
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Icon, SendIcon } from "@/components/icon";
+import { Icon } from "@/components/icon";
 import { StepBar } from "@/components/step-bar";
+import { ConnectSheet, AutoAdvance } from "@/components/sample/export-bits";
 import { DownloadCard } from "@/components/steps/download";
 import { on, STATUS_TEXT } from "@/lib/screens";
+
+// View-only copy of what the export writes: Expense Report, Balance Sheet, Receipts and General Ledger tabs.
+const SAMPLE_SHEET = "https://docs.google.com/spreadsheets/d/16WBGFdmV26BvrPUEPONoov6-BRwfSMW9wK3hutB6bhc/edit?usp=sharing";
 
 export function SampleBooks({ state }: { state: string }) {
   const STATUS = STATUS_TEXT["books"];
@@ -56,7 +59,8 @@ export function SampleBooks({ state }: { state: string }) {
                   <td style={{"color":"#94a3b8"}}>—</td>
                   <td>$20.00</td>
                 </tr>
-                <tr className="bg-slate-50 font-semibold"><td>Net income</td><td /><td>$351.50</td></tr>
+                <tr className="font-semibold"><td>Total</td><td>$600.00</td><td>$248.50</td></tr>
+                <tr className="bg-slate-100 font-semibold"><td>Net income</td><td colSpan={2}>$351.50</td></tr>
               </tbody>
             </table>
           </div>
@@ -79,127 +83,52 @@ export function SampleBooks({ state }: { state: string }) {
                 </li>
                 <li>Paste the sheet link here.</li>
               </ol>
-              <label className="label mt-4" htmlFor="sheet-url">Sheet link</label>
-              <Input id="sheet-url" placeholder="https://docs.google.com/spreadsheets/..." />
-              <Button variant="primary" className="mt-4 w-full" asChild>
-                <Link href="/event/export?state=ready">Connect sheet</Link>
-              </Button>
+              <ConnectSheet />
             </div>
           )}
-          {state === "ready" && (
+          {on(state, "ready", "sending", "sent", "failed") && (
             <div className="card p-5">
-              <p className="text-xs text-slate-600">Goes to</p>
-              <p className="mt-0.5 text-sm font-medium text-slate-900">Film Society ledger 2026–27</p>
-              <dl className="mt-3 divide-y divide-slate-100 text-sm">
-                <div className="flex justify-between py-2">
-                  <dt className="text-slate-600">Summary tab</dt>
-                  <dd className="num">7 rows</dd>
+              <div className="flex items-center gap-3">
+                <span className={`grid size-9 shrink-0 place-content-center rounded-full ${state === "sending" ? "bg-sky-50 text-accent" : state === "sent" ? "bg-emerald-50 text-emerald-700" : "bg-slate-100 text-slate-500"}`}>
+                  <Icon name={state === "sending" ? "spin" : state === "sent" ? "check-circle" : "table"} className={`size-5 ${state === "sending" ? "animate-spin" : ""}`} />
+                </span>
+                <div className="min-w-0">
+                  <p className="font-semibold text-ink">{state === "sending" ? "Sending to your sheet" : state === "sent" ? "Sent to your sheet" : "Ready to send"}</p>
+                  <a className="block truncate text-xs text-accent underline-offset-4 hover:underline" href={SAMPLE_SHEET} target="_blank" rel="noreferrer">Film Society ledger 2026-27 (sample)</a>
                 </div>
-                <div className="flex justify-between py-2">
-                  <dt className="text-slate-600">Receipts tab</dt>
-                  <dd className="num">3 rows</dd>
-                </div>
-                <div className="flex justify-between py-2">
-                  <dt className="text-slate-600">Reimbursements tab</dt>
-                  <dd className="num">2 rows</dd>
-                </div>
-              </dl>
-              <Button variant="primary" className="mt-4 w-full" asChild>
-                <Link href="/event/export?state=sending">Add 12 rows</Link>
-              </Button>
-            </div>
-          )}
-          {on(state, "sending", "sent", "failed") && (
-            <div className="card p-5">
+              </div>
               {state === "failed" && (
-                <div>
-                  <p className="text-xs text-slate-600">Club sheet</p>
-                  <p className="mt-0.5 text-sm font-medium text-slate-900">Film Society ledger 2026–27</p>
-                </div>
+                <p className="note-red mt-4 flex items-start gap-2.5">
+                  <Icon name="alert" className="mt-0.5 size-4 shrink-0" />
+                  <span>Sending stopped partway. No rows were written twice.</span>
+                </p>
               )}
-              {on(state, "sending", "sent") && (
-                <div>
-                  <div className="flex items-center gap-3">
-                    {state === "sending" && (
-                      <span className="grid size-9 shrink-0 place-content-center rounded-full bg-sky-50 text-accent">
-                        <Icon name="spin" className="size-5 animate-spin" />
-                      </span>
-                    )}
-                    {state === "sent" && (
-                      <span className="grid size-9 shrink-0 place-content-center rounded-full bg-emerald-50 text-emerald-700">
-                        <Icon name="check-circle" className="size-5" />
-                      </span>
-                    )}
-                    <div>
-                      <p className="font-semibold text-ink">
-                        {state === "sending" && (
-                          <span>Sending to your sheet</span>
-                        )}
-                        {state === "sent" && (
-                          <span>Sent to your sheet</span>
-                        )}
-                      </p>
-                      <p className="text-xs text-slate-600">
-                        Film Society ledger 2026–27
-                        {state === "sent" && (
-                          <span>, today at 8:42 PM</span>
-                        )}
-                      </p>
-                    </div>
-                  </div>
-                  <dl className="mt-4 divide-y divide-slate-100 text-sm">
-                    <div className="flex items-center justify-between py-2">
-                      <dt className="flex items-center gap-2 text-slate-700">
-                        <SendIcon index={0} done={state === "sent" ? 3 : 1} />
-                        Summary tab
-                      </dt>
-                      <dd className="num">7 rows</dd>
-                    </div>
-                    <div className="flex items-center justify-between py-2">
-                      <dt className="flex items-center gap-2 text-slate-700">
-                        <SendIcon index={1} done={state === "sent" ? 3 : 1} />
-                        Receipts tab
-                      </dt>
-                      <dd className="num">3 rows</dd>
-                    </div>
-                    <div className="flex items-center justify-between py-2">
-                      <dt className="flex items-center gap-2 text-slate-700">
-                        <SendIcon index={2} done={state === "sent" ? 3 : 1} />
-                        Reimbursements tab
-                      </dt>
-                      <dd className="num">2 rows</dd>
-                    </div>
-                  </dl>
-                  {state === "sending" && (
-                    <Button className="mt-4 w-full" variant="primary" type="button" disabled>
-                      <Icon name="spin" className="size-4 animate-spin" />
-                      Sending
-                    </Button>
-                  )}
-                  {state === "sent" && (
-                    <div>
-                      <Button variant="primary" className="mt-4 w-full" asChild>
-                        <Link href="/event/paybacks">Next: reimbursements</Link>
-                      </Button>
-                      <div className="mt-3 flex items-center justify-between">
-                        <Button variant="link"><Icon name="link" className="size-4" />Open sheet</Button>
-                        <Button className="text-slate-600" variant="link"><Icon name="spin" className="size-4" />Send again</Button>
-                      </div>
-                    </div>
-                  )}
-                </div>
+              {on(state, "ready", "failed") && (
+                <Button variant="primary" className="mt-4 w-full" asChild>
+                  <Link href="/event/export?state=sending">Send to your sheet</Link>
+                </Button>
               )}
-              {state === "failed" && (
-                <div>
-                  <div className="note-red mt-4 note-ic">
-                    <Icon name="alert" className="size-4" />
-                    <p className="font-medium">2 of 3 tabs were sent.</p>
-                    <p className="mt-1">Google Sheets stopped at the Reimbursements tab. No rows were written twice.</p>
-                  </div>
+              {state === "sending" && (
+                <Button className="mt-4 w-full" variant="primary" type="button" disabled>
+                  <AutoAdvance to="/event/export?state=sent" />
+                  <Icon name="spin" className="size-4 animate-spin" />
+                  Sending
+                </Button>
+              )}
+              {state === "sent" && (
+                <>
                   <Button variant="primary" className="mt-4 w-full" asChild>
-                    <Link href="/event/export?state=sent">Send the Reimbursements tab</Link>
+                    <Link href="/event/paybacks">Next: reimbursements</Link>
                   </Button>
-                </div>
+                  <div className="mt-3 flex items-center justify-between">
+                    <Button variant="link" asChild>
+                      <a href={SAMPLE_SHEET} target="_blank" rel="noreferrer"><Icon name="link" className="size-4" />Open sheet</a>
+                    </Button>
+                    <Button className="text-slate-600" variant="link" asChild>
+                      <Link href="/event/export?state=sending"><Icon name="spin" className="size-4" />Update sheet</Link>
+                    </Button>
+                  </div>
+                </>
               )}
             </div>
           )}

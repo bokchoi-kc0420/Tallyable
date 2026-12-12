@@ -3,6 +3,7 @@ import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Icon } from "@/components/icon";
+import { AutoAdvance, PickPayer } from "@/components/sample/export-bits";
 import { StepBar } from "@/components/step-bar";
 import { on, STATUS_TEXT } from "@/lib/screens";
 
@@ -124,13 +125,13 @@ export function SampleAddReceipts({ state }: { state: string }) {
                       </td>
                       <td>
                         {state === "missing" && (
-                          <select className="rounded-ui border border-red-600 bg-white px-2 py-1.5 text-sm" aria-label="Payer" aria-invalid="true">
-                            <option>Select payer</option>
+                          <PickPayer to="/event/receipts?state=picked" className="rounded-ui border border-red-600 bg-white px-2 py-1.5 text-sm">
+                            <option value="" disabled>Select payer</option>
                             <option>Maya Patel</option>
                             <option>Jamie Chen</option>
                             <option>Club card (no reimbursement needed)</option>
                             <option>Add a person…</option>
-                          </select>
+                          </PickPayer>
                         )}
                         {on(state, "reading", "picked", "failed", "noai") && (
                           <select className="rounded-ui border border-slate-300 bg-white px-2 py-1.5 text-sm" aria-label="Payer">
@@ -440,10 +441,10 @@ export function SampleAddReceipts({ state }: { state: string }) {
               <Button variant="primary" type="button" disabled>Read receipts</Button>
             )}
             {on(state, "picked", "same") && (
-              <Button variant="primary" type="button">Read receipts</Button>
+              <Button variant="primary" asChild><Link href="/event/receipts?state=reading">Read receipts</Link></Button>
             )}
             {state === "reading" && (
-              <Button variant="primary" type="button" disabled>Check receipts</Button>
+              <Button variant="primary" type="button" disabled><AutoAdvance to="/event/check" />Check receipts</Button>
             )}
             {state === "failed" && (
               <Button variant="primary" asChild>
