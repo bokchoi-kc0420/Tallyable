@@ -37,23 +37,25 @@ export function VideoLink() {
           onClick={() => setOpen(false)}
           className="fixed inset-0 z-50 grid place-items-center bg-slate-900/55 p-6"
         >
-          <button
-            type="button"
-            aria-label="Close the video"
-            onClick={() => setOpen(false)}
-            className="absolute right-8 top-7 grid size-10 place-items-center rounded-full bg-white text-ink"
-          >
-            <Icon name="x" className="size-4" />
-          </button>
-          <video
-            onClick={(e) => e.stopPropagation()}
-            className="aspect-video w-full max-w-5xl rounded-ui bg-black shadow-float"
-            src="/demo/tallyable-demo.mp4"
-            poster="/demo/tallyable-demo-poster.jpg"
-            controls
-            autoPlay
-            playsInline
-          />
+          <div className="relative w-full max-w-5xl">
+            <button
+              type="button"
+              aria-label="Close the video"
+              onClick={() => setOpen(false)}
+              className="absolute -top-12 right-0 grid size-10 place-items-center rounded-full text-white transition-colors hover:bg-white/20 focus-visible:bg-white/20"
+            >
+              <Icon name="x" className="size-5" />
+            </button>
+            <video
+              onClick={(e) => e.stopPropagation()}
+              className="aspect-video w-full rounded-ui bg-black shadow-float"
+              src="/demo/tallyable-demo.mp4"
+              poster="/demo/tallyable-demo-poster.jpg"
+              controls
+              autoPlay
+              playsInline
+            />
+          </div>
         </div>
       )}
     </>
