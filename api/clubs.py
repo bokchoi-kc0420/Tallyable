@@ -41,7 +41,12 @@ def db() -> Database:
     uri = os.getenv("MONGODB_URI")
     if not uri:
         raise HTTPException(503, "The database is not set up on this server (MONGODB_URI).")
-    return MongoClient(uri, tz_aware=True).get_default_database("tallyable")
+    database = MongoClient(uri, tz_aware=True).get_default_database("tallyable")
+    # Every club and event lookup filters on these. create_index does nothing when the index already exists.
+    database.events.create_index("club_id")
+    database.clubs.create_index("editors")
+    database.clubs.create_index("viewers")
+    return database
 
 
 def user(x_tallyable_user: str = Header(default="")) -> str:

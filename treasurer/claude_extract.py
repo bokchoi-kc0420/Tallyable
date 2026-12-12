@@ -141,7 +141,7 @@ def _source(data: bytes, filename: str) -> dict:
 
 class ClaudeExtractor:
     def __init__(self, client: anthropic.Anthropic | None = None, model: str = MODEL, effort: str = EFFORT):
-        self._client = client or anthropic.Anthropic()
+        self._client = client or anthropic.Anthropic(timeout=90.0)
         self.model = model
         self.effort = effort
         self.usage: list[dict] = []  # per-receipt token counts
