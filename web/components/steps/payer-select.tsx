@@ -26,7 +26,7 @@ export function PayerSelect({ id, value, payers, invalid, onChange, onAdd }: Pro
   }
   return (
     <select id={id} aria-label="Payer" aria-invalid={invalid || undefined} value={value}
-      className={`rounded-ui border bg-white px-2 py-1.5 text-sm ${invalid ? "border-red-600" : "border-slate-300"}`}
+      className={`w-56 max-w-full rounded-ui border bg-white px-2 py-1.5 text-sm ${invalid ? "border-red-600" : "border-slate-300"}`}
       onChange={(e) => (e.target.value === ADD ? setAdding(true) : onChange(e.target.value))}>
       <option value="" disabled>Select payer</option>
       {payers.map((p) => <option key={p} value={p}>{p === CLUB_CARD ? "Club card (no reimbursement needed)" : p}</option>)}

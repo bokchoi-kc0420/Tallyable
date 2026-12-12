@@ -103,3 +103,14 @@ def test_combine_reads_two_receipts_again_as_one(api):
     one = api.post(f"/api/events/{eid}/receipts/combine", headers=ANA, json={"ids": ["R01", "R02"]}).json()
     assert (one["receipt_id"], one["payer"], one["image_file"]) == ("R01", "Maya", "R01.jpg + R03.jpg")
     assert [r["receipt_id"] for r in api.get(f"/api/events/{eid}", headers=ANA).json()["receipts"]] == ["R01"]
+
+
+def test_receipts_read_at_the_same_time_get_their_own_numbers(api):
+    from concurrent.futures import ThreadPoolExecutor
+    eid = new_event(api)
+    names = ["R01.jpg", "R02.jpg", "R03.jpg", "R04.jpg"]
+    with ThreadPoolExecutor(4) as pool:
+        done = list(pool.map(lambda n: read(api, eid, n), names))
+    assert [d.status_code for d in done] == [201] * 4
+    ids = [r["receipt_id"] for r in api.get(f"/api/events/{eid}", headers=ANA).json()["receipts"]]
+    assert sorted(ids) == ["R01", "R02", "R03", "R04"]

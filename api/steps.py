@@ -128,9 +128,21 @@ async def read_receipt(event_id: str, files: list[UploadFile] = File(...), payer
     event = _open(event_id, email)
     parts = [(f.filename or "receipt", await f.read()) for f in files]
     seen = {r["image_hash"]: r["receipt_id"] for r in event["receipts"] if r.get("image_hash")}
-    receipt, sha = _read(event, parts, _next_id(event["receipts"]), seen)
+    receipt, sha = _read(event, parts, "R00", seen)
     name = " + ".join(n for n, _ in parts)
-    return _add(event_id, receipt.model_copy(update={"payer": payer or None, "image_file": name, "image_hash": sha}))
+    receipt = receipt.model_copy(update={"payer": payer or None, "image_file": name, "image_hash": sha})
+    # Several reads run at once, so the number is picked now, from the receipts saved so far.
+    # The filter keeps a read that finished at the same moment from taking the same number.
+    for _ in range(5):
+        saved = _event(event_id, email, write=False)["receipts"]
+        if repeat := next((r["receipt_id"] for r in saved if r.get("image_hash") == sha), None):
+            raise HTTPException(409, f"This photo is already in this event as receipt {repeat}.")
+        doc = receipt.model_copy(update={"receipt_id": _next_id(saved)}).model_dump(mode="json")
+        taken = clubs.db().events.update_one({"_id": event_id, "receipts.receipt_id": {"$ne": doc["receipt_id"]}},
+                                             {"$push": {"receipts": doc}})
+        if taken.modified_count:
+            return doc
+    raise HTTPException(409, "Could not save this receipt. Try again.")
 
 
 class Combine(BaseModel):

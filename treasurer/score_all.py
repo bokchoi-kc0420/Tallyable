@@ -2,6 +2,7 @@
 
     python -m treasurer.score_all
     python -m treasurer.score_all --model claude-haiku-5-5
+    python -m treasurer.score_all --effort low
     python -m treasurer.score_all --budget 0.50
     python -m treasurer.score_all --set holdout   (unseen receipts: the honest score)
 
@@ -25,6 +26,7 @@ from .score import score
 def main(argv: list[str]) -> int:
     p = argparse.ArgumentParser()
     p.add_argument("--model", help="e.g. claude-haiku-5-5 (default: TALLYABLE_MODEL or claude-sonnet-5-5)")
+    p.add_argument("--effort", choices=["low", "medium", "high"], help="how much the model thinks (default medium)")
     p.add_argument("--budget", type=float, default=1.00, help="stop once the run has cost this many dollars")
     p.add_argument("--set", choices=["main", "holdout"], default="main",
                    help="main: fake_event/ (the prompt was tuned on it). holdout: receipts the prompt never saw")
@@ -37,6 +39,8 @@ def main(argv: list[str]) -> int:
         return 1
     if args.model:
         ex.model = args.model
+    if args.effort:
+        ex.effort = args.effort
 
     truth = {r.receipt_id: r for r in load_answer_key(key) if r.image_file}
     est = estimate(ex.model, len(truth))
