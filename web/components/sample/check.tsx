@@ -15,13 +15,13 @@ import { on, STATUS_TEXT } from "@/lib/screens";
 const SAMPLE_TOTAL_CENTS = 12650; // 60.00 + 45.00 + 21.50, as printed on the receipt
 const OTHER_ITEMS_CENTS = 10500;
 
-type Sample = { state: string; file: string; icon: string; store: string; date: string; payer: string; total: string; lines: [string, string, string][]; next: string };
+type Sample = { state: string; file: string; icon: string; store: string; date: string; payer: string; total: string; photo: string; lines: [string, string, string][]; next: string };
 const QUEUE: Sample[] = [
-  { state: "problem", file: "market.pdf", icon: "file", store: "Corner Market", date: "11/14/2026 4:42 PM", payer: "Maya Patel", total: "126.50", next: "drinks",
+  { state: "problem", file: "market.pdf", icon: "file", store: "Corner Market", date: "11/14/2026 4:42 PM", payer: "Maya Patel", total: "126.50", photo: "/sample/receipt-market.webp", next: "drinks",
     lines: [["Popcorn", "Food", "60.00"], ["Snack mix", "Food", "45.00"], ["Soft drinks", "Drink", "21.50"]] },
-  { state: "drinks", file: "drinks.jpg", icon: "photo", store: "Bev Mart", date: "11/14/2026 5:05 PM", payer: "Jamie Chen", total: "98.00", next: "clean",
+  { state: "drinks", file: "drinks.jpg", icon: "photo", store: "Bev Mart", date: "11/14/2026 5:05 PM", payer: "Jamie Chen", total: "98.00", photo: "/sample/receipt-drinks.webp", next: "clean",
     lines: [["Soda 24 pack", "Drink", "40.00"], ["Juice", "Drink", "20.00"], ["Bottled water", "Drink", "18.00"], ["Tax", "Tax and tip", "8.00"], ["Tip", "Tax and tip", "12.00"]] },
-  { state: "clean", file: "plates.png", icon: "photo", store: "Party Supply Co", date: "11/13/2026 6:10 PM", payer: "Club card", total: "24.00", next: "all",
+  { state: "clean", file: "plates.png", icon: "photo", store: "Party Supply Co", date: "11/13/2026 6:10 PM", payer: "Club card", total: "24.00", photo: "/sample/receipt-plates.webp", next: "all",
     lines: [["Paper plates", "Other", "14.00"], ["Napkins", "Other", "10.00"]] },
 ];
 const CATEGORIES = ["Food", "Drink", "Other", "Tax and tip"];
@@ -76,17 +76,11 @@ export function SampleCheckReceipts({ asked }: { asked: string }) {
           <div className="card flex flex-col p-4 lg:col-span-2">
             <p className="flex items-center gap-1.5 text-xs text-slate-600"><Icon name={rec.icon} className="size-4" />{rec.file}</p>
             <ReceiptViewer>
-              <div className="mx-auto w-60 bg-white p-5 font-mono text-xs leading-6 text-slate-700 shadow-card">
-                <p className="text-center font-semibold">{rec.store.toUpperCase()}</p>
-                <p className="text-center text-slate-500">{rec.date}</p>
-                <div className="mt-3 border-t border-dashed border-slate-300 pt-2">
-                  {rec.lines.map(([name, , price], n) => (
-                    <p key={name} className={`flex justify-between ${at === 0 && n === 2 && state === "problem" ? "bg-red-100" : at === 0 && n === 2 ? "bg-emerald-50" : ""}`}>
-                      <span>{name.toUpperCase()}</span><span>{price}</span>
-                    </p>
-                  ))}
-                </div>
-                <p className="mt-2 flex justify-between border-t border-dashed border-slate-300 pt-2 font-semibold"><span>TOTAL</span><span>{rec.total}</span></p>
+              <div className="relative mx-auto w-64">
+                <img src={rec.photo} alt={`${rec.store} receipt`} className="w-full drop-shadow-md" />
+                {at === 0 && (
+                  <span className={`absolute inset-x-[5%] top-[44.6%] h-[3.6%] rounded-sm ${state === "problem" ? "bg-red-500/20 ring-2 ring-red-500/60" : "bg-emerald-500/15 ring-2 ring-emerald-500/50"}`} />
+                )}
               </div>
             </ReceiptViewer>
           </div>
