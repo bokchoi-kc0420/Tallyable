@@ -25,6 +25,9 @@ const NAV = [
   { nav: "club", href: "/club", icon: "sliders", label: "Club details" },
 ];
 
+// The demo has no club behind it, so Overview, Events, Members and Club details would send testers to sign-in.
+const DEMO_NAV = [{ nav: "sample", href: "/sample", icon: "home", label: "Sample event" }];
+
 export function Sidebar({ user, clubs, club, open }: MenuData) {
   const path = usePathname();
   const screen = screenAt(path);
@@ -66,7 +69,7 @@ export function Sidebar({ user, clubs, club, open }: MenuData) {
         </details>
 
         <ul className="mt-6 space-y-1">
-          {NAV.map((n) => (
+          {(user ? NAV : DEMO_NAV).map((n) => (
             <li key={n.label}>
               <Link href={n.href} className="nav-link" aria-current={n.nav === current ? "page" : undefined}>
                 <Icon name={n.icon} className="size-5" />{n.label}
