@@ -2,7 +2,8 @@ import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Icon } from "@/components/icon";
-import { clubOrSetup } from "@/lib/api";
+import { DeleteEvent } from "@/components/delete-event";
+import { canEdit, clubOrSetup, me } from "@/lib/api";
 import { nextFor } from "@/lib/events";
 import { day, money } from "@/lib/format";
 import { schoolYear, shortYear } from "@/lib/year";
@@ -15,6 +16,7 @@ const tabClass = (on: boolean) =>
 export default async function Events({ searchParams }: Props) {
   const { club, summary } = await clubOrSetup();
   const tab = (await searchParams).tab ?? "all";
+  const editor = canEdit(club, (await me())!.email);
   const all = summary.events;
   const open = all.filter((e) => !e.finished);
   const done = all.filter((e) => e.finished);
@@ -44,7 +46,7 @@ export default async function Events({ searchParams }: Props) {
           <div className="card mt-6 overflow-x-auto">
             <table className="tbl">
               <thead>
-                <tr><th>Event</th><th>Date</th><th>Income</th><th>Net income</th><th>Amount owed</th><th>Status</th><th><span className="sr-only">Open</span></th></tr>
+                <tr><th>Event</th><th>Date</th><th>Income</th><th>Net income</th><th>Amount owed</th><th>Status</th><th><span className="sr-only">Open</span></th><th><span className="sr-only">Delete</span></th></tr>
               </thead>
               <tbody className="num">
                 {rows.map((e) => (
@@ -64,6 +66,7 @@ export default async function Events({ searchParams }: Props) {
                         <Link href={e.finished || e.locked ? `/event/closed?id=${e.id}` : nextFor(e).href}>{e.finished ? "View" : "Open"}</Link>
                       </Button>
                     </td>
+                    <td>{editor && !e.locked && <DeleteEvent icon id={e.id} name={e.name} receipts={e.receipts} sent={e.sent} />}</td>
                   </tr>
                 ))}
               </tbody>

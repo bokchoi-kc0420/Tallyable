@@ -11,7 +11,7 @@ export type Club = {
 };
 export type EventRow = {
   id: string; name: string; date: string; finished: boolean; locked: boolean; income: string; expenses: string;
-  net: string; receipts: number; checked: number; owed: string;
+  net: string; receipts: number; checked: number; owed: string; sent: boolean;
 };
 export type LineItem = {
   category: "Food" | "Drink" | "Other"; item: string; printed?: string | null; unit: number; price: string;

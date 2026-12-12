@@ -111,3 +111,15 @@ def test_delete_club_removes_its_events_and_photos_only(api):
     assert api.delete(f"/api/clubs/{club['id']}", headers=ANA).status_code == 204
     assert [c["name"] for c in api.get("/api/clubs", headers=ANA).json()] == ["Chess"]
     assert clubs.db().events.count_documents({}) == 1 and clubs.db().photos.count_documents({}) == 1
+
+
+def test_delete_event_removes_its_photos_but_keeps_ones_another_event_uses(api):
+    club = api.post("/api/clubs", headers=ANA, json={"name": "Film"}).json()["id"]
+    ids = [api.post(f"/api/clubs/{club}/events", headers=ANA, json={"name": n, "date": "2026-11-01"}).json()["id"] for n in "AB"]
+    for sha in ("one", "shared"):
+        clubs.db().photos.insert_one({"_id": f"{club}:{sha}", "data": b"x", "media_type": "image/png"})
+    for event_id, hashes in zip(ids, (["one", "shared"], ["shared"])):
+        clubs.db().events.update_one({"_id": event_id}, {"$set": {"receipts": [{"image_hash": h} for h in hashes]}})
+    assert api.delete(f"/api/events/{ids[0]}", headers=ANA).status_code == 204
+    assert clubs.db().photos.find_one({"_id": f"{club}:one"}) is None
+    assert clubs.db().photos.find_one({"_id": f"{club}:shared"})
