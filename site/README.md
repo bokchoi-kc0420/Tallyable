@@ -15,9 +15,9 @@ Buttons point at the new web app: "Try the demo" opens the sample club
 
 ## Online
 
-Live at https://bokchoi-kc0420.github.io/Tallyable/. `.github/workflows/pages.yml` rebuilds and
-publishes it on every merge to main that touches `site/`. Image and font paths are relative
-(`img/...`, not `/img/...`) so they work under the `/Tallyable/` sub-path.
+Live at https://tallyable.app (custom domain, `public/CNAME`). `.github/workflows/pages.yml` rebuilds and
+publishes it on every merge to main that touches `site/`. The site is served from the domain root, so
+image and font paths start with `/`. `public/sitemap.xml` and `robots.txt` go live with it.
 
 ## Pictures
 

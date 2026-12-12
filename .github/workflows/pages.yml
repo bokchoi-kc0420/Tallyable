@@ -34,8 +34,6 @@ jobs:
           cache-dependency-path: site/package-lock.json
       - run: npm ci
       - run: npm run build
-        env:
-          NEXT_BASE_PATH: /Tallyable
       - uses: actions/upload-pages-artifact@v3
         with:
           path: site/out

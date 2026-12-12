@@ -45,9 +45,9 @@ const CHECKS = [
 ];
 
 const PHASES = [
-  { img: "img/receipt.jpg", alt: "Photo of a Corner Market receipt", kicker: "Snap", title: "Snap the receipts", tags: [["event", "Event"], ["receipts", "Receipts"]] },
-  { img: "img/step-check.webp", alt: "Check screen with the receipt lines and a wrong amount in red", kicker: "Check", title: "Fix what's flagged", tags: [["check", "Check"], ["totals", "Totals"]] },
-  { img: "img/step-paybacks.webp", alt: "Reimbursements screen with what Maya and Jamie are owed", kicker: "Close out", title: "Send and pay back", tags: [["export", "Export"], ["pay", "Reimbursements"]] },
+  { img: "/img/receipt.jpg", alt: "Photo of a Corner Market receipt", kicker: "Snap", title: "Snap the receipts", tags: [["event", "Event"], ["receipts", "Receipts"]] },
+  { img: "/img/step-check.webp", alt: "Check screen with the receipt lines and a wrong amount in red", kicker: "Check", title: "Fix what's flagged", tags: [["check", "Check"], ["totals", "Totals"]] },
+  { img: "/img/step-paybacks.webp", alt: "Reimbursements screen with what Maya and Jamie are owed", kicker: "Close out", title: "Send and pay back", tags: [["export", "Export"], ["pay", "Reimbursements"]] },
 ] as const;
 
 const BEFORE_AFTER = [
@@ -65,9 +65,29 @@ const FAQ = [
   ["What does it cost?", "It's free. Right now it's invite-only while I test it with a few clubs, though anyone can try the demo."],
 ];
 
+const JSON_LD = {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "SoftwareApplication",
+      name: "Tallyable",
+      url: "https://tallyable.app",
+      applicationCategory: "FinanceApplication",
+      operatingSystem: "Web",
+      description: "Reads club receipts, checks the math, flags duplicates, and shows who is owed.",
+      offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
+    },
+    {
+      "@type": "FAQPage",
+      mainEntity: FAQ.map(([q, a]) => ({ "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: a } })),
+    },
+  ],
+};
+
 export default function Home() {
   return (
     <>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(JSON_LD) }} />
       <nav>
         <div className="w">
           <a className="brand" href="#top"><Logo />Tallyable</a>
@@ -90,7 +110,7 @@ export default function Home() {
             </div>
             <div className="shot">
               <div className="bar"><i /><i /><i /></div>
-              <img src="img/hero.webp" width={1440} height={830} alt="Tallyable Check screen: a Corner Market receipt is $1.00 short and the wrong line is marked" />
+              <img src="/img/hero.webp" fetchPriority="high" width={1440} height={830} alt="Tallyable Check screen: a Corner Market receipt is $1.00 short and the wrong line is marked" />
             </div>
           </div>
         </div>
