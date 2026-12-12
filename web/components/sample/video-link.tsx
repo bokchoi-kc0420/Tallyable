@@ -37,12 +37,12 @@ export function VideoLink() {
           onClick={() => setOpen(false)}
           className="fixed inset-0 z-50 grid place-items-center bg-slate-900/55 p-6"
         >
-          <div className="relative w-full max-w-5xl">
+          <div className="group relative w-full max-w-5xl">
             <button
               type="button"
               aria-label="Close the video"
               onClick={() => setOpen(false)}
-              className="absolute -top-12 right-0 grid size-10 place-items-center rounded-full text-white transition-colors hover:bg-white/20 focus-visible:bg-white/20"
+              className="absolute right-3 top-3 z-10 grid size-10 place-items-center rounded-full bg-black/55 text-white opacity-0 transition hover:bg-black/80 focus-visible:opacity-100 group-hover:opacity-100 [@media(hover:none)]:opacity-100"
             >
               <Icon name="x" className="size-5" />
             </button>
