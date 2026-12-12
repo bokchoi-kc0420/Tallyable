@@ -160,8 +160,11 @@ def list_events(club_id: str, email: str = Depends(user)) -> list[dict]:
 @router.get("/clubs/{club_id}/summary")
 def summary(club_id: str, email: str = Depends(user)) -> dict:
     club = _club(club_id, email, write=False)
-    events = [(e.pop("_id"), EventIn(**e)) for e in db().events.find({"club_id": club_id}, {"club_id": 0})]
-    return club_summary(club.get("start_balance"), events, date.today())
+    docs = list(db().events.find({"club_id": club_id}, {"club_id": 0}))
+    sent = {e["_id"] for e in docs if e.get("sent_at")}
+    events = [(e.pop("_id"), EventIn(**e)) for e in docs]
+    result = club_summary(club.get("start_balance"), events, date.today())
+    return {**result, "events": [{**row, "sent": row["id"] in sent} for row in result["events"]]}
 
 
 @router.post("/clubs/{club_id}/events", status_code=201)
@@ -186,8 +189,12 @@ def update_event(event_id: str, body: EventIn, email: str = Depends(user)) -> di
 
 @router.delete("/events/{event_id}", status_code=204)
 def delete_event(event_id: str, email: str = Depends(user)) -> Response:
-    _event(event_id, email)
+    event = _event(event_id, email)
     db().events.delete_one({"_id": event_id})
+    # A photo is kept once per club, so keep any that another event still uses.
+    used = {r.get("image_hash") for e in db().events.find({"club_id": event["club_id"]}) for r in e.get("receipts", [])}
+    gone = {r["image_hash"] for r in event.get("receipts", []) if r.get("image_hash")} - used
+    db().photos.delete_many({"_id": {"$in": [f"{event['club_id']}:{sha}" for sha in gone]}})
     return Response(status_code=204)
 
 

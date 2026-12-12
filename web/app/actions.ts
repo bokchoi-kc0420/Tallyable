@@ -70,3 +70,10 @@ export async function deleteClub(id: string) {
   revalidatePath("/", "layout");
   redirect("/overview");
 }
+
+/** Deletes one event with its receipt photos, then goes back to the events list. */
+export async function deleteEvent(id: string) {
+  await api(`/events/${id}`, { method: "DELETE" });
+  revalidatePath("/", "layout");
+  redirect("/events");
+}
