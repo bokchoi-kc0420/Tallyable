@@ -45,6 +45,6 @@ export const STATUS_TEXT: Record<string, Record<string, string>> = {
   "add-receipts": { nofiles: "No receipts yet", missing: "1 receipt needs a payer", picked: "3 receipts ready to read", reading: "Reading 2 of 3 receipts", failed: "1 receipt could not be read", noai: "3 receipts to type in" },
   "check-receipts": { problem: "0 of 3 checked", fixed: "0 of 3 checked", drinks: "1 of 3 checked", clean: "2 of 3 checked", dup: "2 receipts may be the same", all: `3 of 3 checked, ${OWED}`, none: "No receipts yet" },
   money: { all: `3 of 3 checked, ${OWED}` },
-  books: { nosheet: `Not in your sheet yet, ${OWED}`, ready: `Not in your sheet yet, ${OWED}`, sending: "Sending to your sheet", sent: `In your sheet, ${OWED}`, failed: "Reimbursements tab not sent yet" },
+  books: { nosheet: `Not in your sheet yet, ${OWED}`, ready: `Not in your sheet yet, ${OWED}`, sending: "Sending to your sheet", sent: `In your sheet, ${OWED}`, failed: "Sending stopped partway" },
   settle: { all: "" },
 };

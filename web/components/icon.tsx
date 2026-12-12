@@ -58,10 +58,3 @@ export function Icon({ name, className }: { name: string; className?: string }) 
     </svg>
   );
 }
-
-/** Per-tab progress icon on the Export screen: done tabs get a check, the next one spins. */
-export function SendIcon({ index, done }: { index: number; done: number }) {
-  if (index < done) return <Icon name="check-circle" className="size-4 text-emerald-600" />;
-  if (index === done) return <Icon name="spin" className="size-4 animate-spin text-accent" />;
-  return <Icon name="clock" className="size-4 text-slate-400" />;
-}
