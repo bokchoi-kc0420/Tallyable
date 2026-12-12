@@ -40,6 +40,14 @@ export default async function SampleGuide({ searchParams }: PageProps) {
               <dd className="num mt-1 text-lg font-semibold text-slate-400">?</dd>
             </div>
           </dl>
+          <video
+            className="card mt-6 aspect-video w-full"
+            src="/demo/tallyable-demo.mp4"
+            poster="/demo/tallyable-demo-poster.jpg"
+            controls
+            preload="metadata"
+            playsInline
+          />
         </div>
         {state === "guide" && (
           <div>
