@@ -5,6 +5,13 @@ import { Icon } from "@/components/icon";
 export function VideoLink() {
   const [open, setOpen] = useState(false);
 
+  // Open once on a visitor's first demo visit, so the video is not missed.
+  useEffect(() => {
+    if (localStorage.getItem("demo-video-seen")) return;
+    localStorage.setItem("demo-video-seen", "1");
+    setOpen(true);
+  }, []);
+
   useEffect(() => {
     if (!open) return;
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
