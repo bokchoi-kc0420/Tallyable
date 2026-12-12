@@ -11,7 +11,8 @@ import { money } from "@/lib/format";
 
 type Open = { who: string; left: number };
 
-export function PaybackForm({ eventId, open, today }: { eventId: string; open: Open[]; today: string }) {
+/** With an event id it saves the payment. Without one (the sample club) it only goes to `next`. */
+export function PaybackForm({ eventId, open, today = "", next = "" }: { eventId?: string; open: Open[]; today?: string; next?: string }) {
   const router = useRouter();
   const [who, setWho] = useState(open[0]?.who ?? "");
   const [amount, setAmount] = useState(open[0] ? open[0].left.toFixed(2) : "");
@@ -23,6 +24,7 @@ export function PaybackForm({ eventId, open, today }: { eventId: string; open: O
   const wrong = c === null || c <= 0 || c > Math.round(left * 100);
 
   async function save() {
+    if (!eventId) return router.push(next);
     setBusy(true);
     setError("");
     const done = await addPayback(eventId, { payer: who, amount: fromCents(c!), method, date: today, note: "" });

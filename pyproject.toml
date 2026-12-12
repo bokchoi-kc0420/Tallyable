@@ -1,0 +1,20 @@
+# Only for the Vercel API project (api/). Vercel reads this file before requirements.txt.
+# requirements.txt stays the full list (Streamlit app, tests); it pulls in streamlit, pandas, pyarrow and more,
+# which made the API bundle 457 MB and ran the function out of disk space.
+[project]
+name = "tallyable-api"
+version = "0.1.0"
+requires-python = ">=3.12"
+dependencies = [
+    "fastapi>=0.115",
+    "pydantic>=2.6",
+    "python-multipart>=0.0.9",
+    "pymongo>=4.8",
+    "anthropic>=2.4",
+    "python-dotenv>=1.0",
+    "gspread>=6.0",
+    "openpyxl>=3.1",
+    "pillow>=10.0",
+    "pillow-heif>=1.0",
+    "pypdfium2>=4.0",
+]
