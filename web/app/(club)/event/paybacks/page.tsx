@@ -72,7 +72,7 @@ export default async function Settle({ searchParams }: PageProps) {
           )}
         </div>
         <div className="space-y-4">
-          {loaded.editable && open.length > 0 && <PaybackForm eventId={id} open={open} today={new Date().toLocaleDateString("en-CA")} />}
+          {loaded.editable && open.length > 0 && <PaybackForm key={open.map((o) => `${o.who}${o.left}`).join()} eventId={id} open={open} today={new Date().toLocaleDateString("en-CA")} />}
           {canChange && open.length > 0 && (
             <form action={finish} className="card p-5">
               <h2 className="h2">Haven&apos;t paid everyone yet?</h2>

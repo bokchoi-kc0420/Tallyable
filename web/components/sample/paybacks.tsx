@@ -1,9 +1,8 @@
 // Sample data for this step (no event picked), one state at a time.
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import { Icon } from "@/components/icon";
-import { RecordPayment } from "@/components/sample/export-bits";
+import { PaybackForm } from "@/components/steps/paybacks";
 import { StepBar } from "@/components/step-bar";
 import { on, STATUS_TEXT } from "@/lib/screens";
 
@@ -160,23 +159,11 @@ export function SampleSettle({ state }: { state: string }) {
         </div>
         <div className="space-y-4">
           {on(state, "owed", "part") && (
-            <form className="card space-y-4 p-5">
-              <h2 className="h2">Record a payment</h2>
-              <div>
-                <label className="label" htmlFor="pay-who">Paid to</label>
-                <select className="input" id="pay-who">
-                  <option>Jamie Chen ($98.00 remaining)</option>
-                  {state === "owed" && (
-                    <option>Maya Patel ($126.50 remaining)</option>
-                  )}
-                  {state === "part" && (
-                    <option>Maya Patel ($66.50 remaining)</option>
-                  )}
-                </select>
-              </div>
-              <RecordPayment to={`/event/paybacks?state=${state === "owed" ? "part" : "paid"}`} />
-              <p className="text-xs text-slate-600">For tracking only.</p>
-            </form>
+            <PaybackForm
+              key={state}
+              open={[{ who: "Jamie Chen", left: 98 }, { who: "Maya Patel", left: state === "owed" ? 126.5 : 66.5 }]}
+              next={`/event/paybacks?state=${state === "owed" ? "part" : "paid"}`}
+            />
           )}
           {on(state, "owed", "part") && (
             <div className="card p-5">

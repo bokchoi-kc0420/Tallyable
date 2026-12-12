@@ -35,28 +35,3 @@ export function PickPayer({ to, className, children }: { to: string; className: 
 }
 
 /** Amount, method and Record payment for the sample: the button stays off until the amount is above zero. */
-export function RecordPayment({ to }: { to: string }) {
-  const router = useRouter();
-  const [amount, setAmount] = useState("98.00");
-  const ok = Number(amount.replace(/[$,\s]/g, "")) > 0;
-  return (
-    <>
-      <div className="grid grid-cols-2 gap-3">
-        <div>
-          <label className="label" htmlFor="pay-amt">Amount sent</label>
-          <Input className={`num ${ok ? "" : "input-error"}`} id="pay-amt" value={amount} inputMode="decimal" onChange={(e) => setAmount(e.target.value)} aria-invalid={!ok} />
-        </div>
-        <div>
-          <label className="label" htmlFor="pay-how">Paid with</label>
-          <select className="input" id="pay-how">
-            <option>Zelle</option>
-            <option>Venmo</option>
-            <option>Cash</option>
-            <option>Check</option>
-          </select>
-        </div>
-      </div>
-      <Button variant="primary" className="w-full" type="button" disabled={!ok} onClick={() => router.push(to)}>Record payment</Button>
-    </>
-  );
-}
