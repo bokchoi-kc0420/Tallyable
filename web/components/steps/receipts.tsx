@@ -1,5 +1,5 @@
 "use client";
-// Add receipts: each file is read the moment it is added, one at a time, and stays in the list with its status.
+// Add receipts: each file is read the moment it is added, a few at a time, and stays in the list with its status.
 // Receipts with the same store and date may be one order: combine reads them again as one.
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -14,6 +14,7 @@ import { at, CLUB_CARD, decided, payerOptions } from "@/lib/event-steps";
 import { money } from "@/lib/format";
 import { groupKey, sameOrders } from "@/lib/same-order";
 
+const AT_ONCE = 4; // reads at the same time
 type Pending = { key: string; file: File; payer: string; error?: string; reading?: boolean; doneId?: string };
 let counter = 0;
 
@@ -25,7 +26,7 @@ export function ReceiptsStep({ event }: { event: EventDoc }) {
   const [payers, setPayers] = useState(payerOptions(event));
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
-  const running = useRef(false);
+  const running = useRef(new Set<string>());
 
   const read = event.receipts;
   const ids = new Set(read.map((r) => r.receipt_id));
@@ -42,21 +43,23 @@ export function ReceiptsStep({ event }: { event: EventDoc }) {
     setPending((all) => all.filter((p) => !(p.doneId && ids.has(p.doneId))));
   }, [event.receipts]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  // Read the next file in line. One at a time: each read is one call, under the host's time limit.
+  // Start reads while fewer than AT_ONCE run. Each read is its own call, under the host's time limit.
   useEffect(() => {
-    const next = queue[0];
-    if (!next || running.current) return;
-    running.current = true;
-    setRow(next.key, { reading: true });
-    const form = new FormData();
-    form.append("files", next.file);
-    form.append("payer", next.payer);
-    readReceipt(event.id, form).then((done) => {
-      running.current = false;
-      setRow(next.key, done.ok ? { reading: false, doneId: done.data.receipt_id } : { reading: false, error: done.error });
-      router.refresh();
-    });
-  }, [queue[0]?.key]); // eslint-disable-line react-hooks/exhaustive-deps
+    for (const next of queue) {
+      if (running.current.size >= AT_ONCE) return;
+      if (running.current.has(next.key)) continue;
+      running.current.add(next.key);
+      setRow(next.key, { reading: true });
+      const form = new FormData();
+      form.append("files", next.file);
+      form.append("payer", next.payer);
+      readReceipt(event.id, form).then((done) => {
+        running.current.delete(next.key);
+        setRow(next.key, done.ok ? { reading: false, doneId: done.data.receipt_id } : { reading: false, error: done.error });
+        router.refresh();
+      });
+    }
+  }, [queue.map((p) => p.key).join()]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const addPayer = async (name: string) => {
     const next = [...payers.filter((p) => p !== CLUB_CARD), name, CLUB_CARD];
@@ -217,7 +220,7 @@ function ReadRow({ r, eventId, tint, payers, picked, busy, setPicked, addPayer, 
             onChange={() => setPicked(on ? picked.filter((k) => k !== r.receipt_id) : [...picked, r.receipt_id])} />
         )}
       </td>
-      <td className="font-medium">
+      <td className="max-w-xs truncate font-medium">
         <Link className="hover:underline" href={at("/event/check", eventId, `&r=${r.receipt_id}`)}>{r.place || "Added manually"}</Link>
         <span className="mt-0.5 block text-xs font-normal text-slate-600">{r.image_file ?? "No photo"}</span>
       </td>

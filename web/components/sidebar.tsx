@@ -10,7 +10,7 @@ import { SignOutDialog } from "@/components/sign-out-dialog";
 import { initials } from "@/lib/format";
 import { STEPS, screenAt } from "@/lib/screens";
 
-export type OpenEvent = { name: string; step: number; href: string; button: string };
+export type OpenEvent = { name: string; step: number; href: string };
 export type MenuData = {
   user: { name: string; email: string; admin?: boolean } | null;
   clubs: { id: string; name: string }[];
@@ -89,10 +89,7 @@ export function Sidebar({ user, clubs, club, open }: MenuData) {
                     <i key={label} className={`h-1.5 flex-1 rounded-full ${i + 1 < e.step ? "bg-ink" : i + 1 === e.step ? "bg-accent" : "bg-slate-200"}`} />
                   ))}
                 </span>
-                <span className="flex items-center justify-between gap-2 text-xs font-semibold text-accent">
-                  <span>Step {e.step}: {STEPS[e.step - 1]}</span>
-                  <span className="inline-flex items-center gap-1">{e.button}<Icon name="arrow-right" className="size-3.5" /></span>
-                </span>
+                <span className="block text-xs font-semibold text-accent">Step {e.step}: {STEPS[e.step - 1]}</span>
               </Link>
             ))}
           </div>
