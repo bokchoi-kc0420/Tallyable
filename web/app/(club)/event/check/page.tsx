@@ -11,10 +11,9 @@ import { pickState, type PageProps } from "@/lib/screens";
 export default async function CheckReceipts({ searchParams }: PageProps) {
   const { id, state, r: asked } = await searchParams;
   if (!id) return <SampleCheckReceipts asked={pickState("check-receipts", state)} />;
-  const loaded = await loadEvent(id);
+  const [loaded, checks] = await Promise.all([loadEvent(id), api<Checks>(`/events/${id}/checks`)]);
   const { event, club } = loaded;
   const receipts = event.receipts;
-  const checks = await api<Checks>(`/events/${id}/checks`);
   const n = asked ? receipts.findIndex((r) => r.receipt_id === asked) : receipts.findIndex((r) => !decided(r));
   const receipt = receipts[n];
   const nextOpen = receipts.slice(n + 1).concat(receipts.slice(0, Math.max(n, 0))).find((r) => !decided(r));
