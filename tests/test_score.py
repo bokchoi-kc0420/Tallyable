@@ -54,3 +54,11 @@ def test_food_vs_drink_mixup_does_not_count_against_funder_split():
     other = t.model_copy(update={"items": [t.items[0].model_copy(update={"category": "Other"})]})
     assert score({"R03": drink}, {"R03": t}).food_side_accuracy == 1.0
     assert score({"R03": other}, {"R03": t}).food_side_accuracy == 0.0
+
+
+def test_pack_wording_and_punctuation_do_not_count_as_item_misses():
+    first = R03.items[0]
+    drafted = first.model_copy(update={"item": "Water, 24 pack"})
+    truth = R03.model_copy(update={"items": [first.model_copy(update={"item": "Water 24pk"}), *R03.items[1:]]})
+    draft = R03.model_copy(update={"items": [drafted, *R03.items[1:]]})
+    assert score({"R03": draft}, {"R03": truth}).misses == []

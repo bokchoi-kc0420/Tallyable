@@ -118,7 +118,7 @@ def test_delete_event_removes_its_photos_but_keeps_ones_another_event_uses(api):
     ids = [api.post(f"/api/clubs/{club}/events", headers=ANA, json={"name": n, "date": "2026-11-01"}).json()["id"] for n in "AB"]
     for sha in ("one", "shared"):
         clubs.db().photos.insert_one({"_id": f"{club}:{sha}", "data": b"x", "media_type": "image/png"})
-    for event_id, hashes in zip(ids, (["one", "shared"], ["shared"])):
+    for event_id, hashes in zip(ids, (["one", "shared"], ["shared"]), strict=True):
         clubs.db().events.update_one({"_id": event_id}, {"$set": {"receipts": [{"image_hash": h} for h in hashes]}})
     assert api.delete(f"/api/events/{ids[0]}", headers=ANA).status_code == 204
     assert clubs.db().photos.find_one({"_id": f"{club}:one"}) is None
