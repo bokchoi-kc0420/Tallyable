@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { Icon } from "@/components/icon";
+import { VideoLink } from "@/components/sample/video-link";
 import { pickState, type PageProps } from "@/lib/screens";
 
 export default async function SampleGuide({ searchParams }: PageProps) {
@@ -63,6 +64,7 @@ export default async function SampleGuide({ searchParams }: PageProps) {
                   <Link href="/sample?state=skipped">Skip the guide</Link>
                 </Button>
               </div>
+              <VideoLink />
             </div>
           </div>
         )}
