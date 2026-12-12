@@ -45,7 +45,7 @@ export default async function FirstVisit({ searchParams }: Props) {
           </div>
           <div className="card overflow-hidden" aria-label="Example: a receipt and what the app read from it">
             <div className="grid grid-cols-[170px_auto_1fr] items-start gap-3 p-5">
-              <img src="/receipt-corner-market.png" alt="A Corner Market receipt" className="w-[170px] self-start drop-shadow-md" />
+              <img src="/receipt-corner-market.png" alt="A Corner Market receipt" className="w-[170px] self-center drop-shadow-md" />
               <Icon name="arrow-right" className="size-5 self-center text-slate-400" />
               <div>
                 <p className="text-xs font-medium tracking-wide text-slate-500 uppercase">Scanned from receipt</p>
