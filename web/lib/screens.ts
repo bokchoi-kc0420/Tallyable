@@ -18,7 +18,7 @@ export const SCREENS: Screen[] = [
   s("add-receipts", "6. Add receipts", "/event/receipts", "missing:Files added, payer missing|picked:All payers chosen|nofiles:No files yet|reading:Reading|failed:Some files failed|noai:Not allowed to use AI reading|same:Possible same order", { step: 2, sample: true }),
   s("check-receipts", "7. Check receipts", "/event/check", "problem:Receipt with a problem|fixed:Problem fixed|drinks:Clean receipt (drinks)|clean:Clean receipt (plates)|dup:Possible duplicate|all:All checked|none:Nothing to check", { step: 3, sample: true }),
   s("money", "8. Event totals", "/event/totals", "totals:Totals shown|noincome:No income yet|wrong:Wrong amount typed", { step: 4, sample: true }),
-  s("books", "9. Export", "/event/export", "nosheet:No sheet connected|ready:Ready to send|sending:Sending|sent:Sent|failed:Send failed partway", { step: 5, sample: true }),
+  s("books", "9. Export", "/event/export", "ready:Ready to send|nosheet:No sheet connected|sending:Sending|sent:Sent|failed:Send failed partway", { step: 5, sample: true }),
   s("settle", "10. Reimbursements", "/event/paybacks", "owed:People still owed|part:Part paid|paid:Everyone paid", { step: 6, sample: true }),
   s("closed", "11. Event closed", "/event/closed", "done:Closed, all done|open:Closed, items still open|locked:Locked (last school year)", { sample: true }),
   s("past-events", "12. Past events", "/events", "all:All events|open:Open events|finished:Finished events|none:No past events", { nav: "events" }),

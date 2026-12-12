@@ -7,6 +7,9 @@ import { ConnectSheet, AutoAdvance } from "@/components/sample/export-bits";
 import { DownloadCard } from "@/components/steps/download";
 import { on, STATUS_TEXT } from "@/lib/screens";
 
+// View-only copy of what the export writes: Summary, Receipts and Reimbursements tabs.
+const SAMPLE_SHEET = "https://docs.google.com/spreadsheets/d/12C0ZmGx4S_df3_IkILYQhmZpOJCbUMJ1IE5SKnpnoXg/edit?usp=sharing";
+
 export function SampleBooks({ state }: { state: string }) {
   const STATUS = STATUS_TEXT["books"];
   return (
@@ -180,7 +183,9 @@ export function SampleBooks({ state }: { state: string }) {
                         <Link href="/event/paybacks">Next: reimbursements</Link>
                       </Button>
                       <div className="mt-3 flex items-center justify-between">
-                        <Button variant="link"><Icon name="link" className="size-4" />Open sheet</Button>
+                        <Button variant="link" asChild>
+                          <a href={SAMPLE_SHEET} target="_blank" rel="noreferrer"><Icon name="link" className="size-4" />Open sheet</a>
+                        </Button>
                         <Button className="text-slate-600" variant="link"><Icon name="spin" className="size-4" />Update sheet</Button>
                       </div>
                     </div>
