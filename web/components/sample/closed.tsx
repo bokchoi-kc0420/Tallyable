@@ -122,16 +122,22 @@ export function SampleClosed({ state }: { state: string }) {
         </div>
       </dl>
       <div className="mt-6 flex flex-wrap items-center justify-end gap-3">
-        <Button variant="secondary" asChild>
-          {state === "locked" ? (
-            <Link href="/events">Back to past events</Link>
-          ) : (
-            <Link href={state === "done" ? "/overview?state=done" : "/overview?state=progress"}>Back to club overview</Link>
-          )}
-        </Button>
-        {state === "done" && (
-          <Button variant="primary" asChild>
-            <Link href="/event/start">Start the next event</Link>
+        {state === "done" ? (
+          <>
+            <Button variant="secondary" asChild>
+              <Link href="/sample">Start the demo again</Link>
+            </Button>
+            <Button variant="primary" asChild>
+              <Link href="/overview?state=done">Back to main menu</Link>
+            </Button>
+          </>
+        ) : (
+          <Button variant="secondary" asChild>
+            {state === "locked" ? (
+              <Link href="/events">Back to past events</Link>
+            ) : (
+              <Link href="/overview?state=progress">Back to club overview</Link>
+            )}
           </Button>
         )}
       </div>
