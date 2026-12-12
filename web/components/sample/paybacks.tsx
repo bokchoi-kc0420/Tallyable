@@ -3,6 +3,7 @@ import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Icon } from "@/components/icon";
+import { RecordPayment } from "@/components/sample/export-bits";
 import { StepBar } from "@/components/step-bar";
 import { on, STATUS_TEXT } from "@/lib/screens";
 
@@ -173,31 +174,7 @@ export function SampleSettle({ state }: { state: string }) {
                   )}
                 </select>
               </div>
-              <div className="grid grid-cols-2 gap-3">
-                <div>
-                  <label className="label" htmlFor="pay-amt">Amount sent</label>
-                  <Input className="num" id="pay-amt" defaultValue="98.00" />
-                </div>
-                <div>
-                  <label className="label" htmlFor="pay-how">Paid with</label>
-                  <select className="input" id="pay-how">
-                    <option>Zelle</option>
-                    <option>Venmo</option>
-                    <option>Cash</option>
-                    <option>Check</option>
-                  </select>
-                </div>
-              </div>
-              {state === "part" && (
-                <Button variant="primary" className="w-full" asChild>
-                  <Link href="/event/paybacks?state=paid">Record payment</Link>
-                </Button>
-              )}
-              {state === "owed" && (
-                <Button variant="primary" className="w-full" asChild>
-                  <Link href="/event/paybacks?state=part">Record payment</Link>
-                </Button>
-              )}
+              <RecordPayment to={`/event/paybacks?state=${state === "owed" ? "part" : "paid"}`} />
               <p className="text-xs text-slate-600">For tracking only.</p>
             </form>
           )}
