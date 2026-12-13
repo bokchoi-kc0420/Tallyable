@@ -19,6 +19,7 @@ from pydantic import BaseModel
 
 from api import clubs
 from api.clubs import MAX_PHOTO, EventIn, Payback, _club, _event, _out, user
+from api.spend import charge_read
 from api.summary import by_category, event_numbers
 from treasurer.checks import can_approve, run_checks
 from treasurer.ledger_view import school_year
@@ -81,11 +82,13 @@ def _info(event: dict, club: dict) -> EventInfo:
                      Decimal(start) if start is not None else None)
 
 
-def _read(event: dict, parts: list[tuple[str, bytes]], rid: str, seen: dict) -> tuple[Receipt, str]:
+def _read(event: dict, parts: list[tuple[str, bytes]], rid: str, seen: dict, email: str) -> tuple[Receipt, str]:
     """Read one receipt from its files and keep the photo. Returns the receipt and the photo's id."""
     if sum(len(data) for _, data in parts) > MAX_PHOTO:
         raise HTTPException(413, "These files are over 15 MB. Export just the receipt page and try again.")
-    extractor, _ = make_extractor()
+    extractor, reader = make_extractor()
+    if reader == "claude":
+        charge_read(email)
     photo, receipt, problem, repeat = read_one(extractor, parts, event["_id"], rid, seen, date.fromisoformat(event["date"]))
     if repeat:
         raise HTTPException(409, f"This photo is already in this event as receipt {repeat}.")
@@ -128,7 +131,7 @@ async def read_receipt(event_id: str, files: list[UploadFile] = File(...), payer
     event = _open(event_id, email)
     parts = [(f.filename or "receipt", await f.read()) for f in files]
     seen = {r["image_hash"]: r["receipt_id"] for r in event["receipts"] if r.get("image_hash")}
-    receipt, sha = _read(event, parts, "R00", seen)
+    receipt, sha = _read(event, parts, "R00", seen, email)
     name = " + ".join(n for n, _ in parts)
     receipt = receipt.model_copy(update={"payer": payer or None, "image_file": name, "image_hash": sha})
     # Several reads run at once, so the number is picked now, from the receipts saved so far.
@@ -164,7 +167,7 @@ def combine(event_id: str, body: Combine, email: str = Depends(user)) -> dict:
             raise HTTPException(409, f"{r['place'] or r['receipt_id']} has no photo, so it can't be combined.")
         parts.append((r["image_file"] or "receipt.jpg", bytes(found["data"])))
     first = picked[0]
-    receipt, sha = _read(event, parts, first["receipt_id"], {})
+    receipt, sha = _read(event, parts, first["receipt_id"], {}, email)
     doc = receipt.model_copy(update={"payer": first.get("payer"), "image_hash": sha,
                                      "image_file": " + ".join(n for n, _ in parts)}).model_dump(mode="json")
     others = [r["receipt_id"] for r in picked[1:]]

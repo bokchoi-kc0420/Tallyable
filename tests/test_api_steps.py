@@ -114,3 +114,26 @@ def test_receipts_read_at_the_same_time_get_their_own_numbers(api):
     assert [d.status_code for d in done] == [201] * 4
     ids = [r["receipt_id"] for r in api.get(f"/api/events/{eid}", headers=ANA).json()["receipts"]]
     assert sorted(ids) == ["R01", "R02", "R03", "R04"]
+
+
+def test_daily_read_caps_stop_paid_reads(api, monkeypatch):
+    from api import steps
+    from treasurer.reader import make_extractor
+    monkeypatch.setattr(steps, "make_extractor", lambda: (make_extractor(True)[0], "claude"))  # pretend the paid reader
+    monkeypatch.setenv("READS_PER_ACCOUNT_DAILY", "2")
+    monkeypatch.setenv("READS_GLOBAL_DAILY", "3")
+    eid = new_event(api)
+    assert [read(api, eid, n).status_code for n in ("R01.jpg", "R02.jpg")] == [201, 201]
+    third = read(api, eid, "R03.jpg")
+    assert third.status_code == 429 and "your receipt reads for today" in third.json()["detail"]
+    other = {"X-Tallyable-Key": KEY, "X-Tallyable-User": "bo@school.edu"}
+    club = api.post("/api/clubs", headers=other, json={"name": "Chess"}).json()
+    day = date.today().isoformat()
+    ev = api.post(f"/api/clubs/{club['id']}/events", headers=other, json={"name": "Open", "date": day}).json()["id"]
+    photo = (ROOT / "fake_event" / "receipts" / "R03.jpg").read_bytes()
+
+    def read_as_bo():
+        return api.post(f"/api/events/{ev}/receipts/read", headers=other, files=[("files", ("R03.jpg", photo, "image/jpeg"))])
+
+    assert read_as_bo().status_code == 201
+    assert "Tallyable has reached" in read_as_bo().json()["detail"]  # the global cap of 3 is used up
