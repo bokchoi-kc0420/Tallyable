@@ -7,7 +7,7 @@ import { pickClub } from "@/app/actions";
 import { Icon } from "@/components/icon";
 import { Logo } from "@/components/logo";
 import { SignOutDialog } from "@/components/sign-out-dialog";
-import { initials } from "@/lib/format";
+import { FEEDBACK_HREF, initials } from "@/lib/format";
 import { STEPS, screenAt } from "@/lib/screens";
 
 export type OpenEvent = { name: string; step: number; href: string };
@@ -99,9 +99,9 @@ export function Sidebar({ user, clubs, club, open }: MenuData) {
         )}
       </div>
 
-      {user && (
-        <div className="sticky inset-x-0 bottom-0 border-t border-slate-200 p-4">
-          <div className="flex items-center gap-3">
+      <div className="sticky inset-x-0 bottom-0 border-t border-slate-200 p-4">
+        {user && (
+          <div className="mb-2 flex items-center gap-3">
             <span className="grid size-9 place-content-center rounded-full bg-slate-200 text-sm font-medium text-slate-700">{initials(user.name)}</span>
             <div className="min-w-0 flex-1">
               <p className="truncate text-sm font-medium text-slate-900">{user.name}</p>
@@ -111,12 +111,13 @@ export function Sidebar({ user, clubs, club, open }: MenuData) {
               <Icon name="logout" className="size-5" />
             </button>
           </div>
-          <div className="mt-2 flex gap-4 text-xs text-slate-500">
-            {user.admin && <Link href="/invites" className="hover:underline">Invites</Link>}
-            <a href="/privacy" className="hover:underline">Privacy and terms</a>
-          </div>
+        )}
+        <div className="flex gap-4 text-xs text-slate-500">
+          {user?.admin && <Link href="/invites" className="hover:underline">Invites</Link>}
+          <a href="/privacy" className="hover:underline">Privacy and terms</a>
+          <a href={FEEDBACK_HREF} className="hover:underline">Send feedback</a>
         </div>
-      )}
+      </div>
       {confirmOut && user && <SignOutDialog email={user.email} onCancel={() => setConfirmOut(false)} />}
     </aside>
   );

@@ -13,3 +13,6 @@ export const initials = (name: string) =>
   name.split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]!.toUpperCase()).join("");
 
 export const people = (n: number) => `${n} ${n === 1 ? "person" : "people"}`;
+
+export const CONTACT = "kevchoi@ucdavis.edu";
+export const FEEDBACK_HREF = `mailto:${CONTACT}?subject=Tallyable%20feedback`;
