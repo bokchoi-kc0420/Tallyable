@@ -1,4 +1,4 @@
-const APP_URL = "https://tallyable-web.vercel.app";
+const APP_URL = "https://app.tallyable.app";
 const DEMO_URL = `${APP_URL}/sample`;
 const PRIVACY_URL = `${APP_URL}/privacy`;
 const REPO_URL = "https://github.com/bokchoi-kc0420/Tallyable";
