@@ -11,7 +11,7 @@ npm run build    # static site in site/out
 ```
 
 Buttons point at the new web app: "Try the demo" opens the sample club
-(https://tallyable-web.vercel.app/sample). Links live at the top of `app/page.tsx`.
+(https://app.tallyable.app/sample). Links live at the top of `app/page.tsx`.
 
 ## Online
 
