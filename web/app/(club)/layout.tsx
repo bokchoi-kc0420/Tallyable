@@ -20,8 +20,8 @@ export default async function ClubLayout({ children }: { children: React.ReactNo
   return (
     <div className="flex min-h-screen">
       <Sidebar {...data} />
-      <main className="min-w-0 flex-1 pb-28">
-        <TopBar club={data.club} />
+      <main id="main" tabIndex={-1} className="min-w-0 flex-1 pb-28">
+        <TopBar {...data} />
         <div className="mx-auto max-w-6xl px-4 py-8 sm:px-8">{children}</div>
       </main>
     </div>

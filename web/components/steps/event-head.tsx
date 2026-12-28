@@ -12,7 +12,7 @@ export function EventHead({ step, title, loaded }: { step: number; title: string
   return (
     <>
       <StepBar step={step} status={statusLine(event, numbers)} crumb={`${club.name} / ${event.name}`} id={event.id} reached={reached(event)} />
-      <header className="mt-8 flex items-end justify-between gap-4">
+      <header className="mt-8 flex flex-wrap items-end justify-between gap-4">
         <h1 className="h1">{title}</h1>
         {editable && <DeleteEvent id={event.id} name={event.name} receipts={event.receipts.length} sent={!!event.sent_at} />}
       </header>

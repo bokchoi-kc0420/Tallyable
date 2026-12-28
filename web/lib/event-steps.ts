@@ -25,11 +25,11 @@ export function statusLine(event: EventDoc, n: Numbers) {
 /** Who might pay, as the event's Payer menus list them. */
 export const payerOptions = (event: EventDoc) => [...event.payers.filter((p) => p !== CLUB_CARD), CLUB_CARD];
 
-/** Cents as a whole number, so sums never drift. "12.5" -> 1250. Null when it is not an amount. */
+/** Cents as a whole number, so sums never drift. "12.5" -> 1250. Null when it is not an amount. Commas only group thousands. */
 export function cents(text: string | number) {
-  const s = String(text).replace(/[$,\s]/g, "");
-  if (!/^-?\d*(\.\d{0,2})?$/.test(s) || s === "" || s === "-" || s === ".") return null;
-  return Math.round(Number(s) * 100);
+  const s = String(text).replace(/[$\s]/g, "");
+  if (!/^-?(\d*|[1-9]\d{0,2}(,\d{3})+)(\.\d{0,2})?$/.test(s) || s === "" || s === "-" || s === ".") return null;
+  return Math.round(Number(s.replace(/,/g, "")) * 100);
 }
 
 export const fromCents = (c: number) => (c / 100).toFixed(2);

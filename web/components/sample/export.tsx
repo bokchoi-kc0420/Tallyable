@@ -5,10 +5,13 @@ import { Icon } from "@/components/icon";
 import { StepBar } from "@/components/step-bar";
 import { ConnectSheet, AutoAdvance } from "@/components/sample/export-bits";
 import { DownloadCard } from "@/components/steps/download";
+import { CopyEmail } from "@/components/steps/export";
+import { INVITE_HREF } from "@/lib/format";
 import { on, STATUS_TEXT } from "@/lib/screens";
 
 // View-only copy of what the export writes: Expense Report, Balance Sheet, Receipts and General Ledger tabs.
 const SAMPLE_SHEET = "https://docs.google.com/spreadsheets/d/16WBGFdmV26BvrPUEPONoov6-BRwfSMW9wK3hutB6bhc/edit?usp=sharing";
+const newTab = <span className="sr-only"> (opens in new tab)</span>;
 
 export function SampleBooks({ state }: { state: string }) {
   const STATUS = STATUS_TEXT["books"];
@@ -22,31 +25,31 @@ export function SampleBooks({ state }: { state: string }) {
             <h2 className="h2">Preview</h2>
             <p className="mt-0.5 text-sm text-slate-600">Film Night, Nov 14, 2026, 40 people</p>
           </div>
-          <div className="mt-3 overflow-x-auto">
+          <div className="relative mt-3 overflow-x-auto">
             <table className="tbl">
               <thead><tr><th>Category</th><th>Income</th><th>Expenses</th></tr></thead>
               <tbody className="num">
-                <tr><td>Ticket sales</td><td>$480.00</td><td style={{"color":"#94a3b8"}}>—</td></tr>
-                <tr><td>Concessions</td><td>$120.00</td><td style={{"color":"#94a3b8"}}>—</td></tr>
+                <tr><td>Ticket sales</td><td>$480.00</td><td className="!text-slate-500">—</td></tr>
+                <tr><td>Concessions</td><td>$120.00</td><td className="!text-slate-500">—</td></tr>
                 <tr>
                   <td>
                     <span className="flex items-center gap-2"><Icon name="pizza" className="size-4 text-slate-500" />Food</span>
                   </td>
-                  <td style={{"color":"#94a3b8"}}>—</td>
+                  <td className="!text-slate-500">—</td>
                   <td>$105.00</td>
                 </tr>
                 <tr>
                   <td>
                     <span className="flex items-center gap-2"><Icon name="cup" className="size-4 text-slate-500" />Drink</span>
                   </td>
-                  <td style={{"color":"#94a3b8"}}>—</td>
+                  <td className="!text-slate-500">—</td>
                   <td>$99.50</td>
                 </tr>
                 <tr>
                   <td>
                     <span className="flex items-center gap-2"><Icon name="tag" className="size-4 text-slate-500" />Other</span>
                   </td>
-                  <td style={{"color":"#94a3b8"}}>—</td>
+                  <td className="!text-slate-500">—</td>
                   <td>$24.00</td>
                 </tr>
                 <tr>
@@ -56,7 +59,7 @@ export function SampleBooks({ state }: { state: string }) {
                       Tax and tip
                     </span>
                   </td>
-                  <td style={{"color":"#94a3b8"}}>—</td>
+                  <td className="!text-slate-500">—</td>
                   <td>$20.00</td>
                 </tr>
                 <tr className="font-semibold"><td>Total</td><td>$600.00</td><td>$248.50</td></tr>
@@ -73,13 +76,7 @@ export function SampleBooks({ state }: { state: string }) {
                 <li>Open your Google Sheet and click Share.</li>
                 <li>
                   Add this email as an editor:
-                  <div className="mt-2 flex items-center justify-between gap-3 rounded-ui border border-slate-300 bg-slate-50 py-1.5 ps-3 pe-1.5">
-                    <span className="truncate text-sm font-medium text-slate-900">books@tallyable.app</span>
-                    <Button className="py-1.5" variant="secondary" type="button">
-                      <Icon name="copy" className="size-4" />
-                      <span>Copy</span>
-                    </Button>
-                  </div>
+                  <CopyEmail email="books@tallyable.app" />
                 </li>
                 <li>Paste the sheet link here.</li>
               </ol>
@@ -94,7 +91,7 @@ export function SampleBooks({ state }: { state: string }) {
                 </span>
                 <div className="min-w-0">
                   <p className="font-semibold text-ink">{state === "sending" ? "Sending to your sheet" : state === "sent" ? "Sent to your sheet" : "Ready to send"}</p>
-                  <a className="block truncate text-xs text-accent underline-offset-4 hover:underline" href={SAMPLE_SHEET} target="_blank" rel="noreferrer">Film Society ledger 2026-27 (sample)</a>
+                  <a className="block truncate text-xs text-accent underline-offset-4 hover:underline" href={SAMPLE_SHEET} target="_blank" rel="noreferrer">Film Society ledger 2026-27 (sample){newTab}</a>
                 </div>
               </div>
               {state === "failed" && (
@@ -122,12 +119,15 @@ export function SampleBooks({ state }: { state: string }) {
                   </Button>
                   <div className="mt-3 flex items-center justify-between">
                     <Button variant="link" asChild>
-                      <a href={SAMPLE_SHEET} target="_blank" rel="noreferrer"><Icon name="link" className="size-4" />Open sheet</a>
+                      <a href={SAMPLE_SHEET} target="_blank" rel="noreferrer"><Icon name="link" className="size-4" />Open sheet{newTab}</a>
                     </Button>
                     <Button className="text-slate-600" variant="link" asChild>
                       <Link href="/event/export?state=sending"><Icon name="spin" className="size-4" />Update sheet</Link>
                     </Button>
                   </div>
+                  <p className="mt-4 text-xs text-slate-500">
+                    This is the sample. For your club, <a href={INVITE_HREF} className="text-accent underline">ask for an invite</a>.
+                  </p>
                 </>
               )}
             </div>

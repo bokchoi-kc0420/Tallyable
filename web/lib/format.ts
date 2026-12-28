@@ -16,3 +16,9 @@ export const people = (n: number) => `${n} ${n === 1 ? "person" : "people"}`;
 
 export const CONTACT = "kevchoi@ucdavis.edu";
 export const FEEDBACK_HREF = `mailto:${CONTACT}?subject=Tallyable%20feedback`;
+
+// Invite request. site/app/page.tsx is a separate app and keeps its own copy: change both.
+// Invites only work for the exact Google email the person signs in with, so the email asks for it.
+const INVITE_BODY = ["Name:", "Club and school:", "Google email you will sign in with:", "Next event date:"].join("\r\n");
+export const INVITE_HREF = `mailto:${CONTACT}?subject=${encodeURIComponent("Tallyable invite")}&body=${encodeURIComponent(INVITE_BODY)}`;
+export const INVITE_NOTE = `Kevin replies within a week. No mail app? Write to ${CONTACT} with your name, club, school, Google email and next event date.`;

@@ -5,6 +5,8 @@ import { Logo } from "@/components/logo";
 import { me } from "@/lib/api";
 import { schoolYear } from "@/lib/year";
 
+export const metadata = { title: "Create a club" };
+
 export default async function CreateClub() {
   if (!(await me())) redirect("/");
   return (

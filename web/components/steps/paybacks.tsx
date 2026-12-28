@@ -8,6 +8,7 @@ import { Input } from "@/components/ui/input";
 import { Icon } from "@/components/icon";
 import { cents, fromCents, METHODS } from "@/lib/event-steps";
 import { money } from "@/lib/format";
+import { trySave } from "@/lib/try-save";
 
 type Open = { who: string; left: number };
 
@@ -27,7 +28,8 @@ export function PaybackForm({ eventId, open, today = "", onSave }: { eventId?: s
     if (!eventId) return onSave?.(who, c!, method);
     setBusy(true);
     setError("");
-    const done = await addPayback(eventId, { payer: who, amount: fromCents(c!), method, date: today, note: "" });
+    const done = await trySave(() => addPayback(eventId, { payer: who, amount: fromCents(c!), method, date: today, note: "" }),
+      "Couldn't confirm the payment was recorded. It may already be saved, so refresh the page and look at the payments before you try again.");
     setBusy(false);
     if (!done.ok) return setError(done.error);
     router.refresh();
@@ -46,8 +48,9 @@ export function PaybackForm({ eventId, open, today = "", onSave }: { eventId?: s
       <div className="grid grid-cols-2 gap-3">
         <div>
           <label className="label" htmlFor="pay-amt">Amount sent</label>
-          <Input className={`num ${amount && wrong ? "input-error" : ""}`} id="pay-amt" inputMode="decimal" value={amount} onChange={(e) => setAmount(e.target.value)} />
-          {amount && wrong && <p className="error">From $0.01 to {money(left)}.</p>}
+          <Input className={`num ${amount && wrong ? "input-error" : ""}`} id="pay-amt" inputMode="decimal" value={amount} onChange={(e) => setAmount(e.target.value)}
+            aria-invalid={(!!amount && wrong) || undefined} aria-describedby={amount && wrong ? "pay-amt-err" : undefined} />
+          {amount && wrong && <p id="pay-amt-err" className="error">From $0.01 to {money(left)}.</p>}
         </div>
         <div>
           <label className="label" htmlFor="pay-how">Paid with</label>
@@ -56,7 +59,7 @@ export function PaybackForm({ eventId, open, today = "", onSave }: { eventId?: s
           </select>
         </div>
       </div>
-      {error && <p className="note-red">{error}</p>}
+      {error && <p role="alert" className="note-red">{error}</p>}
       <Button variant="primary" className="w-full" disabled={wrong || busy}>{busy && <Icon name="spin" className="size-4 animate-spin" />}Record payment</Button>
       <p className="text-xs text-slate-600">For tracking only.</p>
     </form>
@@ -66,9 +69,24 @@ export function PaybackForm({ eventId, open, today = "", onSave }: { eventId?: s
 export function UndoPayback({ eventId }: { eventId: string }) {
   const router = useRouter();
   const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+
+  async function undo() {
+    setBusy(true);
+    setError("");
+    // After a lost connection the undo may still have gone through, and a second try would undo the payment before it.
+    const done = await trySave(() => undoPayback(eventId), "Couldn't confirm the undo. Refresh the page before trying again.");
+    setBusy(false);
+    if (!done.ok) return setError(done.error);
+    router.refresh();
+  }
+
   return (
-    <Button variant="link" type="button" disabled={busy} onClick={async () => { setBusy(true); await undoPayback(eventId); setBusy(false); router.refresh(); }}>
-      <Icon name="undo" className="size-4" />Undo last payment
-    </Button>
+    <>
+      <Button variant="link" type="button" disabled={busy} onClick={undo}>
+        <Icon name="undo" className="size-4" />Undo last payment
+      </Button>
+      {error && <p role="alert" className="note-red w-full">{error}</p>}
+    </>
   );
 }

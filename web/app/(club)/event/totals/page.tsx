@@ -5,9 +5,12 @@ import { TotalsStep } from "@/components/steps/totals";
 import { api, loadEvent, type EventDoc } from "@/lib/api";
 import { pickState, type PageProps } from "@/lib/screens";
 
+export const metadata = { title: "Event totals" };
+
 export default async function Money({ searchParams }: PageProps) {
   const { id, state } = await searchParams;
-  if (!id) return <SampleMoney state={pickState("money", state)} />;
+  const sample = pickState("money", state);
+  if (!id) return <SampleMoney key={sample} state={sample} />;
   const loaded = await loadEvent(id);
   const { event, numbers, club } = loaded;
   const others = await api<EventDoc[]>(`/clubs/${club.id}/events`);

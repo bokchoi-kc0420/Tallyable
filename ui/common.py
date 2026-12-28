@@ -189,7 +189,7 @@ def saved_reimbursements(sink) -> list[dict]:
     try:
         return sink.reimbursements()
     except Exception as e:
-        st.error(f"Could not read paybacks from {sink.label}: {e}")
+        st.error(f"Could not read reimbursements from {sink.label}: {e}")
         return []
 
 

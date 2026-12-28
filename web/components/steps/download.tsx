@@ -28,14 +28,14 @@ function Tile({ href, icon, name, kind, onGet }: { href: string | null; icon: Re
   if (!href) return <span className={`${look} cursor-not-allowed opacity-50`} aria-disabled="true">{icon}{text}</span>;
   return (
     <a className={`${look} transition hover:border-slate-400 hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent`}
-      href={href} download={href !== "#" || undefined} onClick={onGet}>{icon}{text}</a>
+      href={href} download onClick={onGet}>{icon}{text}</a>
   );
 }
 
-/** `eventId` null: sample data, tiles that go nowhere. `ready` false: no accepted receipt yet, tiles off. */
+/** `eventId` null: sample data, tiles off with a note. `ready` false: no accepted receipt yet, tiles off. */
 export function DownloadCard({ eventId, ready = true, onGet, children }:
   { eventId: string | null; ready?: boolean; onGet?: () => void; children?: React.ReactNode }) {
-  const link = (path: string) => (!ready ? null : eventId ? `/files/${path}/${eventId}` : "#");
+  const link = (path: string) => (ready && eventId ? `/files/${path}/${eventId}` : null);
   return (
     <div className="card mt-auto px-4 py-3">
       <h2 className="h2">Download</h2>
@@ -43,6 +43,7 @@ export function DownloadCard({ eventId, ready = true, onGet, children }:
         <Tile href={link("xlsx")} icon={<TableIcon />} name="Excel (Summary)" kind="XLSX" onGet={onGet} />
         <Tile href={link("receipts")} icon={<ReceiptIcon />} name="Receipts" kind="PDF" onGet={onGet} />
       </div>
+      {!eventId && <p className="mt-2 text-xs text-slate-600">Sample only, so there are no files here. Your own events download both.</p>}
       {children}
     </div>
   );

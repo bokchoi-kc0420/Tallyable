@@ -23,23 +23,23 @@ EXAMPLES = {"Example: event grant (up to $2,500)": co.CFC, "Example: yearly gran
 def save_paybacks(sink, paybacks: list[Reimbursement]) -> bool:
     who = paybacks[0].payer if len(paybacks) == 1 else f"{len(paybacks)} people"
     try:
-        with st.spinner(f"Saving the payback to {who}..."):
+        with st.spinner(f"Saving the reimbursement to {who}..."):
             sink.record_reimbursements(paybacks)
     except Exception as e:
-        st.error(f"Payback not saved: {e}. Try again.")
+        st.error(f"Reimbursement not saved: {e}. Try again.")
         return False
     return True
 
 
 def undo_last(sink, last: dict, event_id: str) -> None:
     """Take back this event's latest payback, for a misclicked Mark paid."""
-    label = f"Undo last payback: {usd(dec(str(last['amount'])))} to {last['payer']}"
+    label = f"Undo last reimbursement: {usd(dec(str(last['amount'])))} to {last['payer']}"
     if not st.button(label, key="undo-paid", icon=":material/undo:"):
         return
     try:
         sink.undo_reimbursement(event_id)
     except Exception as e:
-        st.error(f"Couldn't undo the payback: {e}. Try again.")
+        st.error(f"Couldn't undo the reimbursement: {e}. Try again.")
         return
     st.rerun()
 

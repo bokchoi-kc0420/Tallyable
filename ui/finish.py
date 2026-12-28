@@ -150,7 +150,7 @@ def show(event: EventInfo) -> None:
     t = event_totals(done, {k: dec(v) for k, v in ss.income.items()})
     left_out = sum(1 for r in ss.receipts.values() if r.status is Status.REJECTED)
     count = f"{len(done)} receipt{'s' if len(done) != 1 else ''}" + (f" ({left_out} left out)" if left_out else "")
-    paid = "everyone paid back" if not any(x.owed > 0 for x in lines) else "paybacks still open"
+    paid = "everyone paid back" if not any(x.owed > 0 for x in lines) else "reimbursements still open"
     # Last school year's books are closed: a late receipt would change a year that's already reported.
     # 60 days of grace, so a July event can still take a receipt found in August.
     locked = school_year(event.date) != school_year(now().date()) and (now().date() - event.date).days > 60

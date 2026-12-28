@@ -1,16 +1,58 @@
-// Sample data for this step (no event picked), one state at a time.
+"use client";
+// Sample data for this step (no event picked), one state at a time. Income edits live on the page, nothing is saved.
 import Link from "next/link";
+import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Icon } from "@/components/icon";
+import { COMMON_SOURCES, SourceInput } from "@/components/steps/source-input";
 import { StepBar } from "@/components/step-bar";
-import { on, STATUS_TEXT } from "@/lib/screens";
+import { cents } from "@/lib/event-steps";
+import { money } from "@/lib/format";
+import { STATUS_TEXT } from "@/lib/screens";
+import { useFocusNext } from "@/lib/use-focus-next";
+
+type Row = { id: number; source: string; amount: string };
+const TICKETS = { id: 0, source: "Ticket sales", amount: "480.00" };
+const START: Record<string, Row[]> = {
+  totals: [TICKETS, { id: 1, source: "Concessions", amount: "120.00" }],
+  wrong: [TICKETS, { id: 1, source: "Concessions", amount: "-120" }],
+  noincome: [{ id: 0, source: "", amount: "" }],
+};
+const EXPENSES = 24850;
+const SAMPLE_INCOME = 60000; // what the later sample steps show
+
+const key = (r: Row) => r.source.trim().toLowerCase();
+const wrong = (r: Row) => r.amount.trim() !== "" && (cents(r.amount) ?? -1) < 0;
 
 export function SampleMoney({ state }: { state: string }) {
   const STATUS = STATUS_TEXT["money"];
+  const [rows, setRows] = useState(START[state]!);
+  const [said, setSaid] = useState(""); // the last edit, for screen readers
+  const focusNext = useFocusNext();
+  const typed = rows.filter((r) => r.source.trim() || r.amount.trim());
+  const nameless = (r: Row) => typed.includes(r) && !key(r);
+  const repeated = (r: Row) => key(r) !== "" && typed.some((x) => x !== r && key(x) === key(r));
+  const wrongAmount = typed.some(wrong), unnamed = typed.some(nameless), twice = typed.some(repeated);
+  const bad = wrongAmount || unnamed || twice;
+  const total = typed.reduce((sum, r) => sum + Math.max(cents(r.amount) ?? 0, 0), 0);
+  const net = total - EXPENSES;
+  const set = (id: number, change: Partial<Row>) => setRows(rows.map((r) => (r.id === id ? { ...r, ...change } : r)));
+  const addRow = () => {
+    const id = Math.max(-1, ...rows.map((r) => r.id)) + 1;
+    setRows([...rows, { id, source: "", amount: "" }]);
+    focusNext(`source-${id}`);
+  };
+  const removeRow = (row: Row, name: string) => {
+    setRows(rows.filter((r) => r !== row));
+    setSaid(`${name} removed.`);
+    focusNext("add-source");
+  };
+
   return (
     <>
       <StepBar step={4} status={STATUS[state] ?? STATUS.all ?? ""} />
+      <p role="status" className="sr-only">{said}</p>
       <header className="mt-8"><h1 className="h1">Event totals</h1></header>
       <div className="mt-6 grid gap-6 lg:grid-cols-2">
         <div className="card">
@@ -19,56 +61,32 @@ export function SampleMoney({ state }: { state: string }) {
             <p className="mt-0.5 text-sm text-slate-600">Ticket sales, concessions, or sponsorships.</p>
           </div>
           <div className="mt-3 space-y-3 px-5">
-            {on(state, "totals", "wrong") && (
-              <div className="flex items-start gap-3">
-                <Input className="mt-0 flex-1" defaultValue="Ticket sales" aria-label="Source" />
-                <div>
-                  <div className="relative">
-                    <span className="pointer-events-none absolute inset-y-0 start-3 grid place-content-center text-sm text-slate-500">
-                      $
-                    </span>
-                    <Input className="num mt-0 w-32 ps-7 text-right" defaultValue="480.00" aria-label="Amount" />
+            {rows.map((r, n) => {
+              const name = r.source.trim() || `row ${n + 1}`;
+              return (
+                <div key={r.id} className="flex items-start gap-3">
+                  <SourceInput id={`source-${r.id}`} label={`Source, row ${n + 1}`} value={r.source} onChange={(source) => set(r.id, { source })}
+                    errorIds={nameless(r) ? "sample-name-err" : repeated(r) ? "sample-twice-err" : undefined}
+                    options={COMMON_SOURCES.filter((o) => !rows.some((x) => x !== r && key(x) === o.toLowerCase()))} />
+                  <div>
+                    <div className="relative">
+                      <span className="pointer-events-none absolute inset-y-0 start-3 grid place-content-center text-sm text-slate-500">$</span>
+                      <Input className={`num mt-0 w-32 ps-7 text-right ${wrong(r) ? "input-error" : ""}`} placeholder="0.00" inputMode="decimal" aria-label={`Amount for ${name}`} value={r.amount}
+                        aria-invalid={wrong(r) || undefined} aria-describedby={wrong(r) ? `sample-amount-err-${r.id}` : undefined} onChange={(e) => set(r.id, { amount: e.target.value })} />
+                    </div>
+                    {wrong(r) && <p id={`sample-amount-err-${r.id}`} className="error max-w-32">Enter 0 or a positive amount.</p>}
                   </div>
-                </div>
-                <button className="icon-btn-danger mt-1" aria-label="Remove"><Icon name="trash" className="size-4" /></button>
-              </div>
-            )}
-            {on(state, "totals", "wrong") && (
-              <div className="flex items-start gap-3">
-                <Input className="mt-0 flex-1" defaultValue="Concessions" aria-label="Source" />
-                <div>
-                  <div className="relative">
-                    <span className="pointer-events-none absolute inset-y-0 start-3 grid place-content-center text-sm text-slate-500">
-                      $
-                    </span>
-                    {state === "totals" && (
-                      <Input className="num mt-0 w-32 ps-7 text-right" defaultValue="120.00" aria-label="Amount" />
-                    )}
-                    {state === "wrong" && (
-                      <Input className="input-error num mt-0 w-32 ps-7 text-right" defaultValue="-120" aria-label="Amount" aria-invalid="true" />
-                    )}
-                  </div>
-                  {state === "wrong" && (
-                    <p className="error max-w-32">Enter 0 or a positive amount.</p>
+                  {(rows.length > 1 || typed.includes(r)) && (
+                    <button type="button" className="icon-btn-danger mt-1" aria-label={`Remove ${name}`} onClick={() => removeRow(r, name)}><Icon name="trash" className="size-4" /></button>
                   )}
                 </div>
-                <button className="icon-btn-danger mt-1" aria-label="Remove"><Icon name="trash" className="size-4" /></button>
-              </div>
-            )}
-            {state === "noincome" && (
-              <div className="flex items-start gap-3">
-                <Input className="mt-0 flex-1" placeholder="e.g., Ticket sales" aria-label="Source" />
-                <div className="relative">
-                  <span className="pointer-events-none absolute inset-y-0 start-3 grid place-content-center text-sm text-slate-500">
-                    $
-                  </span>
-                  <Input className="num mt-0 w-32 ps-7 text-right" placeholder="0.00" aria-label="Amount" />
-                </div>
-              </div>
-            )}
+              );
+            })}
+            {unnamed && <p id="sample-name-err" className="error">Name each source of income.</p>}
+            {twice && <p id="sample-twice-err" className="error">Each source can only be listed once.</p>}
           </div>
           <div className="px-5 py-4">
-            <Button variant="link"><Icon name="plus" className="size-4" />Add another source</Button>
+            <Button id="add-source" variant="link" type="button" onClick={addRow}><Icon name="plus" className="size-4" />Add another source</Button>
           </div>
           <div className="border-t border-slate-100 px-5 py-4">
             <h3 className="text-sm font-medium text-slate-900">Expenses from 3 checked receipts</h3>
@@ -127,57 +145,33 @@ export function SampleMoney({ state }: { state: string }) {
           <dl className="mt-4 divide-y divide-slate-100 text-sm">
             <div className="flex justify-between py-2.5">
               <dt className="text-slate-600">Income</dt>
-              <dd className="num font-medium">
-                {state === "totals" && (
-                  <span>$600.00</span>
-                )}
-                {on(state, "wrong", "noincome") && (
-                  <span className="text-slate-400">$480.00</span>
-                )}
-              </dd>
+              <dd className={`num font-medium ${bad || !total ? "text-slate-500" : ""}`}>{money(total / 100)}</dd>
             </div>
             <div className="flex justify-between py-2.5">
               <dt className="text-slate-600">Expenses</dt>
-              <dd className="num font-medium">−$248.50</dd>
+              <dd className="num font-medium">{money(-EXPENSES / 100)}</dd>
             </div>
             <div className="flex justify-between py-2.5 text-base">
               <dt className="font-semibold text-ink">Net income</dt>
-              <dd className="num font-semibold">
-                {state === "totals" && (
-                  <span className="text-ink">$351.50</span>
-                )}
-                {state === "wrong" && (
-                  <span className="text-slate-500">Fix the amount</span>
-                )}
-                {state === "noincome" && (
-                  <span className="text-red-700">−$248.50</span>
-                )}
+              <dd className={`num font-semibold ${bad ? "text-slate-500" : net < 0 ? "text-red-700" : "text-ink"}`}>
+                {wrongAmount ? "Fix the amount" : bad ? "Fix the source names" : money(net / 100)}
               </dd>
             </div>
             <div className="flex justify-between py-2.5">
               <dt className="text-slate-600">Share of income kept</dt>
-              <dd className="num font-medium">
-                {state === "totals" && (
-                  <span>58.6%</span>
-                )}
-                {on(state, "wrong", "noincome") && (
-                  <span className="text-slate-400">—</span>
-                )}
+              <dd className={`num font-medium ${bad || !total ? "text-slate-500" : ""}`}>
+                {bad || !total ? "—" : `${((net / total) * 100).toFixed(1).replace("-", "−")}%`}
               </dd>
             </div>
           </dl>
-          {state === "noincome" && (
-            <p className="mt-2 text-xs text-slate-600">
-              Leave income blank if there was none.
-            </p>
+          {!total && !bad && <p className="mt-2 text-xs text-slate-600">Leave income blank if there was none.</p>}
+          {rows !== START[state] && !bad && total !== SAMPLE_INCOME && (
+            <p className="mt-2 text-xs text-slate-600">Sample only: the next steps still show {money(SAMPLE_INCOME / 100)} of income.</p>
           )}
-          {on(state, "totals", "noincome") && (
+          {bad ? <Button className="mt-5 w-full" variant="primary" disabled>Preview export</Button> : (
             <Button variant="primary" className="mt-5 w-full" asChild>
               <Link href="/event/export">Preview export</Link>
             </Button>
-          )}
-          {state === "wrong" && (
-            <Button className="mt-5 w-full" variant="primary" disabled>Preview export</Button>
           )}
         </div>
       </div>

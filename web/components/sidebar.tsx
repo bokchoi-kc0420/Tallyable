@@ -28,10 +28,36 @@ const NAV = [
 // The demo has no club behind it, so Overview, Events, Members and Club details would send testers to sign-in.
 const DEMO_NAV = [{ nav: "sample", href: "/sample", icon: "home", label: "Sample event" }];
 
-export function Sidebar({ user, clubs, club, open }: MenuData) {
-  const path = usePathname();
+function currentNav(path: string) {
+  if (path === "/club") return "club";
   const screen = screenAt(path);
-  const current = path === "/club" ? "club" : screen.nav ?? (screen.step || path.startsWith("/event") ? "events" : "");
+  return screen.nav ?? (screen.step || path.startsWith("/event") ? "events" : "");
+}
+
+function ClubPicker({ user, clubs, club, className }: Omit<MenuData, "open"> & { className: string }) {
+  return (
+    <details className={`group rounded-ui border [&_summary::-webkit-details-marker]:hidden ${className}`}>
+      <summary className="flex cursor-pointer items-center justify-between gap-2 rounded-ui px-3 py-2.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent">
+        <span className="min-w-0">
+          <span className="block text-xs text-slate-600">Club</span>
+          <span className="block truncate text-sm font-medium text-slate-900">{club}</span>
+        </span>
+        <Icon name="chevron-down" className="size-4 shrink-0 text-slate-500 transition group-open:-rotate-180" />
+      </summary>
+      <ul className="border-t border-slate-200 p-1.5 text-sm">
+        {clubs.map((c) => (
+          <li key={c.id}>
+            <button type="button" className="nav-link w-full" onClick={() => pickClub(c.id)}>{c.name}</button>
+          </li>
+        ))}
+        <li><Link href="/clubs/new" className="nav-link">{user ? <><Icon name="plus" className="size-4" />Create a club</> : "Ask for an invite or sign in"}</Link></li>
+      </ul>
+    </details>
+  );
+}
+
+export function Sidebar({ user, clubs, club, open }: MenuData) {
+  const current = currentNav(usePathname());
   // Right after a club is created: a thin blue outline on the club picker, once, for a moment.
   const params = useSearchParams();
   const [flash, setFlash] = useState(() => params.has("created"));
@@ -50,23 +76,7 @@ export function Sidebar({ user, clubs, club, open }: MenuData) {
           <span className="text-base font-semibold tracking-tight text-ink">Tallyable</span>
         </Link>
 
-        <details className={`group mt-6 rounded-ui border transition-colors duration-700 [&_summary::-webkit-details-marker]:hidden ${flash ? "border-accent bg-sky-50" : "border-slate-200"}`}>
-          <summary className="flex cursor-pointer items-center justify-between gap-2 px-3 py-2.5">
-            <span className="min-w-0">
-              <span className="block text-xs text-slate-600">Club</span>
-              <span className="block truncate text-sm font-medium text-slate-900">{club}</span>
-            </span>
-            <Icon name="chevron-down" className="size-4 shrink-0 text-slate-500 transition group-open:-rotate-180" />
-          </summary>
-          <ul className="border-t border-slate-200 p-1.5 text-sm">
-            {clubs.map((c) => (
-              <li key={c.id}>
-                <button type="button" className="nav-link w-full" onClick={() => pickClub(c.id)}>{c.name}</button>
-              </li>
-            ))}
-            <li><Link href="/clubs/new" className="nav-link"><Icon name="plus" className="size-4" />Create a club</Link></li>
-          </ul>
-        </details>
+        <ClubPicker user={user} clubs={clubs} club={club} className={`mt-6 transition-colors duration-700 ${flash ? "border-accent bg-sky-50" : "border-slate-200"}`} />
 
         <ul className="mt-6 space-y-1">
           {(user ? NAV : DEMO_NAV).map((n) => (
@@ -107,12 +117,12 @@ export function Sidebar({ user, clubs, club, open }: MenuData) {
               <p className="truncate text-sm font-medium text-slate-900">{user.name}</p>
               <p className="truncate text-xs text-slate-600">{user.email}</p>
             </div>
-            <button type="button" onClick={() => setConfirmOut(true)} className="rounded-ui p-1.5 text-slate-500 hover:bg-slate-100" aria-label="Sign out">
+            <button type="button" onClick={() => setConfirmOut(true)} className="relative rounded-ui p-1.5 text-slate-500 before:absolute before:-inset-1 hover:bg-slate-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent" aria-label="Sign out">
               <Icon name="logout" className="size-5" />
             </button>
           </div>
         )}
-        <div className="flex gap-4 text-xs text-slate-500">
+        <div className="flex gap-4 text-xs text-slate-500 [&_a]:rounded-ui [&_a:focus-visible]:outline-2 [&_a:focus-visible]:outline-offset-2 [&_a:focus-visible]:outline-accent">
           {user?.admin && <Link href="/invites" className="hover:underline">Invites</Link>}
           <a href="/privacy" className="hover:underline">Privacy and terms</a>
           <a href={FEEDBACK_HREF} className="hover:underline">Send feedback</a>
@@ -123,14 +133,42 @@ export function Sidebar({ user, clubs, club, open }: MenuData) {
   );
 }
 
-export function TopBar({ club }: { club: string }) {
+export function TopBar({ user, clubs, club, open }: MenuData) {
+  const path = usePathname();
+  const current = currentNav(path);
+  const [confirmOut, setConfirmOut] = useState(false);
+
   return (
-    <div className="flex items-center justify-between border-b border-slate-200 bg-white px-4 py-3 lg:hidden">
-      <span className="flex items-center gap-2">
+    <div className="border-b border-slate-200 bg-white lg:hidden">
+      <div className="flex min-h-14 items-center gap-2 px-4">
         <Logo className="size-7 shrink-0" />
         <span className="font-semibold text-ink">Tallyable</span>
-      </span>
-      <span className="text-sm text-slate-600">{club}</span>
+        {!user && <span className="ms-auto min-w-0 truncate ps-2 text-sm text-slate-600">{club}</span>}
+        {user && (
+          <button type="button" onClick={() => setConfirmOut(true)} className="ms-auto -me-2.5 grid size-10 shrink-0 place-content-center rounded-ui text-slate-500 hover:bg-slate-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent" aria-label="Sign out">
+            <Icon name="logout" className="size-5" />
+          </button>
+        )}
+      </div>
+      <nav aria-label="Main" className="flex flex-wrap gap-1 px-2 pb-2">
+        {(user ? NAV : DEMO_NAV).map((n) => (
+          <Link key={n.label} href={n.href} className="nav-link min-h-10 px-2 whitespace-nowrap" aria-current={n.nav === current ? "page" : undefined}>{n.label}</Link>
+        ))}
+      </nav>
+      {/* The key closes the picker once the club or page changes; this bar stays mounted. */}
+      {user && <ClubPicker key={path + club} user={user} clubs={clubs} club={club} className="mx-4 mb-3 border-slate-200 [&_.nav-link]:min-h-10" />}
+      {user && open.length > 0 && (
+        <nav aria-label="Open events" className="border-t border-slate-200 p-2">
+          <p className="eyebrow px-2">Open events</p>
+          {open.map((e) => (
+            <Link key={e.href} href={e.href} className="nav-link min-h-10 justify-between px-2">
+              <span className="min-w-0 truncate">{e.name}</span>
+              <span className="shrink-0 text-xs font-semibold text-accent">Step {e.step}: {STEPS[e.step - 1]}</span>
+            </Link>
+          ))}
+        </nav>
+      )}
+      {confirmOut && user && <SignOutDialog email={user.email} onCancel={() => setConfirmOut(false)} />}
     </div>
   );
 }

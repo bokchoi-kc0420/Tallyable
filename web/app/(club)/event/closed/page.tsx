@@ -5,11 +5,14 @@ import { Button } from "@/components/ui/button";
 import { Icon } from "@/components/icon";
 import { GrowBar } from "@/components/steps/grow-bar";
 import { RollingBalance } from "@/components/steps/rolling-balance";
+import { StatusButton } from "@/components/steps/status-button";
 import { loadEvent } from "@/lib/api";
 import { at, payerRows } from "@/lib/event-steps";
 import { initials, money } from "@/lib/format";
 import { pickState, type PageProps } from "@/lib/screens";
 import { shortYear } from "@/lib/year";
+
+export const metadata = { title: "Event closed" };
 
 export default async function Closed({ searchParams }: PageProps) {
   const { id, state, just } = await searchParams;
@@ -79,13 +82,13 @@ export default async function Closed({ searchParams }: PageProps) {
         <div className="mt-8 border-t border-slate-200 pt-5 text-sm">
           <div className="grid gap-4 sm:grid-cols-2">
             {([["receipts", "plus", "Add a late receipt"], ["check", "undo", "Reopen the event"]] as const).map(([to, icon, label]) => (
-              <form key={to} action={reopenEvent.bind(null, id, to)}>
-                <button className="card flex w-full items-center gap-3 p-5 text-left transition hover:border-accent hover:shadow-md">
-                  <span className="grid size-10 shrink-0 place-content-center rounded-full bg-sky-50 text-accent"><Icon name={icon} className="size-5" /></span>
-                  <span className="font-medium text-ink">{label}</span>
-                  <Icon name="chev-right" className="ms-auto size-4 text-slate-400" />
-                </button>
-              </form>
+              <div key={to}>
+                <StatusButton action={reopenEvent.bind(null, id, to)} label={label} busyLabel="Reopening…"
+                  lost="Couldn't confirm the event was reopened. Refresh the page to check before you try again."
+                  className="card flex w-full items-center gap-3 p-5 text-left font-medium text-ink transition hover:border-accent hover:shadow-md disabled:opacity-50"
+                  before={<span className="grid size-10 shrink-0 place-content-center rounded-full bg-sky-50 text-accent"><Icon name={icon} className="size-5" /></span>}
+                  after={<Icon name="chev-right" className="ms-auto size-4 text-slate-400" />} />
+              </div>
             ))}
           </div>
         </div>

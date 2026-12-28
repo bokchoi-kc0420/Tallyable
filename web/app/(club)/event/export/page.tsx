@@ -10,7 +10,9 @@ import { at } from "@/lib/event-steps";
 import { day, money, people } from "@/lib/format";
 import { pickState, type PageProps } from "@/lib/screens";
 
-const dash = <td style={{ color: "#94a3b8" }}>—</td>;
+const dash = <td className="!text-slate-500">—</td>;
+
+export const metadata = { title: "Export" };
 
 export default async function Books({ searchParams }: PageProps) {
   const { id, state } = await searchParams;
@@ -27,7 +29,7 @@ export default async function Books({ searchParams }: PageProps) {
             <h2 className="h2">Preview</h2>
             <p className="mt-0.5 text-sm text-slate-600">{event.name}, {day(event.date)}{event.attendees ? `, ${people(event.attendees)}` : ""}</p>
           </div>
-          <div className="mt-3 overflow-x-auto">
+          <div className="relative mt-3 overflow-x-auto">
             <table className="tbl">
               <thead><tr><th>Category</th><th>Income</th><th>Expenses</th></tr></thead>
               <tbody className="num">

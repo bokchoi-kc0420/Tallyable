@@ -5,6 +5,9 @@ import { STEPS, STEP_PATHS } from "@/lib/screens";
 
 const STEP_ICONS = ["calendar", "doc", "clipboard-check", "banknotes", "table", "users"];
 
+// The bar and label are 32px tall; the invisible ::before makes the hit area 40px.
+const HIT = "relative block before:absolute before:inset-x-0 before:-inset-y-1";
+
 type Props = { step: number; status: string; crumb?: string; id?: string; reached?: number };
 
 /** `id` links the steps to one event; `reached` is the last step that event can open (the current one if left out). */
@@ -12,7 +15,7 @@ export function StepBar({ step, status, crumb = "Film Society / Film Night", id,
   return (
     <div>
       <div className="flex flex-wrap items-baseline justify-between gap-2">
-        <p className="eyebrow">{crumb}</p>
+        <p className="eyebrow wrap-anywhere">{crumb}</p>
         <p className="num text-sm font-medium text-ink">{status}</p>
       </div>
       <ol className="mt-3 grid grid-cols-3 gap-2 text-sm sm:grid-cols-6">
@@ -38,11 +41,18 @@ function Step({ n, label, current, top, id }: { n: number; label: string; curren
     </>
   );
   if (n > top) {
-    return <li><span className="block cursor-not-allowed" aria-disabled="true" title="Finish the step you are on first">{inner}</span></li>;
+    return (
+      <li>
+        <span className={`${HIT} cursor-not-allowed`} title="Finish the step you are on first">
+          {inner}
+          <span className="sr-only">Not available yet. Finish the step you are on first.</span>
+        </span>
+      </li>
+    );
   }
   return (
     <li>
-      <Link href={id ? `${STEP_PATHS[n - 1]}?id=${id}` : STEP_PATHS[n - 1]!} className="group block rounded-ui focus-visible:outline-2 focus-visible:outline-accent" aria-current={now ? "step" : undefined}>
+      <Link href={id ? `${STEP_PATHS[n - 1]}?id=${id}` : STEP_PATHS[n - 1]!} className={`${HIT} group rounded-ui focus-visible:outline-2 focus-visible:outline-accent`} aria-current={now ? "step" : undefined}>
         {inner}
       </Link>
     </li>
