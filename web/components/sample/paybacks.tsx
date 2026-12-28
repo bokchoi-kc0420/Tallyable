@@ -103,9 +103,15 @@ export function SampleSettle({ state }: { state: string }) {
           <div className="card p-5">
             <h2 className="h2">Exports</h2>
             <ul className="mt-3 space-y-2">
-              <li><Button variant="link"><Icon name="download" className="size-4" />Funder report (PDF)</Button></li>
-              <li><Button variant="link"><Icon name="download" className="size-4" />All receipt photos (one PDF)</Button></li>
+              {["Funder report (PDF)", "All receipt photos (one PDF)"].map((name) => (
+                <li key={name}>
+                  <Button variant="link" type="button" className="cursor-not-allowed opacity-50 hover:no-underline" disabled aria-describedby="sample-exports-note">
+                    <Icon name="download" className="size-4" />{name}
+                  </Button>
+                </li>
+              ))}
             </ul>
+            <p id="sample-exports-note" className="mt-2 text-xs text-slate-600">Sample only, so there are no files to download.</p>
             <details className="group mt-4 border-t border-slate-100 pt-3 text-sm [&_summary::-webkit-details-marker]:hidden">
               <summary className="flex cursor-pointer items-center justify-between text-slate-600">
                 Funder limits{" "}

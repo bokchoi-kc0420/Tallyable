@@ -3,12 +3,15 @@ import { SampleSettle } from "@/components/sample/paybacks";
 import { EventHead } from "@/components/steps/event-head";
 import { GrowBar } from "@/components/steps/grow-bar";
 import { PaybackForm, UndoPayback } from "@/components/steps/paybacks";
+import { StatusButton } from "@/components/steps/status-button";
 import { Button } from "@/components/ui/button";
 import { Icon } from "@/components/icon";
 import { loadEvent } from "@/lib/api";
 import { CLUB_CARD, payerRows } from "@/lib/event-steps";
 import { initials, money } from "@/lib/format";
 import { pickState, type PageProps } from "@/lib/screens";
+
+export const metadata = { title: "Reimbursements" };
 
 export default async function Settle({ searchParams }: PageProps) {
   const { id, state } = await searchParams;
@@ -20,7 +23,10 @@ export default async function Settle({ searchParams }: PageProps) {
   const card = numbers.spent[CLUB_CARD];
   const last = event.paybacks.at(-1);
   const canChange = loaded.editable && !event.finished;
-  const finish = finishEvent.bind(null, id);
+  const finish = {
+    action: finishEvent.bind(null, id), busyLabel: "Finishing…",
+    lost: "Couldn't confirm the event was finished. Refresh the page to check before you try again.",
+  };
   const balanceAfter = summary.balance === null ? null : Number(summary.balance) + (event.finished ? 0 : Number(numbers.net));
   const paidFor = (who: string) => event.paybacks.filter((p) => p.payer === who);
 
@@ -74,26 +80,26 @@ export default async function Settle({ searchParams }: PageProps) {
         <div className="space-y-4">
           {loaded.editable && open.length > 0 && <PaybackForm key={open.map((o) => `${o.who}${o.left}`).join()} eventId={id} open={open} today={new Date().toLocaleDateString("en-CA")} />}
           {canChange && open.length > 0 && (
-            <form action={finish} className="card p-5">
+            <div className="card p-5">
               <h2 className="h2">Haven&apos;t paid everyone yet?</h2>
               <p className="mt-1 text-sm text-slate-600">You can finish the event now. Reimbursements stay open until you record them.</p>
-              <Button variant="secondary" className="mt-3 w-full">Finish &amp; pay later</Button>
-            </form>
+              <StatusButton {...finish} label="Finish & pay later" className="btn-secondary mt-3 w-full disabled:opacity-50" />
+            </div>
           )}
           {canChange && !open.length && (
-            <form action={finish} className="card p-5">
+            <div className="card p-5">
               <p className="badge-green"><Icon name="check" className="size-3" />{rows.length ? "Everyone paid back" : "No reimbursements needed"}</p>
               {balanceAfter !== null && (
                 <>
                   <p className="mt-3 text-sm text-slate-600">Club balance</p>
                   <p className="num mt-0.5 flex items-center gap-2 text-lg font-semibold text-ink">
-                    <span className="text-slate-400 line-through decoration-1">{money(balanceAfter - (event.finished ? 0 : Number(numbers.net)))}</span>
+                    <span className="text-slate-500 line-through decoration-1">{money(balanceAfter - (event.finished ? 0 : Number(numbers.net)))}</span>
                     <Icon name="arrow-right" className="size-4 text-slate-400" />{money(balanceAfter)}
                   </p>
                 </>
               )}
-              <Button variant="primary" className="mt-4 w-full">Finish event</Button>
-            </form>
+              <StatusButton {...finish} label="Finish event" className="btn-primary mt-4 w-full" />
+            </div>
           )}
           <div className="card p-5">
             <h2 className="h2">Exports</h2>

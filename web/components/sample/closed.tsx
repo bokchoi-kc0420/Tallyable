@@ -2,6 +2,7 @@
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { Icon } from "@/components/icon";
+import { INVITE_HREF, INVITE_NOTE } from "@/lib/format";
 import { on } from "@/lib/screens";
 
 export function SampleClosed({ state }: { state: string }) {
@@ -121,22 +122,35 @@ export function SampleClosed({ state }: { state: string }) {
           </dd>
         </div>
       </dl>
-      <div className="mt-6 flex flex-wrap items-center justify-end gap-3">
-        {state === "done" ? (
-          <>
+      {state === "done" && (
+        <div className="card mt-6 p-5">
+          <h2 className="h2">That&apos;s Film Night closed out.</h2>
+          <p className="mt-1 max-w-2xl text-sm text-slate-600">
+            Want this for your club? Tallyable is free and invite-only while Kevin tests it with a few clubs, because
+            reading receipts with AI costs money. Ask for an invite and he will help you set it up.
+          </p>
+          <div className="mt-4 flex flex-wrap items-center gap-3">
+            <Button variant="primary" asChild>
+              <a href={INVITE_HREF}>Ask for an invite</a>
+            </Button>
             <Button variant="secondary" asChild>
               <Link href="/sample">Start the demo again</Link>
             </Button>
-            <Button variant="primary" asChild>
-              <Link href="/overview?state=done">Back to main menu</Link>
-            </Button>
-          </>
+          </div>
+          <p className="hint">{INVITE_NOTE}</p>
+        </div>
+      )}
+      <div className="mt-6 flex flex-wrap items-center justify-end gap-3">
+        {state === "done" ? (
+          <Button variant="link" asChild>
+            <Link href="/overview?state=done">Leave the demo</Link>
+          </Button>
         ) : (
           <Button variant="secondary" asChild>
             {state === "locked" ? (
-              <Link href="/events">Back to past events</Link>
+              <Link href="/events">Leave the demo</Link>
             ) : (
-              <Link href="/overview?state=progress">Back to club overview</Link>
+              <Link href="/overview?state=progress">Leave the demo</Link>
             )}
           </Button>
         )}

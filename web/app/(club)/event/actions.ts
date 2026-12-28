@@ -4,35 +4,25 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { api, ApiError, currentClub, type Checks, type Payback, type Receipt } from "@/lib/api";
-
-type Result<T = null> = { ok: true; data: T } | { ok: false; error: string };
-
-async function attempt<T>(work: () => Promise<T>): Promise<Result<T>> {
-  try {
-    const data = await work();
-    revalidatePath("/", "layout");
-    return { ok: true, data };
-  } catch (e) {
-    if (!(e instanceof ApiError)) throw e; // redirects and real bugs go on as usual
-    return { ok: false, error: e.message };
-  }
-}
+import { attempt } from "@/lib/attempt";
 
 const json = (method: string, body: unknown): RequestInit => ({ method, body: JSON.stringify(body) });
 
 /** Read one receipt: one file, or several files of one order. */
 export async function readReceipt(eventId: string, form: FormData) {
-  return attempt(() => api<Receipt>(`/events/${eventId}/receipts/read`, { method: "POST", body: form }));
+  return attempt(() => api<Receipt>(`/events/${eventId}/receipts/read`, { method: "POST", body: form }), true);
 }
 
 /** Read several receipts again as one order. */
 export async function combineReceipts(eventId: string, ids: string[]) {
-  return attempt(() => api<Receipt>(`/events/${eventId}/receipts/combine`, json("POST", { ids })));
+  return attempt(() => api<Receipt>(`/events/${eventId}/receipts/combine`, json("POST", { ids })), true);
 }
 
 export async function typeReceipt(eventId: string, payer = "") {
-  const r = await api<Receipt>(`/events/${eventId}/receipts`, json("POST", { payer }));
-  redirect(`/event/check?id=${eventId}&r=${r.receipt_id}`);
+  return attempt(async () => {
+    const r = await api<Receipt>(`/events/${eventId}/receipts`, json("POST", { payer }));
+    redirect(`/event/check?id=${eventId}&r=${r.receipt_id}`);
+  }, true);
 }
 
 export async function saveReceipt(eventId: string, receipt: Receipt) {
@@ -74,26 +64,30 @@ export async function connectSheet(link: string) {
 }
 
 export async function pushBooks(eventId: string) {
-  return attempt(() => api<{ written: string[]; url: string; rows: number }>(`/events/${eventId}/push`, { method: "POST" }));
+  return attempt(() => api<{ written: string[]; url: string; rows: number }>(`/events/${eventId}/push`, { method: "POST" }), true);
 }
 
 export async function addPayback(eventId: string, payback: Payback) {
-  return attempt(() => api(`/events/${eventId}/paybacks`, json("POST", payback)));
+  return attempt(() => api(`/events/${eventId}/paybacks`, json("POST", payback)), true);
 }
 
 export async function undoPayback(eventId: string) {
-  return attempt(() => api(`/events/${eventId}/paybacks/last`, { method: "DELETE" }));
+  return attempt(() => api(`/events/${eventId}/paybacks/last`, { method: "DELETE" }), true);
 }
 
 export async function finishEvent(eventId: string) {
-  await api(`/events/${eventId}`, json("PATCH", { finished: true }));
-  revalidatePath("/", "layout");
-  redirect(`/event/closed?id=${eventId}&just=1`);
+  return attempt(async () => {
+    await api(`/events/${eventId}`, json("PATCH", { finished: true }));
+    revalidatePath("/", "layout");
+    redirect(`/event/closed?id=${eventId}&just=1`);
+  });
 }
 
 /** Reopen a finished event and go to the step that changes it. */
 export async function reopenEvent(eventId: string, to: "receipts" | "check") {
-  await api(`/events/${eventId}`, json("PATCH", { finished: false }));
-  revalidatePath("/", "layout");
-  redirect(`/event/${to}?id=${eventId}`);
+  return attempt(async () => {
+    await api(`/events/${eventId}`, json("PATCH", { finished: false }));
+    revalidatePath("/", "layout");
+    redirect(`/event/${to}?id=${eventId}`);
+  });
 }

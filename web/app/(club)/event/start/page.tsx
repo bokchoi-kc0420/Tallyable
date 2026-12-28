@@ -3,6 +3,8 @@ import { StepBar } from "@/components/step-bar";
 import { Icon } from "@/components/icon";
 import { clubOrSetup } from "@/lib/api";
 
+export const metadata = { title: "Start an event" };
+
 export default async function StartEvent() {
   const { club } = await clubOrSetup();
   const today = new Date().toLocaleDateString("en-CA");
@@ -11,7 +13,7 @@ export default async function StartEvent() {
       <StepBar step={1} status="Not started" crumb={`${club.name} / New event`} />
       <header className="mt-8"><h1 className="h1">Start an event</h1></header>
       <div className="mt-6 grid gap-6 lg:grid-cols-3">
-        <StartForm key={club.members.length} members={club.members} today={today} />
+        <StartForm members={club.members} today={today} />
         <aside className="space-y-4 text-sm">
           <div className="note-gray note-ic">
             <Icon name="info" className="size-4" />

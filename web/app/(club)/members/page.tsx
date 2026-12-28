@@ -2,6 +2,8 @@ import { MemberList } from "@/components/member-list";
 import { canEdit, clubOrSetup, me } from "@/lib/api";
 import { money, people } from "@/lib/format";
 
+export const metadata = { title: "Members" };
+
 export default async function Members() {
   const { club, summary } = await clubOrSetup();
   const user = (await me())!;
@@ -15,7 +17,7 @@ export default async function Members() {
       header={
         <div>
           <p className="eyebrow">{club.name}</p>
-          <h1 className="h1 mt-1">Members</h1>
+          <h1 id="members-title" tabIndex={-1} className="h1 mt-1">Members</h1>
           <p className="mt-1 text-sm text-slate-600">
             {count} board member{count === 1 ? "" : "s"}{owedTo ? `, ${money(owed)} owed to ${people(owedTo)}` : ""}
           </p>

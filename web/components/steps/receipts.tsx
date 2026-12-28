@@ -3,7 +3,7 @@
 // Receipts with the same store and date may be one order: combine reads them again as one.
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useRef, useState } from "react";
+import { type DragEvent, useEffect, useRef, useState, useTransition } from "react";
 import { combineReceipts, patchEvent, readReceipt, removeReceipt, saveReceipt, typeReceipt } from "@/app/(club)/event/actions";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -13,8 +13,11 @@ import type { EventDoc, Receipt } from "@/lib/api";
 import { at, CLUB_CARD, decided, payerOptions } from "@/lib/event-steps";
 import { money } from "@/lib/format";
 import { groupKey, sameOrders } from "@/lib/same-order";
+import { type Saved, trySave } from "@/lib/try-save";
+import { useFocusNext } from "@/lib/use-focus-next";
 
 const AT_ONCE = 4; // reads at the same time
+const READ_LOST = "Couldn't confirm this receipt was read. It may already be saved. Once your other files finish, refresh the page and check the list before you try again or add it manually.";
 type Pending = { key: string; file: File; payer: string; error?: string; reading?: boolean; doneId?: string };
 let counter = 0;
 
@@ -26,6 +29,11 @@ export function ReceiptsStep({ event }: { event: EventDoc }) {
   const [payers, setPayers] = useState(payerOptions(event));
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  const [said, setSaid] = useState(""); // the last edit, for screen readers
+  const focusNext = useFocusNext(busy);
+  const [dragging, setDragging] = useState(false);
+  const [manual, setManual] = useState({ key: "", error: "" }); // the last "Add manually" clicked: a file's key, or "" for the one below the list
+  const [adding, startAdding] = useTransition();
   const running = useRef(new Set<string>());
 
   const read = event.receipts;
@@ -53,34 +61,91 @@ export function ReceiptsStep({ event }: { event: EventDoc }) {
       const form = new FormData();
       form.append("files", next.file);
       form.append("payer", next.payer);
-      readReceipt(event.id, form).then((done) => {
+      trySave(() => readReceipt(event.id, form), READ_LOST).then((done) => {
         running.current.delete(next.key);
         setRow(next.key, done.ok ? { reading: false, doneId: done.data.receipt_id } : { reading: false, error: done.error });
-        router.refresh();
+        if (done.ok) router.refresh();
       });
     }
   }, [queue.map((p) => p.key).join()]); // eslint-disable-line react-hooks/exhaustive-deps
 
+  const addFiles = (files: File[]) => setPending((all) => [...all, ...files.map((file) => ({ key: `f${++counter}`, file, payer: "" }))]);
+  const drop = (e: DragEvent) => {
+    e.preventDefault();
+    setDragging(false);
+    // The picker can't return a folder but a drop can, and a folder can't be uploaded.
+    const items = [...e.dataTransfer.items].filter((i) => i.kind === "file" && !i.webkitGetAsEntry()?.isDirectory);
+    addFiles(items.flatMap((i) => i.getAsFile() ?? []));
+  };
   const addPayer = async (name: string) => {
     const next = [...payers.filter((p) => p !== CLUB_CARD), name, CLUB_CARD];
     setPayers(next);
-    await patchEvent(event.id, { payers: next.filter((p) => p !== CLUB_CARD) });
+    setError("");
+    const done = await trySave(() => patchEvent(event.id, { payers: next.filter((p) => p !== CLUB_CARD) }));
+    if (done.ok) return;
+    setPayers((now) => now.filter((p) => p !== name)); // off the menu, so adding the name again retries
+    setError(`${name} wasn't saved to this event's payer list. Add the name again to retry. ${done.error}`);
   };
-  async function act(work: () => Promise<{ ok: boolean; error?: string }>) {
+  // No refresh after a failure: offline it can reload the whole page, and the files still waiting here would be lost.
+  // `after` is for an edit that takes its own control away: what to announce, and the id that gets the focus.
+  async function act(work: () => Promise<Saved>, lost?: string, after?: { say: string; focus: string }) {
+    const from = document.activeElement; // being busy can disable it, which drops the focus
     setBusy(true);
     setError("");
-    const done = await work();
+    setSaid("");
+    const done = await trySave(work, lost);
     setBusy(false);
-    if (!done.ok) setError(done.error ?? "Couldn't save changes. Try again.");
+    focusNext(done.ok && after ? after.focus : from, from);
+    if (!done.ok) return setError(done.error);
+    if (after) setSaid(after.say);
     router.refresh();
   }
   const setPayer = (r: Receipt, payer: string) => act(() => saveReceipt(event.id, { ...r, payer }));
-  const payerForAll = async (payer: string) => {
+  const payerForAll = (payer: string) => {
     setPending((all) => all.map((p) => ({ ...p, payer })));
-    for (const r of read.filter((x) => !decided(x))) await saveReceipt(event.id, { ...r, payer });
-    router.refresh();
+    return act(async () => {
+      const open = read.filter((r) => !decided(r));
+      const errors: string[] = [];
+      for (const r of open) {
+        const done = await trySave(() => saveReceipt(event.id, { ...r, payer }));
+        if (!done.ok) errors.push(done.error);
+      }
+      if (!errors.length) return { ok: true };
+      return { ok: false, error: `The payer wasn't saved on ${errors.length} of ${open.length} receipt${open.length === 1 ? "" : "s"}. ${errors[0]}` };
+    });
   };
-  const combine = (list: string[]) => act(async () => { const done = await combineReceipts(event.id, list); setPicked([]); return done; });
+  const afterRemove = read.length + pending.length === 1 ? "files" : "list-title"; // the list goes away with its last row
+  const remove = (r: Receipt) => act(() => removeReceipt(event.id, r.receipt_id), undefined, { say: `${r.place || "Added manually"} removed.`, focus: afterRemove });
+  const removeFile = (p: Pending) => {
+    setPending((all) => all.filter((x) => x.key !== p.key));
+    setSaid(`${p.file.name} removed.`);
+    focusNext(afterRemove);
+  };
+  const retryFile = (p: Pending) => {
+    setRow(p.key, { error: undefined });
+    setSaid(`Trying ${p.file.name} again.`);
+    focusNext("list-title");
+  };
+  const keepSeparate = (g: Receipt[]) => {
+    setDismissed([...dismissed, groupKey(g)]);
+    setSaid(`${g[0]!.place} receipts kept separate.`);
+    focusNext("list-title");
+  };
+  const combine = (list: string[]) => act(async () => {
+    const done = await combineReceipts(event.id, list);
+    if (done.ok) setPicked([]);
+    return done;
+  }, "Couldn't confirm the receipts were combined. They may already be one receipt. Once your other files finish, refresh the page and check the list before you try again.",
+  { say: `${list.length} receipts combined into one.`, focus: "list-title" });
+
+  const addManually = (key = "", payer = "") => {
+    setManual({ key, error: "" });
+    startAdding(async () => {
+      const done = await trySave(() => typeReceipt(event.id, payer),
+        "Couldn't confirm the receipt was added. It may already exist, so refresh the page and look for \"Added manually\" before you try again.");
+      if (done?.ok === false) setManual({ key, error: done.error }); // a redirect can arrive as undefined
+    });
+  };
 
   const total = read.length + waiting.length;
   const head = queue.length
@@ -89,28 +154,34 @@ export function ReceiptsStep({ event }: { event: EventDoc }) {
       : groups.length ? [`${groups.length} possible same order${groups.length === 1 ? "" : "s"}`, "Same store and date. Merge any from the same order so you don't double-count the total."]
         : noPayer ? [`${noPayer} receipt${noPayer === 1 ? " needs" : "s need"} a payer`, "Select one in the Payer column."]
           : [`${read.length} receipt${read.length === 1 ? "" : "s"} read`, toCheck ? `${toCheck} need${toCheck === 1 ? "s" : ""} review.` : "All of them are checked."];
-  const rowProps = { payers, addPayer, picked, setPicked, busy };
+  const rowProps = { receipts: read, payers, addPayer, picked, setPicked, busy };
 
   return (
     <div className="mt-6 max-w-4xl space-y-4">
-      <label className="flex cursor-pointer flex-col items-center gap-2 rounded-ui border-2 border-dashed border-slate-300 bg-white p-8 text-center hover:border-accent" htmlFor="files">
+      <p role="status" className="sr-only">{said}</p>
+      <label className={`flex cursor-pointer flex-col items-center gap-2 rounded-ui border-2 border-dashed p-8 text-center hover:border-accent focus-within:ring-2 focus-within:ring-accent focus-within:ring-offset-2 ${dragging ? "border-accent bg-sky-50" : "border-slate-300 bg-white"}`} htmlFor="files"
+        onDragOver={(e) => { e.preventDefault(); setDragging(true); }}
+        onDragLeave={(e) => { if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setDragging(false); }}
+        onDrop={drop}>
         <Icon name="upload" className="size-7 text-slate-400" />
-        <span className="text-sm font-medium text-slate-900">{total ? "Add more files" : "Drop receipt files here"}</span>
+        <span className="text-sm font-medium text-slate-900">{total ? "Add more files" : "Add receipt files"}</span>
+        <span className="hidden text-xs text-slate-600 pointer-fine:block">Drop files here, or click to choose</span>
         <span className="text-xs text-slate-600">Photos, screenshots or PDFs, up to 15 MB each</span>
+        <span className="text-xs text-slate-600">Photos read best with the receipt flat, all of it in frame, and good light.</span>
         <input className="sr-only" id="files" type="file" multiple accept="image/*,.pdf,.heic"
-          onChange={(e) => { const files = [...(e.target.files ?? [])]; setPending((all) => [...all, ...files.map((file) => ({ key: `f${++counter}`, file, payer: "" }))]); e.target.value = ""; }} />
+          onChange={(e) => { addFiles([...(e.target.files ?? [])]); e.target.value = ""; }} />
       </label>
 
       {total > 0 && (
         <div className="card">
           <div className="flex flex-wrap items-center justify-between gap-3 px-5 pt-5">
-            <h2 className="h2">{total} receipt{total === 1 ? "" : "s"}</h2>
+            <h2 id="list-title" tabIndex={-1} className="h2">{total} receipt{total === 1 ? "" : "s"}</h2>
             <div className="flex items-center gap-2 text-sm">
               <label className="text-slate-600" htmlFor="payer-all">Same payer for all</label>
-              <PayerSelect id="payer-all" value="" payers={payers} onAdd={addPayer} onChange={payerForAll} />
+              <PayerSelect id="payer-all" label="Same payer for all" value="" payers={payers} onAdd={addPayer} onChange={payerForAll} />
             </div>
           </div>
-          <div className="mt-3 overflow-x-auto">
+          <div className="relative mt-3 overflow-x-auto">
             <table className="tbl">
               <thead><tr><th className="w-8"><span className="sr-only">Select</span></th><th>Receipt</th><th>Payer</th><th>Total</th><th>Status</th><th><span className="sr-only">Remove</span></th></tr></thead>
               {groups.map((g) => (
@@ -124,46 +195,52 @@ export function ReceiptsStep({ event }: { event: EventDoc }) {
                           <span className="font-normal text-amber-800">{g[0]!.place}, {g.length} receipts</span>
                         </span>
                         <span className="flex items-center gap-3">
-                          <Button className="py-1" variant="secondary" type="button" disabled={busy} onClick={() => combine(g.map((r) => r.receipt_id))}>
+                          <Button className="py-1" variant="secondary" type="button" disabled={busy} aria-label={`Combine ${g[0]!.place} receipts, ${g[0]!.date}`} onClick={() => combine(g.map((r) => r.receipt_id))}>
                             <Icon name="copy" className="size-4" />Combine
                           </Button>
-                          <Button className="text-slate-600" variant="link" type="button" onClick={() => setDismissed([...dismissed, groupKey(g)])}>Keep separate</Button>
+                          <Button className="text-slate-600" variant="link" type="button" aria-label={`Keep separate, ${g[0]!.place} receipts, ${g[0]!.date}`} onClick={() => keepSeparate(g)}>Keep separate</Button>
                         </span>
                       </div>
                     </td>
                   </tr>
-                  {g.map((r) => <ReadRow key={r.receipt_id} r={r} eventId={event.id} tint {...rowProps} onPayer={setPayer} onRemove={() => act(() => removeReceipt(event.id, r.receipt_id))} />)}
+                  {g.map((r) => <ReadRow key={r.receipt_id} r={r} eventId={event.id} tint {...rowProps} onPayer={setPayer} onRemove={() => remove(r)} />)}
                 </tbody>
               ))}
               <tbody>
                 {groups.length > 0 && <tr aria-hidden="true"><td className="!p-0 h-2 bg-canvas" colSpan={6} /></tr>}
                 {read.filter((r) => !inGroup.has(r.receipt_id)).map((r) => (
-                  <ReadRow key={r.receipt_id} r={r} eventId={event.id} {...rowProps} onPayer={setPayer} onRemove={() => act(() => removeReceipt(event.id, r.receipt_id))} />
+                  <ReadRow key={r.receipt_id} r={r} eventId={event.id} {...rowProps} onPayer={setPayer} onRemove={() => remove(r)} />
                 ))}
-                {waiting.map((p) => (
+                {waiting.map((p, n) => {
+                  const name = `${p.file.name}, file ${n + 1}`; // phones often give several photos the same name
+                  return (
                   <tr key={p.key} className="enter-row">
                     <td className="w-8" />
                     <td className="font-medium">
                       <span className="flex items-center gap-2"><Icon name={p.file.type === "application/pdf" ? "file" : "photo"} className="size-4 text-slate-400" />{p.file.name}</span>
-                      {p.error && <span className="mt-0.5 block max-w-sm text-xs font-normal whitespace-normal text-red-700">{p.error}</span>}
+                      {p.error && <span role="alert" className="mt-0.5 block max-w-sm text-xs font-normal whitespace-normal text-red-700">{p.error}</span>}
+                      {manual.key === p.key && manual.error && <span role="alert" className="mt-0.5 block max-w-sm text-xs font-normal whitespace-normal text-red-700">{manual.error}</span>}
                     </td>
-                    <td><PayerSelect value={p.payer} payers={payers} onAdd={addPayer} onChange={(payer) => setRow(p.key, { payer })} /></td>
+                    <td><PayerSelect label={`Payer for ${name}`} value={p.payer} payers={payers} onAdd={addPayer} onChange={(payer) => setRow(p.key, { payer })} /></td>
                     <td />
                     <td>
                       {p.doneId ? <Badge variant="green"><Icon name="check" className="size-3" />Read</Badge>
                         : p.reading ? <Badge variant="blue"><Icon name="spin" className="size-3 animate-spin" />Reading</Badge>
-                        : p.error ? <Badge variant="red"><Icon name="alert" className="size-3" />Could not read</Badge>
+                        : p.error ? <Badge variant="red"><Icon name="alert" className="size-3" />{p.error === READ_LOST ? "Not confirmed" : "Could not read"}</Badge>
                           : <Badge variant="gray"><Icon name="clock" className="size-3" />Waiting</Badge>}
                       {p.error && (
                         <span className="mt-1 flex gap-3 text-xs">
-                          <button className="text-accent hover:underline" onClick={() => setRow(p.key, { error: undefined })}>Try again</button>
-                          <button className="text-accent hover:underline" onClick={() => typeReceipt(event.id, p.payer)}>Add manually</button>
+                          <button className="text-accent hover:underline disabled:opacity-50" disabled={adding} aria-label={`Try again, ${name}`} onClick={() => retryFile(p)}>Try again</button>
+                          <button className="text-accent hover:underline disabled:opacity-50" disabled={adding} onClick={() => addManually(p.key, p.payer)}>
+                            {adding && manual.key === p.key ? "Adding…" : "Add manually"}<span className="sr-only">, {name}</span>
+                          </button>
                         </span>
                       )}
                     </td>
-                    <td>{!p.reading && <button className="icon-btn-danger" aria-label="Remove file" onClick={() => setPending((all) => all.filter((x) => x.key !== p.key))}><Icon name="trash" className="size-4" /></button>}</td>
+                    <td>{!p.reading && <button className="icon-btn-danger" aria-label={`Remove ${name}`} disabled={adding} onClick={() => removeFile(p)}><Icon name="trash" className="size-4" /></button>}</td>
                   </tr>
-                ))}
+                  );
+                })}
               </tbody>
             </table>
           </div>
@@ -176,7 +253,7 @@ export function ReceiptsStep({ event }: { event: EventDoc }) {
         </div>
       )}
 
-      {error && <div className="note-red note-ic"><Icon name="alert" className="size-4" /><p>{error}</p></div>}
+      {error && <div role="alert" className="note-red note-ic"><Icon name="alert" className="size-4" /><p>{error}</p></div>}
 
       <div className="card flex flex-wrap items-center justify-between gap-4 border-slate-300 p-5">
         <div className="min-w-0">
@@ -189,9 +266,10 @@ export function ReceiptsStep({ event }: { event: EventDoc }) {
           <Button variant="primary" asChild><Link href={at("/event/check", event.id)}>Check {toCheck} receipt{toCheck === 1 ? "" : "s"}</Link></Button>
         )}
       </div>
-      <Button variant="link" type="button" onClick={() => typeReceipt(event.id)}>
-        <Icon name="pencil" className="size-4" />Add receipt manually
+      <Button className="disabled:opacity-50" variant="link" type="button" disabled={adding} onClick={() => addManually()}>
+        <Icon name="pencil" className="size-4" />{adding && !manual.key ? "Adding receipt…" : "Add receipt manually"}
       </Button>
+      {!manual.key && manual.error && <p role="alert" className="note-red">{manual.error}</p>}
     </div>
   );
 }
@@ -205,18 +283,19 @@ function statusBadge(r: Receipt) {
 }
 
 type RowProps = {
-  r: Receipt; eventId: string; tint?: boolean; payers: string[]; picked: string[]; busy: boolean; setPicked: (k: string[]) => void;
+  r: Receipt; receipts: Receipt[]; eventId: string; tint?: boolean; payers: string[]; picked: string[]; busy: boolean; setPicked: (k: string[]) => void;
   addPayer: (name: string) => void; onPayer: (r: Receipt, payer: string) => void; onRemove: () => void;
 };
 
-function ReadRow({ r, eventId, tint, payers, picked, busy, setPicked, addPayer, onPayer, onRemove }: RowProps) {
+function ReadRow({ r, receipts, eventId, tint, payers, picked, busy, setPicked, addPayer, onPayer, onRemove }: RowProps) {
   const on = picked.includes(r.receipt_id);
   const open = !decided(r);
+  const name = `${r.place || "Added manually"}, receipt ${receipts.indexOf(r) + 1}`; // one store can have several receipts
   return (
     <tr className={tint ? "bg-amber-50/30" : undefined}>
       <td className="w-8">
         {open && r.image_hash && (
-          <input className="size-4" type="checkbox" aria-label={`Select ${r.place}`} checked={on} disabled={busy}
+          <input className="size-4" type="checkbox" aria-label={`Select ${name}`} checked={on} disabled={busy}
             onChange={() => setPicked(on ? picked.filter((k) => k !== r.receipt_id) : [...picked, r.receipt_id])} />
         )}
       </td>
@@ -225,13 +304,13 @@ function ReadRow({ r, eventId, tint, payers, picked, busy, setPicked, addPayer, 
         <span className="mt-0.5 block text-xs font-normal text-slate-600">{r.image_file ?? "No photo"}</span>
       </td>
       <td>
-        {open ? <PayerSelect value={r.payer ?? ""} payers={payers} onAdd={addPayer} invalid={!r.payer} onChange={(p) => onPayer(r, p)} />
+        {open ? <PayerSelect label={`Payer for ${name}`} value={r.payer ?? ""} payers={payers} onAdd={addPayer} invalid={!r.payer} onChange={(p) => onPayer(r, p)} />
           : <span>{r.payer ?? "No payer"}</span>}
       </td>
       <td className="num">{money(r.total)}</td>
       <td>{statusBadge(r)}</td>
       <td>
-        <button className="icon-btn-danger" aria-label={`Remove ${r.place}`} disabled={busy} onClick={onRemove}><Icon name="trash" className="size-4" /></button>
+        <button className="icon-btn-danger" aria-label={`Remove ${name}`} disabled={busy} onClick={onRemove}><Icon name="trash" className="size-4" /></button>
       </td>
     </tr>
   );

@@ -2,8 +2,11 @@ const APP_URL = "https://app.tallyable.app";
 const DEMO_URL = `${APP_URL}/sample`;
 const PRIVACY_URL = `${APP_URL}/privacy`;
 const REPO_URL = "https://github.com/bokchoi-kc0420/Tallyable";
-const EMAIL = "mailto:kevchoi@ucdavis.edu";
-const INVITE = `${EMAIL}?subject=${encodeURIComponent("Tallyable invite")}`;
+const CONTACT = "kevchoi@ucdavis.edu";
+const EMAIL = `mailto:${CONTACT}`;
+// Same invite email as INVITE_HREF in web/lib/format.ts (a separate app): change both.
+const INVITE_BODY = ["Name:", "Club and school:", "Google email you will sign in with:", "Next event date:"].join("\r\n");
+const INVITE = `${EMAIL}?subject=${encodeURIComponent("Tallyable invite")}&body=${encodeURIComponent(INVITE_BODY)}`;
 
 // Outline icons, 24 px grid, same set as the app.
 const ICONS = {
@@ -45,9 +48,9 @@ const CHECKS = [
 ];
 
 const PHASES = [
-  { img: "/img/receipt.jpg", alt: "Photo of a Corner Market receipt", kicker: "Snap", title: "Snap the receipts", tags: [["event", "Event"], ["receipts", "Receipts"]] },
-  { img: "/img/step-check.webp", alt: "Check screen with the receipt lines and a wrong amount in red", kicker: "Check", title: "Fix what's flagged", tags: [["check", "Check"], ["totals", "Totals"]] },
-  { img: "/img/step-paybacks.webp", alt: "Reimbursements screen with what Maya and Jamie are owed", kicker: "Close out", title: "Send and pay back", tags: [["export", "Export"], ["pay", "Reimbursements"]] },
+  { img: "/img/receipt.jpg", w: 800, h: 1067, alt: "Photo of a Corner Market receipt", kicker: "Snap", title: "Snap the receipts", tags: [["event", "Event"], ["receipts", "Receipts"]] },
+  { img: "/img/step-check.webp", w: 1080, h: 700, alt: "Check screen with the receipt lines and a wrong amount in red", kicker: "Check", title: "Fix what's flagged", tags: [["check", "Check"], ["totals", "Totals"]] },
+  { img: "/img/step-paybacks.webp", w: 1000, h: 648, alt: "Reimbursements screen with what Maya and Jamie are owed", kicker: "Close out", title: "Send and pay back", tags: [["export", "Export"], ["pay", "Reimbursements"]] },
 ] as const;
 
 const BEFORE_AFTER = [
@@ -60,7 +63,7 @@ const BEFORE_AFTER = [
 const FAQ = [
   ["Does the AI change my books?", "Never - it just reads your receipts and drafts the rows. Nothing hits your books until you approve it, and plain code checks the math, payers, and duplicates."],
   ["Does it work at my school?", "Yes - it works for both semester and quarter schedules, and funder rules are optional."],
-  ["Where does my data live?", "Everything exports straight to your own Google Sheet or an Excel file, and Tallyable saves past events so that you can reopen them anytime."],
+  ["Where does my data live?", "Your club, events, and receipt photos are saved on Tallyable's servers, and the photos are sent to Anthropic's Claude to be read. When you export, the rows go to your own Google Sheet or an Excel file."],
   ["What happens when I hand off to the next treasurer?", "Just share the Google Sheet or Excel file - all your past events stay saved in the app if they ever need to look back."],
   ["What does it cost?", "It's free. Right now it's invite-only while I test it with a few clubs, though anyone can try the demo."],
 ];
@@ -84,21 +87,31 @@ const JSON_LD = {
   ],
 };
 
+const SECTION_LINKS = (
+  <>
+    <a className="link" href="#how">How it works</a>
+    <a className="link" href="#faq">FAQ</a>
+  </>
+);
+
 export default function Home() {
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(JSON_LD) }} />
-      <nav>
+      <a className="btn btn-p skip" href="#top">Skip to content</a>
+      <nav aria-label="Main">
         <div className="w">
           <a className="brand" href="#top"><Logo />Tallyable</a>
-          <a className="link" href="#how">How it works</a>
-          <a className="link" href="#faq">FAQ</a>
+          <div className="links">{SECTION_LINKS}</div>
           <div className="grow" />
+          <a className="signin" href={APP_URL}>Sign in</a>
           <a className="btn btn-p" href={DEMO_URL}>Try the demo</a>
+          {/* Phones show the section links last, so they come last for the keyboard too. CSS shows one set at a time. */}
+          <div className="links-phone">{SECTION_LINKS}</div>
         </div>
       </nav>
 
-      <main id="top">
+      <main id="top" tabIndex={-1}>
         <div className="hero">
           <div className="w">
             <div className="eyebrow">For college club treasurers</div>
@@ -108,6 +121,7 @@ export default function Home() {
               <a className="btn btn-p" href={DEMO_URL}>Try the demo</a>
               <a className="btn btn-s" href="#how">See how it works</a>
             </div>
+            <p className="fine">Free for college clubs. Invite-only for now, because AI receipt reading costs money. The demo needs no account.</p>
             <div className="shot">
               <div className="bar"><i /><i /><i /></div>
               <img src="/img/hero.webp" fetchPriority="high" width={1440} height={830} alt="Tallyable Check screen: a Corner Market receipt is $1.00 short and the wrong line is marked" />
@@ -129,11 +143,11 @@ export default function Home() {
 
         <section id="how">
           <div className="w">
-            <h2>From receipts to paybacks</h2>
+            <h2>From receipts to reimbursements</h2>
             <div className="phases">
               {PHASES.map((p) => (
                 <div className="pc" key={p.kicker}>
-                  <div className="im"><img src={p.img} alt={p.alt} loading="lazy" /></div>
+                  <div className="im"><img src={p.img} width={p.w} height={p.h} alt={p.alt} loading="lazy" /></div>
                   <div className="bd">
                     <div className="k">{p.kicker}</div>
                     <h3>{p.title}</h3>
@@ -189,6 +203,7 @@ export default function Home() {
               <a className="btn btn-w" href={DEMO_URL}>Try the demo</a>
               <a className="btn btn-o" href={INVITE}>Ask for an invite</a>
             </div>
+            <p className="fine">Invites go to a few clubs at a time while Kevin tests it. Email him at {CONTACT} with your name, club, school, Google email and next event date. He replies within a week.</p>
           </div>
         </div>
       </main>
@@ -196,7 +211,7 @@ export default function Home() {
       <footer>
         <div className="w">
           <span className="name">Tallyable</span>
-          <nav>
+          <nav aria-label="Footer">
             <a href={PRIVACY_URL}>Privacy</a>
             <a href={REPO_URL}>GitHub</a>
           </nav>

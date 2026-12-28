@@ -6,16 +6,17 @@ export const COMMON_SOURCES = [
   "Student government funding", "University funding", "Vendor fees", "Workshop fees", "Ad revenue",
 ];
 
-type Props = { value: string; options: string[]; disabled?: boolean; onChange: (v: string) => void };
+type Props = { id: string; label: string; errorIds?: string; value: string; options: string[]; disabled?: boolean; onChange: (v: string) => void };
 
-export function SourceInput({ value, options, disabled, onChange }: Props) {
+export function SourceInput({ id, label, errorIds, value, options, disabled, onChange }: Props) {
   const typed = value.toLowerCase();
   const match = typed.trim() ? options.find((o) => o.toLowerCase().startsWith(typed) && o.length > value.length) : undefined;
   const rest = match?.slice(value.length) ?? "";
 
   return (
     <div className="relative flex-1">
-      <input className="input mt-0" placeholder="e.g., Ticket sales" aria-label="Source" value={value} disabled={disabled}
+      <input id={id} className="input mt-0" placeholder="e.g., Ticket sales" aria-label={label} value={value} disabled={disabled}
+        aria-invalid={!!errorIds || undefined} aria-describedby={errorIds}
         autoComplete="off" aria-description={match ? `Press Tab for ${match}` : undefined}
         onChange={(e) => onChange(e.target.value)}
         onKeyDown={(e) => {

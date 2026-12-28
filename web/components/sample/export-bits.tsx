@@ -28,10 +28,4 @@ export function AutoAdvance({ to }: { to: string }) {
   return null;
 }
 
-/** Payer picker for the sample: choosing a payer moves on to the next state. */
-export function PickPayer({ to, className, children }: { to: string; className: string; children: React.ReactNode }) {
-  const router = useRouter();
-  return <select className={className} aria-label="Payer" aria-invalid="true" defaultValue="" onChange={() => router.push(to)}>{children}</select>;
-}
-
 /** Amount, method and Record payment for the sample: the button stays off until the amount is above zero. */

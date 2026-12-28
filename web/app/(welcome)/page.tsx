@@ -6,13 +6,14 @@ import { Logo } from "@/components/logo";
 import { redirect } from "next/navigation";
 import { signInWithGoogle } from "@/app/actions";
 import { api, me, type Club } from "@/lib/api";
+import { INVITE_HREF, INVITE_NOTE } from "@/lib/format";
 
 type Props = { searchParams: Promise<{ error?: string }> };
 
 export default async function FirstVisit({ searchParams }: Props) {
   const user = await me();
   if (user && (await api<Club[]>("/clubs")).length) redirect("/overview");
-  const refused = Boolean((await searchParams).error);
+  const { error } = await searchParams; // from Auth.js: "AccessDenied" means not on the invite list
   return (
     <>
       <div className="mx-auto max-w-4xl">
@@ -30,23 +31,23 @@ export default async function FirstVisit({ searchParams }: Props) {
             </p>
             <ol className="mt-6 space-y-2 text-sm text-slate-700">
               <li className="flex gap-3">
-                <span className="num font-medium text-slate-400">1</span>
+                <span className="num font-medium text-slate-600">1</span>
                 Upload receipts and assign who paid
               </li>
               <li className="flex gap-3">
-                <span className="num font-medium text-slate-400">2</span>
+                <span className="num font-medium text-slate-600">2</span>
                 Check each one against its photo
               </li>
               <li className="flex gap-3">
-                <span className="num font-medium text-slate-400">3</span>
+                <span className="num font-medium text-slate-600">3</span>
                 Export it to your club sheet and record reimbursements
               </li>
             </ol>
           </div>
           <div className="card overflow-hidden" aria-label="Example: a receipt and what the app read from it">
-            <div className="grid grid-cols-[170px_auto_1fr] items-start gap-3 p-5">
-              <img src="/receipt-corner-market.png" alt="A Corner Market receipt" className="w-[170px] self-center drop-shadow-md" />
-              <Icon name="arrow-right" className="size-5 self-center text-slate-400" />
+            <div className="grid items-start gap-3 p-5 lg:grid-cols-[170px_auto_1fr]">
+              <img src="/receipt-corner-market.png" width={360} height={412} alt="A Corner Market receipt" className="w-[120px] self-center justify-self-center drop-shadow-md lg:w-[170px]" />
+              <Icon name="arrow-right" className="size-5 rotate-90 self-center justify-self-center text-slate-400 lg:rotate-0" />
               <div>
                 <p className="text-xs font-medium tracking-wide text-slate-500 uppercase">Scanned from receipt</p>
                 <dl className="mt-2 divide-y divide-slate-100 text-sm">
@@ -78,16 +79,25 @@ export default async function FirstVisit({ searchParams }: Props) {
         </div>
         <div className="mt-12 grid gap-4 lg:grid-cols-2">
           <div className="card flex flex-col p-6">
-            <h2 className="h2">Use it for your club</h2>
+            <h2 className="h2">{user ? "Use it for your club" : "Already invited?"}</h2>
             {!user && (
               <form action={signInWithGoogle} className="flex flex-1 flex-col">
-                <p className="mt-1 mb-5 text-sm text-slate-600">Sign in to save your club and its events.</p>
-                {refused && (
-                  <p className="note-amber mt-4">
-                    Tallyable is invite-only for now. Email kevchoi@ucdavis.edu to get on the list, or try the sample club.
+                <p className="mt-1 mb-5 text-sm text-slate-600">
+                  Sign in with Google to save your club and its events. Tallyable is invite-only while Kevin tests it with
+                  a few clubs, because reading receipts with AI costs money.
+                </p>
+                {error && (
+                  <p className="note-amber mb-5">
+                    {error === "AccessDenied"
+                      ? "That account is not on the invite list yet. Ask for an invite, or try the sample club. The demo needs no account."
+                      : "Sign-in did not finish. Try again, or try the sample club. The demo needs no account."}
                   </p>
                 )}
-                <Button variant="primary" className="mt-auto min-h-[42px] self-start" type="submit">Sign in with Google</Button>
+                <div className="mt-auto flex flex-wrap items-center gap-x-5 gap-y-3">
+                  <Button variant="primary" className="min-h-[42px]" type="submit">Sign in with Google</Button>
+                  <Button variant="link" asChild><a href={INVITE_HREF}>New here? Ask for an invite</a></Button>
+                </div>
+                <p className="hint">{INVITE_NOTE}</p>
               </form>
             )}
             {user && (

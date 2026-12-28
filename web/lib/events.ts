@@ -11,5 +11,8 @@ export function nextFor(e: EventRow) {
   return { step: 4, title: `Finish ${e.name}`, text: "All receipts reviewed. No reimbursements needed.", button: "Review totals", href: at("/event/totals") };
 }
 
+/** Where an event's links go: the summary once finished or locked, else its next step. */
+export const eventHref = (e: EventRow) => (e.finished || e.locked ? `/event/closed?id=${e.id}` : nextFor(e).href);
+
 export const thisYear = (events: EventRow[]) => events.filter((e) => !e.locked);
 export const openEvents = (events: EventRow[]) => events.filter((e) => !e.finished);

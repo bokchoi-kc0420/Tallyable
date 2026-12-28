@@ -5,9 +5,11 @@ import { Icon } from "@/components/icon";
 import { ClubCreated } from "@/components/club-created";
 import { DeleteClub } from "@/components/delete-club";
 import { canEdit, clubOrSetup, me } from "@/lib/api";
-import { nextFor, openEvents, thisYear } from "@/lib/events";
+import { eventHref, nextFor, openEvents, thisYear } from "@/lib/events";
 import { shortYear } from "@/lib/year";
 import { day, money, people } from "@/lib/format";
+
+export const metadata = { title: "Overview" };
 
 export default async function Overview({ searchParams }: { searchParams: Promise<{ created?: string }> }) {
   const { created } = await searchParams;
@@ -24,7 +26,7 @@ export default async function Overview({ searchParams }: { searchParams: Promise
     <>
       {created && <ClubCreated name={club.name} />}
       <header className="flex flex-wrap items-end justify-between gap-4">
-        <div>
+        <div className="wrap-anywhere">
           <p className="eyebrow">School year {shortYear(summary.school_year)}</p>
           <h1 className="h1 mt-1">{club.name}</h1>
         </div>
@@ -38,7 +40,7 @@ export default async function Overview({ searchParams }: { searchParams: Promise
       <div className="card mt-6 flex flex-wrap items-center justify-between gap-4 border-slate-300 p-5">
         {next ? (
           <>
-            <div>
+            <div className="wrap-anywhere">
               <p className="eyebrow">Next up</p>
               <p className="mt-1 text-base font-semibold text-ink">{next.title}</p>
               <p className="mt-0.5 text-sm text-slate-600">{next.text}</p>
@@ -85,19 +87,21 @@ export default async function Overview({ searchParams }: { searchParams: Promise
       </dl>
 
       <div className="mt-6 grid gap-6 lg:grid-cols-3">
-        <div className="card flex flex-col lg:col-span-2">
+        <div className="card flex min-w-0 flex-col lg:col-span-2">
           <div className="flex items-center justify-between px-5 pt-5">
             <h2 className="h2">This school year</h2>
             {events.length > 0 && <Button variant="link" asChild><Link href="/events">All events</Link></Button>}
           </div>
           {events.length ? (
-            <div className="mt-3 overflow-x-auto">
+            <div className="relative mt-3 overflow-x-auto">
               <table className="tbl">
                 <thead><tr><th>Event</th><th>Date</th><th>Net income</th><th>Status</th></tr></thead>
                 <tbody>
                   {events.map((e) => (
                     <tr key={e.id}>
-                      <td className="font-medium">{e.name}</td>
+                      <td>
+                        <Link href={eventHref(e)} aria-label={`${e.finished ? "View" : "Open"} ${e.name}`} className="relative block w-max max-w-72 rounded-ui font-medium wrap-anywhere whitespace-normal text-accent before:absolute before:inset-x-0 before:-inset-y-2.5 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent">{e.name}</Link>
+                      </td>
                       <td>{day(e.date)}</td>
                       <td className="num">{e.finished ? money(e.net) : <span className="text-slate-500">Not yet</span>}</td>
                       <td>

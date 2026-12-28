@@ -45,7 +45,7 @@ Money in vs out bars: blue for money in, gray for money out. No red.
 - Button primary: accent fill, white text. Disabled: slate-200 fill, slate-500 text, not-allowed cursor.
 - Button secondary: white fill, slate-300 border, slate-800 text.
 - Link button: accent text, underline on hover.
-- Input: white, slate-300 border, 6 px radius. Active: accent border + soft accent ring. Error: red-600 border + red text under the field. Empty: slate-400 placeholder.
+- Input: white, slate-300 border, 6 px radius. Active: accent border + soft accent ring. Error: red-600 border + red text under the field. Empty: slate-500 placeholder.
 - Card: white, slate-200 border, shadow 1. Do not put cards inside cards.
 - Table: uppercase small headers, light row lines, money right-aligned.
 - Notes (inline messages): gray, green, amber, red variants with a tinted fill and border.

@@ -1,6 +1,8 @@
 import { ClubForm } from "@/components/club-form";
 import { clubOrSetup } from "@/lib/api";
 
+export const metadata = { title: "Club details" };
+
 export default async function ClubDetails() {
   const { club, summary } = await clubOrSetup();
   return (

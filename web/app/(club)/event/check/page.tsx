@@ -8,6 +8,8 @@ import { api, loadEvent, type Checks } from "@/lib/api";
 import { at, decided, payerOptions } from "@/lib/event-steps";
 import { pickState, type PageProps } from "@/lib/screens";
 
+export const metadata = { title: "Check receipts" };
+
 export default async function CheckReceipts({ searchParams }: PageProps) {
   const { id, state, r: asked } = await searchParams;
   if (!id) return <SampleCheckReceipts asked={pickState("check-receipts", state)} />;
